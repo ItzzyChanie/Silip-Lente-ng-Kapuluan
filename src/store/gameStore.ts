@@ -17,6 +17,7 @@ export interface LevelResult {
   piso: number;
   liwanag: number;
   newBest: boolean;
+  challenges?: { title: string; done: boolean; ever: boolean }[];
 }
 
 interface GameState {

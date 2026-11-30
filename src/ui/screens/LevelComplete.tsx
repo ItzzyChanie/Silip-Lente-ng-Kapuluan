@@ -61,7 +61,25 @@ export function LevelComplete() {
             <Sparkles className="h-5 w-5 text-jeep-blue" /> <CountUp to={result.liwanag} prefix="+" /> Liwanag
           </div>
         </div>
-        <p className="mt-2 text-center text-xs opacity-70">{STR.complete.starRules(level.parTime, level.parPhotos)}</p>
+        {result.challenges && result.challenges.length > 0 && (
+          <div className="mt-2 rounded-2xl bg-ink/5 p-2">
+            <p className="mb-1 text-center font-display text-sm font-bold text-narra">{STR.complete.challenges}</p>
+            {result.challenges.map((c, i) => (
+              <motion.p
+                key={c.title}
+                className={`flex items-center gap-1.5 text-sm font-bold ${c.ever ? '' : 'opacity-50'}`}
+                initial={{ x: -10, opacity: 0 }}
+                animate={{ x: 0, opacity: c.ever ? 1 : 0.5 }}
+                transition={{ delay: 1.4 + i * 0.15 }}
+              >
+                <Star className={`h-4 w-4 ${c.ever ? 'text-jeep-yellow' : 'text-ink/25'}`} fill="currentColor" />
+                {c.title}
+                {c.done && <span className="rounded-full bg-rice px-1.5 text-[10px] text-white">{STR.complete.now}</span>}
+              </motion.p>
+            ))}
+          </div>
+        )}
+        <p className="mt-1 text-center text-xs opacity-70">{STR.complete.starRules()}</p>
         <div className="mt-4 flex flex-col gap-2">
           <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint={STR.lobby.backToPlaza} onClick={backToPlaza} />
           <MenuButton

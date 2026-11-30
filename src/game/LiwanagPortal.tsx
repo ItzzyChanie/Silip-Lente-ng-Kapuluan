@@ -6,6 +6,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { globalUniforms } from '@/art/materials';
+import { portalOpen } from './missions';
 
 export function LiwanagPortal({ position }: { position: [number, number, number] }) {
   const group = useRef<THREE.Group>(null);
@@ -16,16 +17,17 @@ export function LiwanagPortal({ position }: { position: [number, number, number]
         depthWrite: false,
         side: THREE.DoubleSide,
         toneMapped: false,
-        uniforms: { uTime: globalUniforms.uTime },
+        uniforms: { uTime: globalUniforms.uTime, uOpen: { value: 1 } },
         vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
         fragmentShader: /* glsl */ `
-          uniform float uTime; varying vec2 vUv;
+          uniform float uTime; uniform float uOpen; varying vec2 vUv;
           void main(){
             vec2 p = vUv - 0.5; float r = length(p) * 2.0; float a = atan(p.y, p.x);
-            float swirl = sin(a * 5.0 + r * 9.0 - uTime * 3.0) * 0.5 + 0.5;
+            float swirl = sin(a * 5.0 + r * 9.0 - uTime * (0.6 + uOpen * 2.4)) * 0.5 + 0.5;
             float glow = smoothstep(1.0, 0.0, r);
             vec3 col = mix(vec3(1.0, 0.75, 0.3), vec3(1.0, 0.97, 0.85), swirl) * (1.2 + glow * 1.8);
-            float alpha = smoothstep(1.0, 0.85, r) * (0.55 + swirl * 0.35);
+            col = mix(vec3(0.35, 0.38, 0.45) * (0.8 + swirl * 0.3), col, uOpen);
+            float alpha = smoothstep(1.0, 0.85, r) * (0.55 + swirl * 0.35) * (0.45 + uOpen * 0.55);
             gl_FragColor = vec4(col, alpha);
           }`,
       }),
@@ -37,8 +39,11 @@ export function LiwanagPortal({ position }: { position: [number, number, number]
     return { n, geo: new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)) };
   }, []);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
+    const u = core.uniforms.uOpen;
+    u.value += ((portalOpen() ? 1 : 0) - u.value) * Math.min(1, dt * 3);
+    sparks.geo.setDrawRange(0, Math.round(sparks.n * u.value));
     if (group.current) {
       group.current.rotation.y = t * 0.6;
       group.current.position.y = position[1] + 1.6 + Math.sin(t * 1.5) * 0.08;

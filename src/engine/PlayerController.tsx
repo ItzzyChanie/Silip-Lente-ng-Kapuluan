@@ -118,7 +118,7 @@ export function PlayerController() {
     const t = timers.current;
 
     if (playerState.pendingTeleport) {
-      const s = playerState.position;
+      const s = playerState.position.copy(playerState.teleportTarget);
       rb.setTranslation({ x: s.x, y: s.y + CENTER_OFFSET, z: s.z }, true);
       rb.setNextKinematicTranslation({ x: s.x, y: s.y + CENTER_OFFSET, z: s.z });
       playerState.pendingTeleport = false;
@@ -219,6 +219,7 @@ export function PlayerController() {
     } else {
       rb.setNextKinematicTranslation(next);
       playerState.position.set(next.x, next.y - CENTER_OFFSET, next.z);
+      playerState.focus.copy(playerState.position);
     }
 
     // ----- Locomotion state for animation -----

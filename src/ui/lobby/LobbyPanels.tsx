@@ -15,6 +15,7 @@ import { Backdrop, MenuButton, MenuCard } from '../kit';
 import { TarsiIcon } from '../Tarsi';
 import { STR } from '@/i18n/strings';
 import { formatPlayTime, totalStars } from '../screens/saveFormat';
+import { BoardPanel } from './BoardPanel';
 
 function closePanel() {
   useLobby.getState().close();
@@ -150,7 +151,7 @@ export function LobbyPanels() {
           {panel === 'store' && <ComingSoonPanel title={STR.lobby.storeTitle} who="Aling Nena" line={STR.lobby.storeSoon} />}
           {panel === 'studio' && <ComingSoonPanel title={STR.lobby.studioTitle} who="Kuya Jun" line={STR.lobby.studioSoon} />}
           {panel === 'workshop' && <ComingSoonPanel title={STR.lobby.workshopTitle} who="Lola Remy" line={STR.lobby.workshopSoon} />}
-          {panel === 'board' && <ComingSoonPanel title={STR.lobby.boardTitle} who="Plaza Silip" line={STR.lobby.boardSoon} />}
+          {panel === 'board' && <BoardPanel onClose={closePanel} />}
         </Backdrop>
       )}
     </AnimatePresence>

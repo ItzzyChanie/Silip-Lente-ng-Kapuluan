@@ -90,6 +90,8 @@ await S(() => window.__silip.input.forceLocked(true));
 
 // Lobby: we should be in Plaza Silip in third person with NPCs around.
 check((await S(() => window.__silip.game.getState().levelId)) === 'lobby', 'new game starts in Plaza Silip');
+const spawnPos = await S(() => window.__silip.playerState.position);
+check(spawnPos.z > 25, `player spawns at the plaza entrance, not inside the fountain (z=${spawnPos.z.toFixed(1)})`);
 await S(() => {
   window.__silip.teleportPlayer({ x: 2, y: 0.5, z: 22 }, 0.3);
   window.__silip.playerState.pitch = -0.15;
@@ -134,7 +136,8 @@ await page.waitForFunction(() => window.__silip.game.getState().levelId === 'tes
 await sleep(800);
 await S(() => window.__silip.input.forceLocked(true));
 
-// Reach the Liwanag Portal.
+// Reach the Liwanag Portal (main mission marked done by the debug hook).
+await S(() => window.__silip.debugCompleteMain());
 await S(() => window.__silip.teleportPlayer({ x: -40, y: 3.4, z: -27.5 }, 0));
 await sleep(600);
 await S(() => window.__silip.teleportPlayer({ x: -40, y: 3.4, z: -29 }, 0));
@@ -143,7 +146,7 @@ const res = await S(() => window.__silip.game.getState().result);
 check(!!res && res.stars >= 1, `level complete (${res && res.stars} stars, +₱${res && res.piso})`);
 await shot('09-complete');
 await clickText('Continue');
-await page.waitForFunction(() => window.__silip.game.getState().levelId === 'lobby', null, { timeout: 10000 });
+await page.waitForFunction(() => window.__silip.game.getState().levelId === 'lobby' && window.__silip.game.getState().screen === 'game', null, { timeout: 20000 });
 check(true, 'continue → back to Plaza Silip');
 await S(() => window.__silip.input.forceLocked(false));
 await page.evaluate(() => window.__silip.game.getState().go('menu'));

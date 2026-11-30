@@ -170,6 +170,21 @@ export const testPlaza: LevelDef = {
   spawn: { pos: [0, 0.3, 16], yaw: 0 },
   backdrop: { hills: true, volcano: true },
   goal: { pos: [-40, 3.2, -29], radius: 2.2 },
+  missions: [
+    {
+      id: 'main',
+      title: 'Ang Tulay',
+      kind: 'main',
+      desc: 'Sarado ang daan papunta sa Liwanag Portal. Gumawa ng tulay gamit ang litrato!',
+      objectives: [
+        { id: 'bridge', kind: 'placeInZone', text: 'Maglagay ng litrato ng tulay sa pagitan ng dalawang plataporma', tag: 'has_bridge', zone: { pos: [-40, 3.2, -23.5], radius: 3 } },
+        { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal' },
+      ],
+    },
+    { id: 'matipid', title: 'Matipid', kind: 'challenge', objectives: [{ id: 'photos', kind: 'maxPhotos', text: 'Tapusin gamit ang 1 litrato o mas kaunti', max: 1 }] },
+    { id: 'kolektor', title: 'Kolektor ng Piso', kind: 'challenge', objectives: [{ id: 'coins', kind: 'collect', text: 'Pulutin ang 5 Piso', what: 'piso', count: 5 }] },
+    { id: 'sarili', title: 'Walang Tulong', kind: 'challenge', objectives: [{ id: 'nohint', kind: 'noHints', text: 'Tapusin nang hindi humihingi ng hint kay Tarsi' }] },
+  ],
   hints: [
     'Eeek! Yung Liwanag Portal ay nasa kabilang plataporma. Paano tayo tatawid?',
     'May tulay sa may lawa... at may poster sa taas ng plataporma. Hmm!',

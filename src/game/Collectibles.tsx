@@ -29,15 +29,20 @@ const orbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.2, 2.
 const filmMat = new THREE.MeshToonMaterial({ color: 0x2b2b30 });
 const filmLabel = new THREE.MeshToonMaterial({ color: 0xe23b3b });
 
-function CollectibleMesh({ def, onTaken }: { def: CollectibleDef; onTaken: () => void }) {
+/** Already-collected coins/orbs come back as see-through "ghosts": they still
+ * count for challenges on replays but don't pay out again. */
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0.38, depthWrite: false });
+
+function CollectibleMesh({ def, ghost, onTaken }: { def: CollectibleDef; ghost: boolean; onTaken: () => void }) {
   const ref = useRef<THREE.Group>(null);
   const taken = useRef(false);
   const base = useMemo(() => new THREE.Vector3(...def.pos), [def]);
+  const m = (mat: THREE.Material) => (ghost ? ghostMat : mat);
 
   useEffect(() => {
     ref.current?.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
-    if (def.kind === 'liwanag') return registerPoi({ id: `col:${def.id}`, pos: base, kind: 'mission' });
-  }, [def, base]);
+    if (def.kind === 'liwanag' && !ghost) return registerPoi({ id: `col:${def.id}`, pos: base, kind: 'mission' });
+  }, [def, base, ghost]);
 
   useFrame(({ clock }) => {
     const g = ref.current;
@@ -60,20 +65,20 @@ function CollectibleMesh({ def, onTaken }: { def: CollectibleDef; onTaken: () =>
     <group ref={ref}>
       {def.kind === 'piso' && (
         <>
-          <mesh material={coinMat} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <mesh material={m(coinMat)} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.32, 0.32, 0.07, 20]} />
           </mesh>
-          <mesh material={coinEdge} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh material={m(coinEdge)} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.32, 0.04, 6, 20]} />
           </mesh>
-          <mesh material={coinEdge} position={[0, 0, 0.04]}>
+          <mesh material={m(coinEdge)} position={[0, 0, 0.04]}>
             <boxGeometry args={[0.08, 0.3, 0.01]} />
           </mesh>
         </>
       )}
       {def.kind === 'liwanag' && (
         <>
-          <mesh material={orbMat}>
+          <mesh material={m(orbMat)}>
             <icosahedronGeometry args={[0.28, 1]} />
           </mesh>
           <mesh>
@@ -84,10 +89,10 @@ function CollectibleMesh({ def, onTaken }: { def: CollectibleDef; onTaken: () =>
       )}
       {def.kind === 'film' && (
         <>
-          <mesh material={filmMat} castShadow>
+          <mesh material={m(filmMat)} castShadow>
             <cylinderGeometry args={[0.2, 0.2, 0.4, 14]} />
           </mesh>
-          <mesh material={filmLabel}>
+          <mesh material={m(filmLabel)}>
             <cylinderGeometry args={[0.205, 0.205, 0.18, 14]} />
           </mesh>
         </>
@@ -99,15 +104,19 @@ function CollectibleMesh({ def, onTaken }: { def: CollectibleDef; onTaken: () =>
 export function Collectibles({ levelId, defs }: { levelId: string; defs: CollectibleDef[] }) {
   const resetKey = useGame((s) => s.resetKey);
   const epoch = useGame((s) => s.levelEpoch);
-  const visible = useMemo(() => {
+  // Snapshot of what was already collected when this run started.
+  const got = useMemo(() => {
     const save = activeSave();
-    const got = save ? levelRecord(save, levelId).coins : [];
-    return defs.filter((d) => !got.includes(d.id));
-  }, [defs, levelId, resetKey, epoch]); // eslint-disable-line react-hooks/exhaustive-deps
+    return new Set(save ? levelRecord(save, levelId).coins : []);
+  }, [levelId, resetKey, epoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const take = (d: CollectibleDef) => {
+  const take = (d: CollectibleDef, ghost: boolean) => {
     const at = new THREE.Vector3(d.pos[0], d.pos[1] + 0.6, d.pos[2]);
-    if (d.kind === 'piso') {
+    if (ghost) {
+      popup(at, '✓', '#fff6d8');
+      sparkleBurst(at, 0xfff6d8, 12);
+      sfx.select();
+    } else if (d.kind === 'piso') {
       const v = d.value ?? 25;
       useSave.getState().update((s) => ({ piso: s.piso + v }));
       popup(at, `+${v} ₱`, '#ffc93c');
@@ -132,14 +141,15 @@ export function Collectibles({ levelId, defs }: { levelId: string; defs: Collect
       if (d.kind === 'film') return {};
       return { levels: { ...s.levels, [levelId]: { ...rec, coins: [...new Set([...rec.coins, d.id])] } } };
     });
-    onCollect(levelId, d);
+    onCollect(levelId, d, ghost);
   };
 
   return (
     <>
-      {visible.map((d) => (
-        <CollectibleMesh key={`${d.id}:${resetKey}:${epoch}`} def={d} onTaken={() => take(d)} />
-      ))}
+      {defs.map((d) => {
+        const ghost = d.kind !== 'film' && got.has(d.id);
+        return <CollectibleMesh key={`${d.id}:${resetKey}:${epoch}`} def={d} ghost={ghost} onTaken={() => take(d, ghost)} />;
+      })}
     </>
   );
 }

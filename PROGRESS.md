@@ -84,7 +84,20 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ First-time tutorial prompts (move, talk, camera, snap, hold, place, undo, hint, emote, view)
 - ✅ Batikan speedrun timer
 - ✅ Gameplay event bus (photo taken/placed, collect, talk, emote, hint...) ready for missions & achievements
-## Phase 5: Missions & Economy ⬜
+## Phase 5: Missions & Economy ✅
+- ✅ Data-driven mission engine: objectives reach / photograph (tag) / place-photo-in-zone (tag) / deliver-photo-to-NPC /
+      collect / talk / emote / portal, plus end-of-level challenge checks (max photos, under time, no hints)
+- ✅ Timed missions (only on difficulties with timers); a failed timed main mission restarts the level
+- ✅ Liwanag Portal is locked (dimmed, warning toast) until the main mission is done
+- ✅ 3 Kuha Challenges per level; stars: ★ finish · ★★ some challenges · ★★★ all (best across replays, saved)
+- ✅ Economy: Piso (coins, first clears, new challenges, achievements) and Liwanag (orbs, first 3-star clear);
+      wallet chip in the HUD; replayed coins appear as "ghosts" (count for challenges, don't pay again)
+- ✅ 31 achievements with toasts + ₱ rewards, stats tracked from gameplay events; shown on the Bulletin Board
+- ✅ Level Complete lists challenges (done now / done before); per-difficulty best times recorded (leaderboard data)
+- ✅ Practice level missions: "Ang Tulay" + Matipid / Kolektor ng Piso / Walang Tulong
+- ✅ Fixed: new games could spawn inside the fountain (menu flyover overwrote the spawn) — heavy physics + no movement
+- ✅ Fixed: leaving during the loading screen's last moment could bounce you back into the game
+- ✅ Tests: `npm run test:missions` (portal gating, poster solution, stars, rewards, achievements, retry, ghost coins, timers)
 ## Phase 6: Worlds 1–4 + lenses ⬜
 ## Phase 7: Shop, Customization, Skill Tree ⬜
 ## Phase 8: Worlds 5–8 + lenses + ending ⬜

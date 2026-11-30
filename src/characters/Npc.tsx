@@ -16,6 +16,9 @@ import { playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from '@/engine/playerS
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { sfx } from '@/audio/sfx';
 import { useDialogue } from '@/game/dialogue';
+import { emit } from '@/game/progressEvents';
+import { usePhotoUI } from '@/store/photoStore';
+import { session } from '@/photo/session';
 import { activeSave, useSave } from '@/store/saveStore';
 
 const _to = new THREE.Vector3();
@@ -61,6 +64,12 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
         rig.playEmote('wave');
         sfx.select();
         const it = def.interact!;
+        emit({ type: 'talk', npcId: def.id });
+        const ui = usePhotoUI.getState();
+        if (ui.selected !== null) {
+          const held = session.photos.get(ui.slots[ui.selected]?.id ?? '');
+          if (held) emit({ type: 'deliver', npcId: def.id, tags: held.tags });
+        }
         if (it.dialogue && onAction) {
           useDialogue.getState().start(resolveDialogue(it.dialogue), (action) => onAction(action, def));
           return;

@@ -100,6 +100,7 @@ npm run dev       # in one PowerShell window
 npm run smoke     # in another: plays the game automatically, saves screenshots to test-shots/
 npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20+ placements
 npm run test:menu  # menus + saving: new game, pause, settings, level complete, reload
+npm run test:missions # missions, challenges, stars, rewards, achievements
 npm run typecheck # checks the TypeScript code for mistakes
 ```
 

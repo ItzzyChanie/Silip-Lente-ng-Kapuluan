@@ -83,7 +83,7 @@ export function Lighting({ preset, graphics }: Props) {
     const l = sun.current;
     if (l) {
       // Keep the shadow frustum centered on the player; snap to texels to avoid shimmer.
-      const p = playerState.position;
+      const p = playerState.focus;
       const texel = (gfx.shadowRange * 2) / gfx.shadowMapSize;
       const cx = Math.round(p.x / texel) * texel;
       const cz = Math.round(p.z / texel) * texel;

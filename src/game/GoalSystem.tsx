@@ -1,39 +1,39 @@
 /**
- * Level flow inside a level: runs the level clock, detects reaching the
- * Liwanag Portal, scores stars, pays rewards and auto-saves.
+ * Level flow inside a level: runs the level clock, opens the Liwanag Portal
+ * once the main mission allows it, scores stars from Kuha Challenges, pays
+ * rewards and auto-saves.
  */
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { registerPoi } from '@/engine/pois';
-import { useMissions } from '@/store/missionStore';
 import { useFrame } from '@react-three/fiber';
+import { registerPoi } from '@/engine/pois';
 import { input } from '@/engine/input';
 import { levelClock } from '@/engine/levelClock';
 import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
 import { activeSave, levelRecord, useSave } from '@/store/saveStore';
+import { useMissions } from '@/store/missionStore';
+import { toast } from '@/store/hudStore';
 import { sfx } from '@/audio/sfx';
+import { challengeCount, finalizeMissions, portalOpen } from './missions';
+import { emit } from './progressEvents';
 import type { LevelDef } from '@/levels/types';
 
 /** Test hook: disable reaching the goal (photo tests walk across it). */
 export const goalDebug = { disabled: false };
 
-export function scoreLevel(level: LevelDef, time: number, photos: number) {
-  let stars = 1;
-  if (level.parTime === undefined || time <= level.parTime) stars++;
-  if (level.parPhotos === undefined || photos <= level.parPhotos) stars++;
-  return stars;
+/** 1★ finish · 2★ some Kuha Challenges · 3★ all of them (best across all runs). */
+export function starsFor(challengesEverDone: number, total: number) {
+  if (total === 0) return 3;
+  if (challengesEverDone >= total) return 3;
+  return challengesEverDone > 0 ? 2 : 1;
 }
 
 export function GoalSystem({ level }: { level: LevelDef }) {
   const autosave = useRef(0);
+  const nagT = useRef(0);
   useEffect(() => {
     if (!level.goal) return;
-    if (!level.missions?.length) {
-      useMissions.getState().setAll(level.id, [
-        { id: 'main', title: 'Hanapin ang daan', kind: 'main', done: false, objectives: [{ id: 'portal', text: 'Abutin ang Liwanag Portal', done: false }] },
-      ]);
-    }
     return registerPoi({ id: 'goal', pos: new THREE.Vector3(...level.goal.pos), kind: 'goal', label: 'Liwanag Portal' });
   }, [level]);
 
@@ -49,13 +49,21 @@ export function GoalSystem({ level }: { level: LevelDef }) {
         useSave.getState().update((s) => ({ playTime: s.playTime + 30 }));
       }
     }
+    nagT.current = Math.max(0, nagT.current - dt);
     const goal = level.goal;
     if (!goal || !g.started || goalDebug.disabled) return;
     const p = playerState.position;
     const dx = p.x - goal.pos[0];
     const dz = p.z - goal.pos[2];
     const dy = p.y - goal.pos[1];
-    if (dx * dx + dz * dz < goal.radius * goal.radius && Math.abs(dy) < 2.5) completeLevel(level);
+    if (dx * dx + dz * dz < goal.radius * goal.radius && Math.abs(dy) < 2.5) {
+      if (portalOpen()) completeLevel(level);
+      else if (nagT.current <= 0) {
+        nagT.current = 4;
+        sfx.error();
+        toast('warning', 'Sarado pa ang portal!', 'Tapusin muna ang misyon (Tab para sa log).');
+      }
+    }
   });
   return null;
 }
@@ -63,24 +71,32 @@ export function GoalSystem({ level }: { level: LevelDef }) {
 export function completeLevel(level: LevelDef) {
   const time = levelClock.time;
   const photos = levelClock.photosTaken;
-  const stars = scoreLevel(level, time, photos);
+  const doneNow = finalizeMissions(time, photos);
   const save = activeSave();
   const prev = save ? levelRecord(save, level.id) : null;
+  const ever = new Set([...(prev?.challenges ?? []), ...doneNow]);
+  const total = challengeCount();
+  const stars = starsFor(ever.size, total);
   const firstClear = !prev?.completed;
-  const piso = stars * 50 + (firstClear ? 100 : 0);
+  const newChallenges = doneNow.filter((c) => !prev?.challenges.includes(c)).length;
+  const piso = (firstClear ? 150 : 25) + newChallenges * 50;
   const liwanag = stars === 3 && (prev?.stars ?? 0) < 3 ? 1 : 0;
   const newBest = prev?.bestTime == null || time < prev.bestTime;
+  const difficulty = save?.difficulty ?? 'normal';
 
   useSave.getState().update((s) => {
     const rec = levelRecord(s, level.id);
+    const lbKey = `best_${level.id}_${difficulty}`;
+    const prevBest = s.stats[lbKey];
     return {
       piso: s.piso + piso,
       liwanag: s.liwanag + liwanag,
       levels: {
         ...s.levels,
-        [level.id]: { ...rec, completed: true, stars: Math.max(rec.stars, stars), bestTime: newBest ? time : rec.bestTime },
+        [level.id]: { ...rec, completed: true, stars: Math.max(rec.stars, stars), bestTime: newBest ? time : rec.bestTime, challenges: [...ever] },
       },
       unlockedLevels: [...new Set([...s.unlockedLevels, ...(level.unlocks ?? [])])],
+      stats: { ...s.stats, levelsCompleted: (s.stats.levelsCompleted ?? 0) + 1, [lbKey]: prevBest === undefined ? time : Math.min(prevBest, time) },
       playTime: s.playTime + 1,
     };
   });
@@ -90,5 +106,10 @@ export function completeLevel(level: LevelDef) {
   input.exitLock();
   sfx.pickup();
   window.setTimeout(sfx.place, 200);
-  useGame.getState().setResult({ levelId: level.id, stars, time, photosUsed: photos, piso, liwanag, newBest });
+  const challenges = useMissions
+    .getState()
+    .missions.filter((m) => m.kind === 'challenge')
+    .map((m) => ({ title: m.title, done: m.done, ever: ever.has(m.id) }));
+  useGame.getState().setResult({ levelId: level.id, stars, time, photosUsed: photos, piso, liwanag, newBest, challenges });
+  emit({ type: 'levelComplete', levelId: level.id, stars, time, photos });
 }

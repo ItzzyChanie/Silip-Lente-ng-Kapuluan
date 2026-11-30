@@ -25,8 +25,11 @@ export const playerState = {
   eyeHeight: 1.55,
   spawn: new THREE.Vector3(0, 2, 8),
   spawnYaw: Math.PI,
-  /** Set to make the controller teleport the physics body to `position`. */
+  /** Set to make the controller teleport the physics body to `teleportTarget`. */
   pendingTeleport: false,
+  teleportTarget: new THREE.Vector3(0, 2, 8),
+  /** Where lights/shadows center (the player, or the menu flyover's orbit center). */
+  focus: new THREE.Vector3(),
   /** Camera FOV forced by the photo tool (viewfinder framing), or null. */
   fovOverride: null as number | null,
   /** Camera shake amount (decays). */
@@ -38,6 +41,7 @@ export const playerState = {
 /** Teleport the player (feet position) on the next physics frame. */
 export function teleportPlayer(pos: THREE.Vector3, yaw?: number) {
   playerState.position.copy(pos);
+  playerState.teleportTarget.copy(pos);
   playerState.velocity.set(0, 0, 0);
   if (yaw !== undefined) {
     playerState.yaw = yaw;

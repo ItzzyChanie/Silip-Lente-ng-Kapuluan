@@ -17,14 +17,22 @@ export function LoadingScreen() {
   useEffect(() => {
     const t0 = performance.now();
     let raf = 0;
+    let done = 0;
     const tick = () => {
       const k = Math.min(1, (performance.now() - t0) / MIN_MS);
       setP(k);
       if (k < 1) raf = requestAnimationFrame(tick);
-      else window.setTimeout(() => useGame.getState().go('game'), 150);
+      else
+        done = window.setTimeout(() => {
+          // Only enter the game if nothing else navigated away meanwhile.
+          if (useGame.getState().screen === 'loading') useGame.getState().go('game');
+        }, 150);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(done);
+    };
   }, []);
 
   return (

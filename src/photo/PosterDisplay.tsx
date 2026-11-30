@@ -7,7 +7,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { registerInteractable } from '@/engine/interact';
 import { useGame } from '@/store/gameStore';
-import { usePhotoUI } from '@/store/photoStore';
+import { toast } from '@/store/hudStore';
+import { emit } from '@/game/progressEvents';
 import { sfx } from '@/audio/sfx';
 import { captureStaged, type PosterDef } from './posters';
 import { session } from './session';
@@ -94,7 +95,8 @@ export function Posters({ defs }: { defs: PosterDef[] }) {
               givePhoto(p, true);
               setTaken((t) => ({ ...t, [d.id]: true }));
               sfx.pickup();
-              usePhotoUI.getState().showToast(`Nakuha mo ang poster: ${d.title}!`);
+              toast('reward', 'Poster!', `Nakuha mo ang poster: ${d.title}`);
+              emit({ type: 'poster', id: d.id });
             }}
           />
         ) : null,

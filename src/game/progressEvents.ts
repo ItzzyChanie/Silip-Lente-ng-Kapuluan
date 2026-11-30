@@ -3,15 +3,20 @@
  * collected, NPC talked to, zone reached); missions & achievements listen.
  */
 export type GameEvent =
-  | { type: 'photoTaken'; tags: string[]; lens: string; timeOfDay: string }
-  | { type: 'photoPlaced'; tags: string[]; at: [number, number, number]; source: string }
+  | { type: 'photoTaken'; tags: string[]; lens: string; timeOfDay: string; pieces: number }
+  /** `boxes`: world bounding boxes [minX,minY,minZ,maxX,maxY,maxZ] of the placed content. */
+  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string }
   | { type: 'undo' }
-  | { type: 'collect'; levelId: string; kind: 'piso' | 'liwanag' | 'film'; id: string }
+  /** `repeat`: an already-collected (ghost) coin picked up again on a replay. */
+  | { type: 'collect'; levelId: string; kind: 'piso' | 'liwanag' | 'film'; id: string; repeat?: boolean }
   | { type: 'talk'; npcId: string }
   | { type: 'reach'; zoneId: string }
   | { type: 'deliver'; npcId: string; tags: string[] }
   | { type: 'levelComplete'; levelId: string; stars: number; time: number; photos: number }
   | { type: 'emote'; emote: string }
+  | { type: 'panel'; panel: string }
+  | { type: 'ride'; levelId: string }
+  | { type: 'poster'; id: string }
   | { type: 'hint' };
 
 type Listener = (e: GameEvent) => void;
@@ -29,9 +34,11 @@ export function emit(e: GameEvent) {
 
 export function subscribe(l: Listener) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  return () => {
+    listeners.delete(l);
+  };
 }
 
-export function onCollect(levelId: string, d: { kind: 'piso' | 'liwanag' | 'film'; id: string }) {
-  emit({ type: 'collect', levelId, kind: d.kind, id: d.id });
+export function onCollect(levelId: string, d: { kind: 'piso' | 'liwanag' | 'film'; id: string }, repeat = false) {
+  emit({ type: 'collect', levelId, kind: d.kind, id: d.id, repeat });
 }

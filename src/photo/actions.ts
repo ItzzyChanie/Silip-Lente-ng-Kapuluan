@@ -16,7 +16,8 @@ import { session } from './session';
 import { renderThumbnail } from './thumbnail';
 import { metaOf, type Photo } from './types';
 import { levelClock } from '@/engine/levelClock';
-import { addToAlbum, useSave } from '@/store/saveStore';
+import { addToAlbum } from '@/store/saveStore';
+import { emit } from '@/game/progressEvents';
 
 export const lastStats: { capture: CaptureStats; place: CaptureStats } = {
   capture: { ms: 0, tested: 0, cut: 0 },
@@ -95,6 +96,8 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     const tags = new Set<string>();
     pieces.forEach((p) => p.tags.forEach((t) => tags.add(t)));
     photo.tags = [...tags];
+    usePhotoUI.setState((s) => ({ slots: s.slots.map((m) => (m.id === photo.id ? { ...m, tags: photo.tags } : m)) }));
+    emit({ type: 'photoTaken', tags: photo.tags, lens: photo.lens, timeOfDay: photo.timeOfDay, pieces: pieces.length });
   });
   givePhoto(photo);
   const meta = metaOf(photo);
@@ -110,7 +113,6 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   levelClock.photosTaken++;
   const g = useGame.getState();
   void addToAlbum({ id: photo.id, thumb: dataUrl, levelId: g.levelId, date: Date.now(), kind: 'photo' });
-  useSave.getState().update((s) => ({ stats: { ...s.stats, photos: (s.stats.photos ?? 0) + 1 } }));
   return photo;
 }
 
@@ -149,6 +151,12 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
       if (safe) teleportPlayer(safe);
       usePhotoUI.setState({ canUndo: true });
       session.collect(world.pieces, heldIds());
+      levelClock.photosPlaced++;
+      const boxes = res.added.map((p) => {
+        const b = p.geometry.boundingBox!;
+        return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z];
+      });
+      emit({ type: 'photoPlaced', tags: photo.tags, boxes, source: photo.source });
     } catch (e) {
       console.warn('[silip] placement failed', e);
       if (session.epoch === epoch) givePhoto(photo);
@@ -182,6 +190,7 @@ export function undoPlacement() {
   usePhotoUI.setState((st) => ({ slots, selected: null, mode: 'idle', undoKey: st.undoKey + 1, canUndo: session.canUndo }));
   sfx.undo();
   session.collect(world.pieces, slots.map((m) => m.id));
+  emit({ type: 'undo' });
   return true;
 }
 

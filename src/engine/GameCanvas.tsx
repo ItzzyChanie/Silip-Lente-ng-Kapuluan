@@ -23,6 +23,8 @@ import { GoalSystem } from '@/game/GoalSystem';
 import { LiwanagPortal } from '@/game/LiwanagPortal';
 import { LevelActors } from '@/game/LevelActors';
 import { DialogueController } from '@/game/DialogueController';
+import { MissionSystem } from '@/game/MissionSystem';
+import { AchievementSystem } from '@/game/AchievementSystem';
 import { HintSystem } from '@/game/HintSystem';
 import { HudController } from '@/game/HudController';
 import { WorldPopups } from '@/game/WorldPopups';
@@ -51,6 +53,22 @@ function Ticker() {
     perf.triangles = gl.info.render.triangles;
     gl.info.reset();
   });
+  return null;
+}
+
+/**
+ * Compile every shader the level needs while the loading screen is up, so the
+ * first seconds of play don't stutter. Runs again for each level start.
+ */
+function Precompile() {
+  const { gl, scene, camera } = useThree();
+  const epoch = useGame((s) => s.levelEpoch);
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      gl.compileAsync(scene, camera).catch(() => {});
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [gl, scene, camera, epoch]);
   return null;
 }
 
@@ -129,6 +147,8 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <Viewmodel />
             <InteractionSystem />
             <GoalSystem level={level} />
+            <MissionSystem level={level} />
+            <AchievementSystem />
             <DialogueController />
             <HintSystem level={level} />
             <HudController level={level} />
@@ -151,6 +171,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
         <PostFX preset={graphics} />
         <Ticker />
         <OutlineResolution />
+        <Precompile />
       </Suspense>
     </Canvas>
   );

@@ -17,8 +17,9 @@ export function FlyoverCamera({ center = [0, 2, 0] as [number, number, number], 
       camera.fov = 55;
       camera.updateProjectionMatrix();
     }
-    // Shadows/lights follow "the player"; park it at the orbit center.
-    playerState.position.set(center[0], 0, center[2]);
+    // Shadows/lights follow the orbit center (never touch the player's position:
+    // a late flyover frame would overwrite a freshly set spawn point).
+    playerState.focus.set(center[0], 0, center[2]);
   });
   return null;
 }

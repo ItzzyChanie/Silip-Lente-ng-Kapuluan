@@ -10,7 +10,7 @@ export function FpsCounter() {
   }, []);
   const color = s.fps >= 55 ? 'text-rice' : s.fps >= 35 ? 'text-jeep-yellow' : 'text-jeep-red';
   return (
-    <div className="pointer-events-none absolute right-3 top-3 z-30 rounded-xl bg-ink/70 px-3 py-1 font-mono text-xs text-white">
+    <div className="pointer-events-none absolute bottom-3 right-3 z-30 rounded-xl bg-ink/70 px-3 py-1 font-mono text-xs text-white">
       <span className={`font-bold ${color}`}>{s.fps} FPS</span> · {s.calls} calls · {(s.tris / 1000).toFixed(0)}k tris
     </div>
   );

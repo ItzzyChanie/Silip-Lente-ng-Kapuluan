@@ -20,6 +20,7 @@ import { TarsiHint } from '@/ui/hud/TarsiHint';
 import { EmoteWheel } from '@/ui/hud/EmoteWheel';
 import { DialogueBox } from '@/ui/hud/DialogueBox';
 import { Toasts } from '@/ui/hud/Toasts';
+import { Wallet } from '@/ui/hud/Wallet';
 import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
 import { InteractPrompt } from '@/ui/hud/InteractPrompt';
 import { TitleScreen } from '@/ui/screens/TitleScreen';
@@ -88,6 +89,7 @@ function Hud() {
       <PrintFx />
       <FlashFx />
       <Compass />
+      <Wallet />
       <LevelTimer />
       <MissionTracker />
       <TutorialPrompt />

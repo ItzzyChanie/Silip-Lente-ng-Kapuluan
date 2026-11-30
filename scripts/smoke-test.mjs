@@ -82,11 +82,16 @@ await sleep(1200);
 const p4 = await pos();
 console.log('land  y  =', p4.y.toFixed(2), 'grounded', p4.grounded);
 
+const camBefore = await S(() => window.__silip.game.getState().cameraMode);
 await S(() => window.__silip.input.simulate('KeyV', true));
 await sleep(50);
 await S(() => window.__silip.input.simulate('KeyV', false));
 await sleep(800);
-console.log('camera mode =', await S(() => window.__silip.game.getState().cameraMode));
+const camAfter = await S(() => window.__silip.game.getState().cameraMode);
+console.log(`camera mode ${camBefore} → ${camAfter}`);
+if (camBefore === camAfter) errors.push('V did not toggle the camera mode');
+if (Math.abs(p1.z - p0.z) < 1) errors.push('walking did not move the player');
+if (p3.y - p2.y < 0.5) errors.push('jumping did not lift the player');
 await page.screenshot({ path: `${OUT}/03-first-person.png` });
 
 // Scenic shots from a few spots.

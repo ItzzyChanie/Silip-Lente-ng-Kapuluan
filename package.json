@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke-test.mjs",
     "test:photo": "node scripts/photo-test.mjs",
-    "test:menu": "node scripts/menu-test.mjs"
+    "test:menu": "node scripts/menu-test.mjs",
+    "test:missions": "node scripts/mission-test.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",

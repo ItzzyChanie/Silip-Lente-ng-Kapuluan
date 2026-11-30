@@ -1,0 +1,41 @@
+/** Finds the best interactable each frame and triggers it on E. */
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { input } from './input';
+import { playerState } from './playerState';
+import { interactables, useInteract, type Interactable } from './interact';
+import { usePhotoUI } from '@/store/photoStore';
+
+const _fwd = new THREE.Vector3();
+const _to = new THREE.Vector3();
+
+export function InteractionSystem() {
+  const camera = useThree((s) => s.camera);
+  useFrame(() => {
+    camera.getWorldDirection(_fwd);
+    let best: Interactable | null = null;
+    let bestScore = -Infinity;
+    const busy = usePhotoUI.getState().mode === 'aim' || playerState.frozen;
+    if (!busy) {
+      for (const it of interactables()) {
+        if (it.enabled && !it.enabled()) continue;
+        _to.copy(it.position).sub(playerState.position);
+        _to.y -= 1;
+        const d = _to.length();
+        if (d > it.radius) continue;
+        _to.copy(it.position).sub(camera.position).normalize();
+        const facing = _to.dot(_fwd);
+        if (facing < 0.35) continue;
+        const score = facing * 2 - d / it.radius;
+        if (score > bestScore) {
+          bestScore = score;
+          best = it;
+        }
+      }
+    }
+    const st = useInteract.getState();
+    if ((best?.id ?? null) !== st.targetId) useInteract.setState({ targetId: best?.id ?? null, prompt: best?.prompt ?? null });
+    if (best && input.locked && input.pressed('interact')) best.onInteract();
+  });
+  return null;
+}

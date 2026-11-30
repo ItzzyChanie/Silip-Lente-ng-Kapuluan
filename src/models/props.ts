@@ -65,7 +65,7 @@ export function buildBanderitas(b: ModelBuilder, from: THREE.Vector3, to: THREE.
     const segLen = a.distanceTo(c);
     const pitch = Math.atan2(c.y - a.y, Math.hypot(c.x - a.x, c.z - a.z));
     b.box(segLen, 0.02, 0.02, { color: 0x4a3b30, r: 0.005, collide: false, sway: 0.4 }, { pos: [mid.x, mid.y, mid.z], rot: [0, yaw, pitch] });
-    b.add(S.extrude(tri, 0.012, 0), { color: FESTIVE[(i + seed) % FESTIVE.length], collide: false, sway: [1.0, 0.45] }, { pos: [mid.x, mid.y - 0.01, mid.z], rot: [0, yaw, 0] });
+    b.add(S.extrude(tri, 0.012, 0, 2, true), { color: FESTIVE[(i + seed) % FESTIVE.length], collide: false, sway: [1.0, 0.45] }, { pos: [mid.x, mid.y - 0.01, mid.z], rot: [0, yaw, 0] });
   }
 }
 
@@ -105,6 +105,17 @@ export function buildBilao(b: ModelBuilder) {
 export function buildBanig(b: ModelBuilder, w = 1.6, d = 2.0) {
   b.box(w, 0.02, d, { color: 0xd8a85a, pattern: Pattern.weave, r: 0.005 }, { pos: [0, 0.01, 0] });
   for (let i = 0; i < 3; i++) b.box(w, 0.022, 0.12, { color: [PAL.jeepRed, PAL.purple, PAL.jeepGreen][i], r: 0.005 }, { pos: [0, 0.012, -d / 3 + i * (d / 3)] });
+}
+
+/**
+ * Wooden poster stand (picture center at y = 1.75, front face z ≈ 0.07).
+ * The picture itself is added by the Posters component.
+ */
+export function buildPosterStand(b: ModelBuilder, w = 1.5, h = 1.125) {
+  for (const s of [-1, 1]) b.box(0.12, 2.5, 0.12, { color: PAL.narraDark, r: 0.03 }, { pos: [s * (w / 2 + 0.12), 1.25, 0] });
+  b.box(w + 0.3, h + 0.3, 0.1, { color: PAL.narra, pattern: Pattern.planks, r: 0.04 }, { pos: [0, 1.75, 0] });
+  b.box(w + 0.42, 0.12, 0.2, { color: PAL.roofTile, r: 0.04 }, { pos: [0, 1.75 + h / 2 + 0.2, 0] });
+  b.box(0.5, 0.18, 0.04, { color: PAL.jeepYellow, r: 0.02 }, { pos: [0, 1.75 - h / 2 - 0.08, 0.06] });
 }
 
 export function buildFlagPole(b: ModelBuilder, h = 8, flag: number = PAL.jeepBlue) {

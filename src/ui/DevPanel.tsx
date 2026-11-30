@@ -11,6 +11,8 @@ import { input } from '@/engine/input';
 import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
 import { STR } from '@/i18n/strings';
+import { usePhotoUI } from '@/store/photoStore';
+import { restartLevel } from '@/photo/actions';
 
 export function DevPanel() {
   const open = useGame((s) => s.devPanel);
@@ -18,6 +20,7 @@ export function DevPanel() {
   const physicsDebug = useGame((s) => s.physicsDebug);
   const graphics = useSettings((s) => s.graphics);
   const showFps = useSettings((s) => s.showFps);
+  const unlimitedFilm = usePhotoUI((s) => s.unlimitedFilm);
   if (!open) return null;
   const game = useGame.getState();
   const set = useSettings.getState().set;
@@ -74,6 +77,19 @@ export function DevPanel() {
         >
           <RotateCcw className="mr-1 inline h-4 w-4" />
           {STR.respawn}
+        </button>
+        <button
+          className={chip(false)}
+          onClick={() => {
+            restartLevel();
+            game.toggleDevPanel();
+            input.requestLock();
+          }}
+        >
+          {STR.restartLevel}
+        </button>
+        <button className={chip(unlimitedFilm)} onClick={() => usePhotoUI.getState().set({ unlimitedFilm: !unlimitedFilm })}>
+          {STR.unlimitedFilm}
         </button>
       </div>
     </motion.div>

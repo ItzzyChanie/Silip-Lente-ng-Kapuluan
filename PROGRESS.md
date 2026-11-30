@@ -23,7 +23,22 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Test plaza + "Tulay" test area (bridge over pond, two platforms with a gap)
 - ✅ Dev panel (` key), FPS counter, automated smoke test with screenshots
 
-## Phase 1: Photo Mechanic ⬜
+## Phase 1: Photo Mechanic ✅
+- ✅ Raise camera (hold Right Click) → viewfinder overlay (frame, thirds grid, lens + film info), FOV framing per lens
+- ✅ Snap (Left Click): shutter sound, white flash, camera shake, printed photo animates into the inventory
+- ✅ Capture: frustum clip of every photographable piece, stored in camera-local space, tags collected
+- ✅ Thumbnails rendered with the real game look (player avatar excluded via layers)
+- ✅ Hold a photo (1–5 / wheel): see-through aligned card in a polaroid frame held by first-person arms
+- ✅ Place: frustum carved out of the world (anchored pieces excepted) + photo content added; colliders rebuilt
+- ✅ Placement FX: photo flashes opaque then dissolves with shimmering ripples
+- ✅ Undo (R): world snapshots + returns the photo + rewinds player position; level restart (dev panel)
+- ✅ Player safety: push-out if new geometry overlaps the player; step-assist for small photo seams
+- ✅ Posters: staged pre-made photos, picked up with E, placed like normal photos
+- ✅ Lens system scaffold (Standard active; Wide/Zoom/Panorama/Old/Flash/Mirror/Double defined)
+- ✅ Film counter; unphotographable / anchored flags
+- ✅ Performance: part-aware fast convex clipper (+ CSG fallback for non-convex parts) running in Web Workers;
+      cut-face-aware outlines; geometry/photo garbage collection
+- ✅ Tests (`npm run test:photo`): bridge across a gap, undo, poster, sky photo, overlap safety, 22-placement chain, 25 undos
 ## Phase 2: Menus & Saving ⬜
 ## Phase 3: Lobby + Avatar System ⬜
 ## Phase 4: HUD & Floating UI ⬜

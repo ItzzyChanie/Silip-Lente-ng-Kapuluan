@@ -1,0 +1,54 @@
+import type * as THREE from 'three';
+import type { MatKey } from '@/art/builder';
+import type { LightPresetId } from '@/art/lightPresets';
+import type { PieceFlags } from '@/engine/world';
+import type { LensId } from './lenses';
+
+/** A captured piece of geometry stored in CAMERA-LOCAL space. */
+export interface PhotoPiece {
+  name: string;
+  geometry: THREE.BufferGeometry;
+  mat: MatKey;
+  collide: boolean;
+  castShadow: boolean;
+  tags: string[];
+  flags: PieceFlags;
+}
+
+export type PhotoSource = 'camera' | 'poster' | 'lola';
+
+/** Full photo data (geometry lives here, outside React state). */
+export interface Photo {
+  id: string;
+  /** Filled in when the background capture finishes (see `ready`). */
+  pieces: PhotoPiece[];
+  ready: Promise<void>;
+  /** Small image used by the HUD/card (dataURL) + its canvas for 3D textures. */
+  thumb: string;
+  canvas: HTMLCanvasElement;
+  lens: LensId;
+  vFov: number;
+  aspect: number;
+  far: number;
+  /** Uniform scale applied on placement (Zoom lens). */
+  scale: number;
+  timeOfDay: LightPresetId;
+  tags: string[];
+  source: PhotoSource;
+  title?: string;
+}
+
+/** Lightweight photo info for UI stores. */
+export interface PhotoMeta {
+  id: string;
+  thumb: string;
+  lens: LensId;
+  tags: string[];
+  source: PhotoSource;
+  title?: string;
+  aspect: number;
+}
+
+export function metaOf(p: Photo): PhotoMeta {
+  return { id: p.id, thumb: p.thumb, lens: p.lens, tags: p.tags, source: p.source, title: p.title, aspect: p.aspect };
+}

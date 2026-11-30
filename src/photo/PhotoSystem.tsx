@@ -1,0 +1,145 @@
+/**
+ * PhotoSystem: per-frame controller for the camera tool.
+ *  Right Click (hold) → raise camera (viewfinder), Left Click → snap
+ *  1–5 / wheel → hold a photo, Left Click → place it, Q → put away, R → undo
+ * Raising the camera or a photo always switches to first person (restored after).
+ */
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import type * as THREE from 'three';
+import { input } from '@/engine/input';
+import { playerState } from '@/engine/playerState';
+import { useGame } from '@/store/gameStore';
+import { usePhotoUI, type PhotoMode } from '@/store/photoStore';
+import { sfx } from '@/audio/sfx';
+import { LENSES, frameFit } from './lenses';
+import { session } from './session';
+import { placeSelected, snapPhoto, undoPlacement } from './actions';
+
+const SLOT_ACTIONS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'] as const;
+
+export function PhotoSystem() {
+  const { gl, scene, camera, size } = useThree();
+  const prevCamMode = useRef<'first' | 'third' | null>(null);
+  const cooldown = useRef(0);
+
+  // Release the FOV override if the system unmounts.
+  useEffect(() => () => {
+    playerState.fovOverride = null;
+  }, []);
+
+  useFrame((_, dt) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const ui = usePhotoUI.getState();
+    const game = useGame.getState();
+    cooldown.current = Math.max(0, cooldown.current - dt);
+    let mode: PhotoMode = ui.mode;
+    let selected = ui.selected;
+
+    if (!input.locked || playerState.frozen) {
+      if (mode === 'aim') mode = selected !== null ? 'hold' : 'idle';
+    } else {
+      // ----- Raise / lower camera -----
+      const aimHeld = input.isDown('aim');
+      if (aimHeld && mode !== 'aim') {
+        mode = 'aim';
+        sfx.raise();
+      } else if (!aimHeld && mode === 'aim') {
+        mode = selected !== null ? 'hold' : 'idle';
+      }
+
+      // ----- Choose a photo -----
+      const slots = ui.slots.length;
+      SLOT_ACTIONS.forEach((a, i) => {
+        if (input.pressed(a) && i < slots) {
+          selected = selected === i && mode === 'hold' ? null : i;
+          sfx.select();
+        }
+      });
+      if (slots > 0 && mode !== 'aim') {
+        if (input.codePressed('WheelUp')) {
+          selected = selected === null ? slots - 1 : (selected + slots - 1) % slots;
+          sfx.select();
+        } else if (input.codePressed('WheelDown')) {
+          selected = selected === null ? 0 : (selected + 1) % slots;
+          sfx.select();
+        }
+      }
+      if (selected !== null && selected >= slots) selected = slots ? slots - 1 : null;
+      if (mode !== 'aim') mode = selected !== null ? 'hold' : 'idle';
+      if (input.pressed('putAway')) {
+        selected = null;
+        mode = 'idle';
+      }
+
+      // ----- Snap / place / undo -----
+      if (input.pressed('shoot') && cooldown.current <= 0) {
+        if (mode === 'aim') {
+          snapPhoto(gl, scene, cam);
+          cooldown.current = 0.45;
+        } else if (mode === 'hold') {
+          usePhotoUI.setState({ selected, mode });
+          if (placeSelected(cam)) {
+            cooldown.current = 0.6;
+            mode = 'idle';
+            selected = null;
+          }
+        }
+      }
+      if (input.pressed('undo') && cooldown.current <= 0) {
+        if (undoPlacement()) cooldown.current = 0.4;
+        mode = 'idle';
+        selected = null;
+      }
+    }
+
+    // Re-read slot info in case an action changed it.
+    const after = usePhotoUI.getState();
+    if (selected !== null && selected >= after.slots.length) selected = null;
+    if (mode === 'hold' && selected === null) mode = 'idle';
+
+    // Keep the placed photo's framing until its dissolve effect finishes.
+    if (mode === 'idle' && after.placeFx) {
+      if (mode !== after.mode || selected !== after.selected) usePhotoUI.setState({ mode, selected });
+      return;
+    }
+
+    // ----- First-person while the camera/photo is up -----
+    if (mode !== 'idle') {
+      if (prevCamMode.current === null) prevCamMode.current = game.cameraMode;
+      if (game.cameraMode !== 'first') game.setCameraMode('first');
+    } else if (prevCamMode.current !== null) {
+      if (prevCamMode.current === 'third') game.setCameraMode('third');
+      prevCamMode.current = null;
+    }
+
+    // ----- Viewfinder framing (FOV + overlay frame) -----
+    if (mode === 'idle') {
+      playerState.fovOverride = null;
+    } else {
+      let vFov = LENSES[after.lens].vFov;
+      let aspect = LENSES[after.lens].aspect;
+      if (mode === 'hold' && selected !== null) {
+        const p = session.photos.get(after.slots[selected].id);
+        if (p) {
+          vFov = p.vFov;
+          aspect = p.aspect;
+        }
+      }
+      const screenAspect = size.width / Math.max(1, size.height);
+      playerState.fovOverride = frameFit(vFov, aspect, screenAspect).cameraFov;
+      // Overlay uses the camera's ACTUAL fov so the card lines up even mid-zoom.
+      const tCam = Math.tan((cam.fov * Math.PI) / 360);
+      const tv = Math.tan((vFov * Math.PI) / 360);
+      const hh = tv / tCam;
+      const hw = (tv * aspect) / (tCam * screenAspect);
+      if (Math.abs(hh - after.frame.hh) > 0.0005 || Math.abs(hw - after.frame.hw) > 0.0005) {
+        usePhotoUI.setState({ frame: { hw, hh } });
+      }
+    }
+
+    if (mode !== after.mode || selected !== after.selected) usePhotoUI.setState({ mode, selected });
+  });
+
+  return null;
+}

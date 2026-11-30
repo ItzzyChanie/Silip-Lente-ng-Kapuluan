@@ -27,6 +27,12 @@ export const playerState = {
   spawnYaw: Math.PI,
   /** Set to make the controller teleport the physics body to `position`. */
   pendingTeleport: false,
+  /** Camera FOV forced by the photo tool (viewfinder framing), or null. */
+  fovOverride: null as number | null,
+  /** Camera shake amount (decays). */
+  shake: 0,
+  /** Movement disabled (dialogue, cutscenes). */
+  frozen: false,
 };
 
 /** Teleport the player (feet position) on the next physics frame. */

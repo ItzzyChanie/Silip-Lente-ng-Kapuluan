@@ -1,0 +1,74 @@
+/**
+ * Bottom HUD: photo inventory slots (1–5), film counter, lens indicator and
+ * an undo hint. Also the context-sensitive crosshair.
+ */
+import { motion } from 'framer-motion';
+import { Aperture, Film, RotateCcw } from 'lucide-react';
+import { usePhotoUI, MAX_SLOTS } from '@/store/photoStore';
+import { LENSES } from '@/photo/lenses';
+import { useGame } from '@/store/gameStore';
+
+export function PhotoBar() {
+  const slots = usePhotoUI((s) => s.slots);
+  const selected = usePhotoUI((s) => s.selected);
+  const film = usePhotoUI((s) => s.film);
+  const unlimited = usePhotoUI((s) => s.unlimitedFilm);
+  const lens = usePhotoUI((s) => s.lens);
+  const canUndo = usePhotoUI((s) => s.canUndo);
+  const L = LENSES[lens];
+
+  return (
+    <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-end gap-3">
+      <div className="flex flex-col items-center gap-1 rounded-2xl border-4 border-ink/80 bg-capiz/95 px-3 py-1.5 shadow-chunky">
+        <span className="flex items-center gap-1 font-display text-lg font-extrabold leading-none">
+          <Film className="h-5 w-5 text-jeep-red" />
+          {unlimited ? '∞' : film}
+        </span>
+        <span className="flex items-center gap-1 text-[11px] font-bold leading-none" style={{ color: '#5e3a24' }}>
+          <Aperture className="h-3.5 w-3.5" style={{ color: L.color }} />
+          {L.name}
+        </span>
+      </div>
+      <div className="flex gap-2">
+        {Array.from({ length: MAX_SLOTS }, (_, i) => {
+          const meta = slots[i];
+          const active = selected === i;
+          return (
+            <motion.div
+              key={meta?.id ?? `empty-${i}`}
+              className={`relative h-14 w-[4.6rem] overflow-hidden rounded-xl border-4 shadow-chunky ${
+                active ? 'border-jeep-yellow' : 'border-ink/80'
+              } ${meta ? 'bg-capiz' : 'bg-ink/30'}`}
+              initial={meta ? { y: 30, scale: 0.6 } : false}
+              animate={{ y: active ? -10 : 0, scale: active ? 1.1 : 1 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+            >
+              {meta && <img src={meta.thumb} className="h-full w-full object-cover" draggable={false} />}
+              {meta?.source === 'poster' && (
+                <span className="absolute right-0.5 top-0.5 rounded bg-jeep-blue px-1 text-[9px] font-bold text-white">POSTER</span>
+              )}
+              <span className="absolute bottom-0 left-0 rounded-tr-lg bg-ink/80 px-1.5 font-display text-xs font-bold text-white">{i + 1}</span>
+            </motion.div>
+          );
+        })}
+      </div>
+      <div
+        className={`flex items-center gap-1 rounded-2xl border-4 border-ink/80 px-2.5 py-2 font-display text-sm font-bold shadow-chunky ${
+          canUndo ? 'bg-white' : 'bg-white/50 text-ink/40'
+        }`}
+      >
+        <RotateCcw className="h-4 w-4" /> R
+      </div>
+    </div>
+  );
+}
+
+export function Crosshair() {
+  const mode = usePhotoUI((s) => s.mode);
+  const cam = useGame((s) => s.cameraMode);
+  const locked = useGame((s) => s.locked);
+  if (!locked || mode !== 'idle' || cam !== 'first') return null;
+  return (
+    <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_2px_rgba(42,31,26,0.7)]" />
+  );
+}

@@ -36,8 +36,14 @@ export function box(w: number, h: number, d: number) {
   return cleanGeometry(new THREE.BoxGeometry(w, h, d));
 }
 
+/** Shape kinds for the photo cutter (see photo/parts.ts). Default: closed convex. */
+function markKind<T extends THREE.BufferGeometry>(g: T, kind: 0 | 1 | 2): T {
+  g.userData.kind = kind;
+  return g;
+}
+
 export function cylinder(rTop: number, rBottom: number, h: number, radial = 12, open = false) {
-  return cleanGeometry(new THREE.CylinderGeometry(rTop, rBottom, h, radial, 1, open));
+  return markKind(cleanGeometry(new THREE.CylinderGeometry(rTop, rBottom, h, radial, 1, open)), open ? 2 : 0);
 }
 
 /** Cylinder with soft bevelled rims (lathe profile). */
@@ -75,7 +81,8 @@ export function blob(r: number, detail = 1, lump = 0.12, seed = 1) {
 }
 
 export function torus(r: number, tube: number, radial = 8, tubular = 20, arc = Math.PI * 2) {
-  return cleanGeometry(new THREE.TorusGeometry(r, tube, radial, tubular, arc));
+  // Partial arcs are open at the ends.
+  return markKind(cleanGeometry(new THREE.TorusGeometry(r, tube, radial, tubular, arc)), arc < Math.PI * 2 - 1e-3 ? 2 : 1);
 }
 
 export function capsule(r: number, len: number, cap = 4, radial = 10) {
@@ -100,7 +107,7 @@ export function wedge(w: number, h: number, d: number) {
 }
 
 /** Extrude any 2D shape (XY plane) along Z with a soft bevel, centered on Z. */
-export function extrude(shape: THREE.Shape, depth: number, bevel = 0.03, curveSegments = 10) {
+export function extrude(shape: THREE.Shape, depth: number, bevel = 0.03, curveSegments = 10, convex = false) {
   const g = new THREE.ExtrudeGeometry(shape, {
     depth: Math.max(0.001, depth - bevel * 2),
     bevelEnabled: bevel > 0,
@@ -110,7 +117,7 @@ export function extrude(shape: THREE.Shape, depth: number, bevel = 0.03, curveSe
     curveSegments,
   });
   g.translate(0, 0, -depth / 2 + bevel);
-  return cleanGeometry(g);
+  return markKind(cleanGeometry(g), convex ? 0 : 1);
 }
 
 /** Wall slab with a round-topped arch opening. Base on y = 0. */
@@ -200,7 +207,7 @@ export function groundWithHoles(x0: number, x1: number, z0: number, z1: number, 
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
   g.rotateX(-Math.PI / 2);
   g.translate(0, -depth, 0);
-  return cleanGeometry(g);
+  return markKind(cleanGeometry(g), holes.length ? 1 : 0);
 }
 
 /** Disc with concentric rings on top (for radial per-vertex effects like water foam). */

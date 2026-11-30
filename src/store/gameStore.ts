@@ -18,6 +18,9 @@ interface GameState {
   devPanel: boolean;
   physicsDebug: boolean;
   contextLost: boolean;
+  /** Bumped when the level restarts (posters, pickups reset). */
+  resetKey: number;
+  bumpReset: () => void;
   setPhysicsDebug: (v: boolean) => void;
   setLocked: (locked: boolean) => void;
   setLockError: (e: string | null) => void;
@@ -37,6 +40,8 @@ export const useGame = create<GameState>()((set) => ({
   devPanel: false,
   physicsDebug: false,
   contextLost: false,
+  resetKey: 0,
+  bumpReset: () => set((s) => ({ resetKey: s.resetKey + 1 })),
   setPhysicsDebug: (physicsDebug) => set({ physicsDebug }),
   setLocked: (locked) => set((s) => ({ locked, lockError: locked ? null : s.lockError })),
   setLockError: (lockError) => set({ lockError }),

@@ -50,11 +50,11 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **Space** | Jump |
 | **Mouse** | Look around |
 | **V** | Switch first-person / third-person |
-| **Right Click** | Raise camera *(Phase 1)* |
-| **Left Click** | Snap photo / place photo *(Phase 1)* |
-| **1–5 / Mouse wheel** | Choose a photo *(Phase 1)* |
-| **Q** | Put photo away *(Phase 1)* |
-| **R** | Undo / rewind *(Phase 1)* |
+| **Right Click (hold)** | Raise camera |
+| **Left Click** | Snap photo (camera raised) / place photo (photo held) |
+| **1–5 / Mouse wheel** | Hold a photo |
+| **Q** | Put photo away |
+| **R** | Undo the last placement |
 | **E** | Interact / talk |
 | **Tab** | Mission log |
 | **G** | Emote wheel |
@@ -74,7 +74,10 @@ src/
                         nipa hut, gazebo, props, bridges, walls, roads
   characters/           blocky avatar rig, faces, outfits
   engine/               renderer canvas, world pieces + physics colliders, player controller,
-                        cameras, input/bindings, graphics presets, post-processing
+                        cameras, input/bindings, interactions, graphics presets, post-processing
+  photo/                THE PHOTO MECHANIC: capture, placement, convex clipper + CSG workers,
+                        undo history, safety push-out, thumbnails, posters, lenses, first-person viewmodel
+  audio/                procedural sound effects (Web Audio)
   levels/               level layouts (currently: the test plaza)
   store/                zustand stores (settings are saved in the browser)
   ui/                   HUD and menus (React + Tailwind + Framer Motion)
@@ -94,6 +97,7 @@ world space, so they look right even after a photo cuts an object in half.
 ```
 npm run dev       # in one PowerShell window
 npm run smoke     # in another: plays the game automatically, saves screenshots to test-shots/
+npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20+ placements
 npm run typecheck # checks the TypeScript code for mistakes
 ```
 

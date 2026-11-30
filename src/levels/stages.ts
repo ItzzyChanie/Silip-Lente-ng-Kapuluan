@@ -1,0 +1,27 @@
+/**
+ * Staged scenes for posters / postcards / Lola's old photos. Each stage is built
+ * in its own coordinate space and only ever captured, never added to a level.
+ */
+import { PAL } from '@/art/palette';
+import * as S from '@/art/shapes';
+import { buildFootbridge, buildGround } from '@/models/structures';
+import { buildBush, buildPalm } from '@/models/nature';
+import type { LevelBuilder } from './spawn';
+
+/** "Tulay sa Lawa": a stone footbridge across a pond, shot from the near bank. */
+export function stageBridgeOverPond(L: LevelBuilder) {
+  const pond = { x0: 2, x1: 14, z0: -7, z1: 7 };
+  L.spawn('ground', (b) => buildGround(b, -20, 60, -40, 40, pond));
+  L.spawn('pond', (b) => {
+    b.box(12, 1, 14, { color: PAL.sand, r: 0.02 }, { pos: [8, -2.3, 0] });
+    b.add(S.slab(12, 0.1, 14, 12, 14), {
+      color: PAL.water,
+      mat: 'water',
+      swayFn: (x, _y, z) => Math.max(1 - Math.min(6 - Math.abs(x), 7 - Math.abs(z)) / 1.6, 0),
+    }, { pos: [8, -0.45, 0] });
+  });
+  L.spawn('footbridge', (b) => buildFootbridge(b, 16, 2.6, 0.15), { pos: [0, 0, 0] }, { tags: ['has_bridge'] });
+  L.spawn('palm', (b) => buildPalm(b, 7, 3), { pos: [20, 0, -5] }, { tags: ['tree', 'palm'] });
+  L.spawn('palm', (b) => buildPalm(b, 6, 5), { pos: [22, 0, 6] }, { tags: ['tree', 'palm'] });
+  L.spawn('bush', (b) => buildBush(b, 1.2, PAL.pink, 4), { pos: [17, 0, 3] });
+}

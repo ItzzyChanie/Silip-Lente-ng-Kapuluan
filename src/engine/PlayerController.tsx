@@ -13,6 +13,7 @@ import { createCamRigState, updateCamera } from './cameraRig';
 import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
 import { BlockyRig } from '@/characters/rig';
+import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 
 const WALK_SPEED = 4.4;
 const RUN_SPEED = 7.4;
@@ -24,12 +25,59 @@ const KILL_Y = -30;
 const CENTER_OFFSET = PLAYER_HALF_HEIGHT + PLAYER_RADIUS;
 
 const _wish = new THREE.Vector3();
+const STEP_ASSIST_MAX = 0.55;
+
+/**
+ * Height (above the feet) of a walkable surface just ahead, if it is low enough
+ * to hop onto and there is headroom above it; otherwise null.
+ */
+function ledgeTop(
+  physics: ReturnType<typeof useRapier>['world'],
+  rapier: ReturnType<typeof useRapier>['rapier'],
+  rb: RapierRigidBody,
+  dir: THREE.Vector3,
+): number | null {
+  const c = rb.translation();
+  const feetY = c.y - CENTER_OFFSET;
+  const d = new THREE.Vector3(dir.x, 0, dir.z).normalize();
+  const probe = { x: c.x + d.x * (PLAYER_RADIUS + 0.25), y: feetY + STEP_ASSIST_MAX + 0.05, z: c.z + d.z * (PLAYER_RADIUS + 0.25) };
+  const down = new rapier.Ray(probe, { x: 0, y: -1, z: 0 });
+  const hit = physics.castRay(down, STEP_ASSIST_MAX + 0.05, true, undefined, undefined, undefined, rb);
+  if (!hit || hit.timeOfImpact < 0.01) return null; // probe started inside geometry: too tall
+  const top = STEP_ASSIST_MAX + 0.05 - hit.timeOfImpact;
+  if (top < 0.03) return null;
+  // Headroom check above the ledge.
+  const up = new rapier.Ray({ x: probe.x, y: feetY + top + 0.05, z: probe.z }, { x: 0, y: 1, z: 0 });
+  if (physics.castRay(up, 1.6, true, undefined, undefined, undefined, rb)) return null;
+  return top;
+}
+
+/** Capsule center position on top of a ledge, if the capsule fits there. */
+function stepUpTarget(
+  physics: ReturnType<typeof useRapier>['world'],
+  rapier: ReturnType<typeof useRapier>['rapier'],
+  rb: RapierRigidBody,
+  dir: THREE.Vector3,
+  top: number,
+) {
+  const c = rb.translation();
+  const d = new THREE.Vector3(dir.x, 0, dir.z).normalize();
+  const target = { x: c.x + d.x * 0.22, y: c.y + top + 0.06, z: c.z + d.z * 0.22 };
+  const shape = new rapier.Capsule(PLAYER_HALF_HEIGHT, PLAYER_RADIUS - 0.02);
+  const hit = physics.intersectionWithShape(target, { x: 0, y: 0, z: 0, w: 1 }, shape, undefined, undefined, undefined, rb);
+  return hit ? null : target;
+}
 
 export function PlayerController() {
   const { world, rapier } = useRapier();
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const body = useRef<RapierRigidBody>(null);
-  const rig = useMemo(() => new BlockyRig(), []);
+  const rig = useMemo(() => {
+    const r = new BlockyRig();
+    // The player's own avatar never shows up in photos.
+    r.root.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
+    return r;
+  }, []);
   const cam = useMemo(() => createCamRigState(), []);
   const timers = useRef({ sinceGrounded: 0, sinceJumpPress: 10, airTime: 0 });
 
@@ -84,7 +132,7 @@ export function PlayerController() {
     }
 
     // ----- Move -----
-    const axes = input.locked ? input.moveAxes() : { x: 0, y: 0 };
+    const axes = input.locked && !playerState.frozen ? input.moveAxes() : { x: 0, y: 0 };
     const yaw = playerState.yaw;
     _wish.set(axes.x * Math.cos(yaw) - axes.y * Math.sin(yaw), 0, -axes.x * Math.sin(yaw) - axes.y * Math.cos(yaw));
     if (_wish.lengthSq() > 1) _wish.normalize();
@@ -117,12 +165,20 @@ export function PlayerController() {
     if (playerState.grounded && v.y < 0) v.y = -2;
     // Bonk head on ceilings.
     if (v.y > 0 && mv.y < desired.y * 0.5) v.y = 0;
+    // Step assist: photo seams leave small lips/wedges the auto-step can't climb.
+    // If we're pushing into something low with a walkable top, hop onto it.
+    const blocked = Math.hypot(mv.x, mv.z) < Math.hypot(desired.x, desired.z) * 0.35;
+    let stepped: { x: number; y: number; z: number } | null = null;
+    if (playerState.grounded && blocked && _wish.lengthSq() > 0.25 && v.y <= 0) {
+      const top = ledgeTop(world, rapier, rb, _wish);
+      if (top !== null) stepped = stepUpTarget(world, rapier, rb, _wish, top);
+    }
     // Kill horizontal velocity into walls so we don't "stick" with stored speed.
     if (Math.abs(mv.x) < Math.abs(desired.x) * 0.5) v.x *= 0.5;
     if (Math.abs(mv.z) < Math.abs(desired.z) * 0.5) v.z *= 0.5;
 
     const cur = rb.translation();
-    const next = { x: cur.x + mv.x, y: cur.y + mv.y, z: cur.z + mv.z };
+    const next = stepped ?? { x: cur.x + mv.x, y: cur.y + mv.y, z: cur.z + mv.z };
     if (next.y < KILL_Y) {
       respawnPlayer();
     } else {
@@ -161,9 +217,10 @@ export function PlayerController() {
     }
 
     // ----- Camera -----
-    const fov = third ? settings.fov - 5 : settings.fov;
-    if (Math.abs(camera.fov - fov) > 0.05) {
-      camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 8));
+    const fov = playerState.fovOverride ?? (third ? settings.fov - 5 : settings.fov);
+    if (Math.abs(camera.fov - fov) > 0.02) {
+      camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * (playerState.fovOverride ? 16 : 8)));
+      if (Math.abs(camera.fov - fov) < 0.05) camera.fov = fov;
       camera.updateProjectionMatrix();
     }
     updateCamera(camera, cam, dt, third, settings.reduceMotion, world, rapier, rb);

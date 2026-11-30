@@ -37,6 +37,8 @@ export interface PartOpts {
   collide?: boolean;
   /** Random brightness variation, 0..1 (default 0.035). */
   jitter?: number;
+  /** Set false to skip the ink outline (e.g. ground slabs that tile seamlessly). */
+  outline?: boolean;
 }
 
 export interface Xf {
@@ -151,6 +153,7 @@ export class ModelBuilder {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('sway', new THREE.BufferAttribute(sway, 1));
     g.setAttribute('pattern', new THREE.BufferAttribute(new Float32Array(count).fill(opts.pattern ?? 0), 1));
+    if (opts.outline === false) g.userData.noOutline = true;
 
     const mat = opts.mat ?? 'toon';
     const collide = opts.collide ?? (mat === 'toon' || mat === 'glass');
@@ -234,10 +237,28 @@ export function mergeStandard(geos: THREE.BufferGeometry[]): THREE.BufferGeometr
   const arrays: Record<string, Float32Array> = {};
   for (const a of STANDARD_ATTRIBUTES) arrays[a] = new Float32Array(vCount * sizes[a]);
   const index = new Uint32Array(iCount);
+  // Part table: which index range came from which shape (see photo/parts.ts).
+  const parts: { s: number; c: number; b: number[]; k?: number; nc?: number }[] = [];
   let vo = 0;
   let io = 0;
   for (const g of geos) {
     const n = g.attributes.position.count;
+    const ic = g.index ? g.index.count : n;
+    const srcParts = g.userData.parts as { s: number; c: number; b: number[]; k?: number; nc?: number }[] | undefined;
+    if (srcParts?.length) {
+      for (const p of srcParts) parts.push({ s: p.s + io, c: p.c, b: p.b, k: p.k, nc: p.nc });
+    } else {
+      if (!g.boundingBox) g.computeBoundingBox();
+      const bb = g.boundingBox!;
+      // Shape kind set by the shape builders (convex unless flagged otherwise).
+      parts.push({
+        s: io,
+        c: ic,
+        b: [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z],
+        k: g.userData.kind ?? 0,
+        nc: g.userData.noOutline ? 0 : undefined,
+      });
+    }
     for (const a of STANDARD_ATTRIBUTES) {
       const src = g.attributes[a] as THREE.BufferAttribute | undefined;
       if (src) arrays[a].set(src.array as Float32Array, vo * sizes[a]);
@@ -255,6 +276,7 @@ export function mergeStandard(geos: THREE.BufferGeometry[]): THREE.BufferGeometr
   const out = new THREE.BufferGeometry();
   for (const a of STANDARD_ATTRIBUTES) out.setAttribute(a, new THREE.BufferAttribute(arrays[a], sizes[a]));
   out.setIndex(new THREE.BufferAttribute(index, 1));
+  out.userData.parts = parts;
   out.computeBoundingBox();
   out.computeBoundingSphere();
   return out;

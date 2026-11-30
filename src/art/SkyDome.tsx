@@ -18,9 +18,22 @@ export const skyUniforms = {
 
 export function SkyDome() {
   const ref = useRef<THREE.Mesh>(null);
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
+  const material = useMemo(() => createSkyMaterial(), []);
+
+  useFrame(({ camera }) => {
+    ref.current?.position.copy(camera.position);
+  });
+
+  return (
+    <mesh ref={ref} material={material} renderOrder={-10} frustumCulled={false}>
+      <sphereGeometry args={[400, 32, 16]} />
+    </mesh>
+  );
+}
+
+/** Sky shader material bound to the live sky uniforms (also used by poster staging). */
+export function createSkyMaterial() {
+  return new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,
@@ -56,17 +69,5 @@ export function SkyDome() {
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }`,
-      }),
-    [],
-  );
-
-  useFrame(({ camera }) => {
-    ref.current?.position.copy(camera.position);
   });
-
-  return (
-    <mesh ref={ref} material={material} renderOrder={-10} frustumCulled={false}>
-      <sphereGeometry args={[400, 32, 16]} />
-    </mesh>
-  );
 }

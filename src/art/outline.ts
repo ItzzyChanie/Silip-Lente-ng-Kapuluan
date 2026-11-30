@@ -14,7 +14,17 @@ export function outlineGeometry(g: THREE.BufferGeometry) {
   const tmp = new THREE.BufferGeometry();
   tmp.setAttribute('position', g.attributes.position);
   tmp.setAttribute('sway', g.attributes.sway ?? new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
-  if (g.index) tmp.setIndex(g.index);
+  // Only ORIGINAL surface gets an outline: cut faces and seams would draw stray ink lines.
+  const parts = g.userData.parts as { s: number; c: number; nc?: number }[] | undefined;
+  if (g.index && parts?.length) {
+    const src = g.index.array;
+    const keep: number[] = [];
+    for (const p of parts) {
+      const end = p.s + (p.nc ?? p.c);
+      for (let i = p.s; i < end; i++) keep.push(src[i]);
+    }
+    tmp.setIndex(keep);
+  } else if (g.index) tmp.setIndex(g.index);
   o = mergeVertices(tmp, 1e-3);
   o.computeVertexNormals();
   o.computeBoundingSphere();

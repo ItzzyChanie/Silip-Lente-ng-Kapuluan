@@ -6,6 +6,23 @@ import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
 
+/**
+ * Grass ground (top at y = 0, 2m thick) over [x0,x1]×[z0,z1] with an optional
+ * rectangular hole (ponds). Built from convex slabs so photo cuts stay fast;
+ * no ink outline, so the slab seams are invisible.
+ */
+export function buildGround(b: ModelBuilder, x0: number, x1: number, z0: number, z1: number, hole?: { x0: number; x1: number; z0: number; z1: number }) {
+  const opts = { color: PAL.grass, pattern: Pattern.grass, r: 0, outline: false } as const;
+  const slab = (ax: number, bx: number, az: number, bz: number) => {
+    if (bx - ax > 0.01 && bz - az > 0.01) b.box(bx - ax, 2, bz - az, opts, { pos: [(ax + bx) / 2, -1, (az + bz) / 2] });
+  };
+  if (!hole) return slab(x0, x1, z0, z1);
+  slab(x0, x1, z0, hole.z0);
+  slab(x0, x1, hole.z1, z1);
+  slab(x0, hole.x0, hole.z0, hole.z1);
+  slab(hole.x1, x1, hole.z0, hole.z1);
+}
+
 /** Stone footbridge spanning `len` along +X, deck top at y = deckY. */
 export function buildFootbridge(b: ModelBuilder, len = 14, width = 2.4, deckY = 0.15) {
   b.box(len, 0.3, width, { color: PAL.stone, pattern: Pattern.cobble, r: 0.06 }, { pos: [len / 2, deckY - 0.15, 0] });

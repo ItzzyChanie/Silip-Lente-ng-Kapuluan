@@ -21,16 +21,18 @@ import {
   buildFlagPole,
   buildKarinderya,
   buildLampPost,
+  buildPosterStand,
   buildStool,
   buildTabo,
 } from '@/models/props';
-import { buildCourt, buildFootbridge, buildGate, buildPlatform, buildRoad, buildWall } from '@/models/structures';
+import { buildCourt, buildFootbridge, buildGate, buildGround, buildPlatform, buildRoad, buildWall } from '@/models/structures';
 import type { LevelDef } from './types';
+import { stageBridgeOverPond } from './stages';
 
 const POND = { x0: -36, x1: -22, z0: 14, z1: 26 };
 
 function ground(L: LevelBuilder) {
-  L.spawn('ground', (b) => b.add(S.groundWithHoles(-90, 90, -90, 90, [POND]), { color: PAL.grass, pattern: Pattern.grass }));
+  L.spawn('ground', (b) => buildGround(b, -90, 90, -90, 90, POND));
   // Pond basin + water.
   L.spawn('pond', (b) => {
     const w = POND.x1 - POND.x0;
@@ -48,6 +50,7 @@ function ground(L: LevelBuilder) {
       const edge = i % 4;
       const x = edge < 2 ? POND.x0 + ((i * 3.7 + t) % w) : edge === 2 ? POND.x0 : POND.x1;
       const z = edge === 0 ? POND.z0 : edge === 1 ? POND.z1 : POND.z0 + ((i * 2.9) % d);
+      if (Math.abs(z - 20) < 2.6) continue; // keep the footbridge ends clear
       b.add(S.blob(0.6 + (i % 3) * 0.2, 1, 0.2, i), { color: i % 2 ? PAL.rock : PAL.rockDark }, { pos: [x, -0.2, z], scale: [1.2, 0.7, 1] });
     }
   });
@@ -131,6 +134,7 @@ function surroundings(L: LevelBuilder) {
   L.spawn('platform-a', (b) => {
     buildPlatform(b, 8, 8, 3);
     b.stairs(2.4, 0.3, 0.45, 10, { color: PAL.stone, pattern: Pattern.cobble }, { pos: [0, 0, 8.5], rot: [0, Math.PI, 0] });
+    b.at({ pos: [2.5, 3.2, 2.6] }, () => buildPosterStand(b));
   }, { pos: [-40, 0, -14] });
   L.spawn('platform-b', (b) => {
     buildPlatform(b, 8, 8, 3);
@@ -165,6 +169,18 @@ export const testPlaza: LevelDef = {
   lighting: 'morning',
   spawn: { pos: [0, 0.3, 16], yaw: 0 },
   backdrop: { hills: true, volcano: true },
+  posters: [
+    {
+      id: 'tulay-sa-lawa',
+      title: 'Tulay sa Lawa',
+      // Stand on platform A at (-37.5, 3.2, -11.4); picture center 1.75 up, on the front face.
+      position: [-37.5, 4.95, -11.33],
+      yaw: 0,
+      stage: stageBridgeOverPond,
+      shot: { pos: [-1.2, 1.7, 0], yaw: -Math.PI / 2, pitch: -0.3 },
+      lighting: 'morning',
+    },
+  ],
   build() {
     const L = new LevelBuilder();
     ground(L);

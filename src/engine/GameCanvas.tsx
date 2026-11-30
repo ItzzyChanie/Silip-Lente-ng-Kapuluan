@@ -11,6 +11,12 @@ import { GRAPHICS } from './graphics';
 import { PlayerController } from './PlayerController';
 import { WorldRoot } from './WorldRoot';
 import { PostFX } from './PostFX';
+import { InteractionSystem } from './InteractionSystem';
+import { PhotoSystem } from '@/photo/PhotoSystem';
+import { Viewmodel } from '@/photo/Viewmodel';
+import { Posters } from '@/photo/PosterDisplay';
+import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
+import { unlockAudio } from '@/audio/sfx';
 import { perf, tickPerf } from './perf';
 import { playerState, respawnPlayer } from './playerState';
 import { Lighting } from '@/art/Lighting';
@@ -71,7 +77,8 @@ export function GameCanvas({ level }: { level: LevelDef }) {
       shadows
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       camera={{ fov: 75, near: 0.08, far: 600, position: [0, 2, 16] }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, camera }) => {
+        camera.layers.enable(LAYER_NO_PHOTO);
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.info.autoReset = false;
@@ -83,6 +90,7 @@ export function GameCanvas({ level }: { level: LevelDef }) {
         gl.domElement.addEventListener('webglcontextrestored', () => useGame.getState().setContextLost(false));
       }}
       onPointerDown={() => {
+        unlockAudio();
         if (!input.locked) input.requestLock();
       }}
     >
@@ -90,7 +98,11 @@ export function GameCanvas({ level }: { level: LevelDef }) {
         <Physics timeStep="vary" gravity={[0, -24, 0]} debug={physicsDebug}>
           <WorldRoot level={level} graphics={graphics} />
           <PlayerController />
+          <PhotoSystem />
         </Physics>
+        <Viewmodel />
+        <InteractionSystem />
+        {level.posters && <Posters defs={level.posters} />}
         <Lighting preset={lightPreset} graphics={graphics} />
         <SkyDome />
         <Clouds count={Math.round(18 * gfx.particles) + 4} />

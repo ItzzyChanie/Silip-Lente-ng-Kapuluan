@@ -1,0 +1,193 @@
+/**
+ * Photo actions (snap, place, undo, restart) called by the PhotoSystem each
+ * frame or by UI buttons. Capture/placement geometry work is async (CSG
+ * workers); a busy lock keeps world-changing actions strictly in order.
+ */
+import * as THREE from 'three';
+import { world } from '@/engine/world';
+import { playerState, respawnPlayer, teleportPlayer } from '@/engine/playerState';
+import { usePhotoUI, MAX_SLOTS } from '@/store/photoStore';
+import { useGame } from '@/store/gameStore';
+import { sfx } from '@/audio/sfx';
+import { capturePieces, placePhoto, type CaptureStats } from './capture';
+import { LENSES, PHOTO_NEAR } from './lenses';
+import { findSafeSpot } from './safety';
+import { session } from './session';
+import { renderThumbnail } from './thumbnail';
+import { metaOf, type Photo } from './types';
+
+export const lastStats: { capture: CaptureStats; place: CaptureStats } = {
+  capture: { ms: 0, tested: 0, cut: 0 },
+  place: { ms: 0, tested: 0, cut: 0 },
+};
+
+const photoCam = new THREE.PerspectiveCamera();
+let busy = false;
+
+function setBusy(v: boolean) {
+  busy = v;
+  usePhotoUI.setState({ busy: v });
+}
+
+export function isBusy() {
+  return busy;
+}
+
+function heldIds() {
+  return usePhotoUI.getState().slots.map((s) => s.id);
+}
+
+/** Add a photo to the inventory (drops the oldest if full). */
+export function givePhoto(photo: Photo, select = false) {
+  session.addPhoto(photo);
+  const ui = usePhotoUI.getState();
+  let slots = [...ui.slots];
+  if (slots.length >= MAX_SLOTS) {
+    slots = slots.slice(1);
+    ui.showToast('Puno na ang album! Tinapon ang pinakalumang litrato.');
+  }
+  slots.push(metaOf(photo));
+  ui.set({ slots, selected: select ? slots.length - 1 : ui.selected });
+}
+
+export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  const ui = usePhotoUI.getState();
+  if (!ui.unlimitedFilm && ui.film <= 0) {
+    sfx.error();
+    ui.showToast('Ubos na ang film! Maghanap ng film refill.');
+    return null;
+  }
+  const lens = LENSES[ui.lens];
+  camera.updateMatrixWorld();
+  const camWorld = camera.matrixWorld.clone();
+  const params = { vFov: lens.vFov, aspect: lens.aspect, near: PHOTO_NEAR, far: lens.range };
+
+  photoCam.fov = lens.vFov;
+  photoCam.aspect = lens.aspect;
+  photoCam.near = camera.near;
+  photoCam.far = lens.range;
+  photoCam.position.setFromMatrixPosition(camWorld);
+  photoCam.quaternion.setFromRotationMatrix(camWorld);
+  photoCam.updateProjectionMatrix();
+  photoCam.updateMatrixWorld();
+  const { canvas, dataUrl } = renderThumbnail(gl, scene, photoCam, lens.aspect);
+
+  const photo: Photo = {
+    id: session.newId(),
+    pieces: [],
+    ready: Promise.resolve(),
+    thumb: dataUrl,
+    canvas,
+    lens: lens.id,
+    vFov: lens.vFov,
+    aspect: lens.aspect,
+    far: lens.range,
+    scale: 1,
+    timeOfDay: useGame.getState().lightPreset,
+    tags: [],
+    source: 'camera',
+  };
+  // Geometry is captured in the background while the print animation plays.
+  photo.ready = capturePieces(world.pieces, camWorld, params, lastStats.capture).then((pieces) => {
+    photo.pieces = pieces;
+    const tags = new Set<string>();
+    pieces.forEach((p) => p.tags.forEach((t) => tags.add(t)));
+    photo.tags = [...tags];
+  });
+  givePhoto(photo);
+  const meta = metaOf(photo);
+  usePhotoUI.setState((s) => ({
+    film: s.unlimitedFilm ? s.film : s.film - 1,
+    flashKey: s.flashKey + 1,
+    print: { key: (s.print?.key ?? 0) + 1, meta },
+  }));
+  playerState.shake = 1;
+  sfx.shutter();
+  window.setTimeout(sfx.print, 160);
+  session.collect(world.pieces, heldIds());
+  return photo;
+}
+
+/** Start placing the held photo. Returns false if nothing could be placed. */
+export function placeSelected(camera: THREE.PerspectiveCamera) {
+  const ui = usePhotoUI.getState();
+  if (busy || ui.selected === null) return false;
+  const slot = ui.selected;
+  const meta = ui.slots[slot];
+  const photo = meta && session.photos.get(meta.id);
+  if (!photo) return false;
+
+  camera.updateMatrixWorld();
+  const camWorld = camera.matrixWorld.clone();
+  const player = { pos: playerState.position.clone(), yaw: playerState.yaw, pitch: playerState.pitch };
+  const mirror = ui.lens === 'mirror';
+  const epoch = session.epoch;
+
+  // Instant feedback; the world swaps in when the geometry is ready.
+  const slots = ui.slots.filter((_, i) => i !== slot);
+  usePhotoUI.setState((s) => ({ slots, selected: null, mode: 'idle', placeFx: { key: (s.placeFx?.key ?? 0) + 1, meta } }));
+  sfx.place();
+  setBusy(true);
+  session.pinned.add(photo.id); // not in slots or history yet: protect from GC
+
+  void (async () => {
+    try {
+      await photo.ready;
+      const current = world.pieces;
+      const res = await placePhoto(photo, camWorld, current, mirror, lastStats.place);
+      if (session.epoch !== epoch) return; // level changed meanwhile
+      session.push({ pieces: current, player, photo, slot });
+      session.trackPieces(res.pieces);
+      world.setPieces(res.pieces);
+      const safe = findSafeSpot(playerState.position, res.added);
+      if (safe) teleportPlayer(safe);
+      usePhotoUI.setState({ canUndo: true });
+      session.collect(world.pieces, heldIds());
+    } catch (e) {
+      console.warn('[silip] placement failed', e);
+      if (session.epoch === epoch) givePhoto(photo);
+      sfx.error();
+    } finally {
+      session.pinned.delete(photo.id);
+      setBusy(false);
+    }
+  })();
+  return true;
+}
+
+export function undoPlacement() {
+  if (busy) return false;
+  const s = session.pop();
+  const ui = usePhotoUI.getState();
+  if (!s) {
+    sfx.error();
+    ui.showToast('Wala nang ma-undo.');
+    return false;
+  }
+  world.setPieces(s.pieces);
+  teleportPlayer(s.player.pos, s.player.yaw);
+  playerState.pitch = s.player.pitch;
+  let slots = ui.slots;
+  if (s.photo && session.photos.has(s.photo.id) && !slots.some((m) => m.id === s.photo!.id)) {
+    slots = [...slots];
+    slots.splice(Math.min(s.slot, slots.length), 0, metaOf(s.photo));
+    if (slots.length > MAX_SLOTS) slots = slots.slice(slots.length - MAX_SLOTS);
+  }
+  usePhotoUI.setState((st) => ({ slots, selected: null, mode: 'idle', undoKey: st.undoKey + 1, canUndo: session.canUndo }));
+  sfx.undo();
+  session.collect(world.pieces, slots.map((m) => m.id));
+  return true;
+}
+
+/** Reset the level geometry, photos and film; respawn the player. */
+export function restartLevel() {
+  session.epoch++; // abandon any in-flight placement
+  setBusy(false);
+  world.setPieces(session.initial);
+  session.stack = [];
+  const ui = usePhotoUI.getState();
+  ui.set({ slots: [], selected: null, mode: 'idle', film: ui.filmMax, canUndo: false });
+  respawnPlayer();
+  session.collect(world.pieces, []);
+  useGame.getState().bumpReset();
+}

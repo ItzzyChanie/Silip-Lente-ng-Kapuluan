@@ -55,7 +55,8 @@ export function updateCamera(
   // First-person eye with optional head bob.
   const moving = playerState.grounded && playerState.speed01 > 0.1;
   if (moving) st.bobPhase += dt * (playerState.locomotion === 'run' ? 13 : 9.5);
-  const bobAmt = reduceMotion || !moving ? 0 : 0.035 * playerState.speed01;
+  const steady = playerState.fovOverride !== null; // camera raised: no head bob
+  const bobAmt = reduceMotion || !moving || steady ? 0 : 0.035 * playerState.speed01;
   const eyeY = st.pivotY + playerState.eyeHeight + Math.sin(st.bobPhase * 2) * bobAmt;
 
   lookDir(playerState.yaw, playerState.pitch, _dir);
@@ -77,6 +78,15 @@ export function updateCamera(
     const tpPos = _pivot.clone().addScaledVector(_dir, -st.tpDist);
     camera.position.lerpVectors(fpEye, tpPos, Math.min(1, st.blend));
   }
-  _euler.set(playerState.pitch, playerState.yaw, 0, 'YXZ');
+  // Shutter shake: quick decaying jitter.
+  let sx = 0;
+  let sy = 0;
+  if (playerState.shake > 0.001 && !reduceMotion) {
+    const s = playerState.shake * 0.02;
+    sx = (Math.random() - 0.5) * s;
+    sy = (Math.random() - 0.5) * s;
+  }
+  playerState.shake *= Math.exp(-dt * 9);
+  _euler.set(playerState.pitch + sx, playerState.yaw + sy, 0, 'YXZ');
   camera.quaternion.setFromEuler(_euler);
 }

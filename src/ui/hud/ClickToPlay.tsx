@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { MousePointerClick } from 'lucide-react';
 import { useMemo } from 'react';
 import { input } from '@/engine/input';
+import { unlockAudio } from '@/audio/sfx';
 import { useGame } from '@/store/gameStore';
 import { STR } from '@/i18n/strings';
 
@@ -25,7 +26,10 @@ export function ClickToPlay() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={() => input.requestLock()}
+          onClick={() => {
+            unlockAudio();
+            input.requestLock();
+          }}
         >
           <motion.div
             className="card relative w-[min(92vw,460px)] overflow-hidden p-7 pt-9 text-center"

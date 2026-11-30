@@ -10,6 +10,10 @@ import { useSettings } from '@/store/settingsStore';
 import { ClickToPlay } from '@/ui/hud/ClickToPlay';
 import { FpsCounter } from '@/ui/hud/FpsCounter';
 import { DevPanel } from '@/ui/DevPanel';
+import { Viewfinder } from '@/ui/hud/Viewfinder';
+import { FlashFx, HeldPhoto, PhotoToast, PlaceFx, PrintFx } from '@/ui/hud/PhotoOverlays';
+import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
+import { InteractPrompt } from '@/ui/hud/InteractPrompt';
 import { STR } from '@/i18n/strings';
 import { testPlaza } from '@/levels/testPlaza';
 
@@ -48,6 +52,15 @@ export default function App() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#8fd3ff]">
       <GameCanvas level={testPlaza} />
+      <Viewfinder />
+      <HeldPhoto />
+      <PlaceFx />
+      <Crosshair />
+      <InteractPrompt />
+      <PhotoBar />
+      <PrintFx />
+      <FlashFx />
+      <PhotoToast />
       <ClickToPlay />
       <DevPanel />
       {(showFps || devPanel) && <FpsCounter />}

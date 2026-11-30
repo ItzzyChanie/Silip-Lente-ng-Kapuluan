@@ -1,0 +1,107 @@
+/**
+ * The 3D canvas: renderer setup, physics world, level, player, lighting, sky,
+ * ambience and post-processing. Also wires input + WebGL context-loss handling.
+ */
+import { Suspense, useEffect, useMemo } from 'react';
+import { Canvas, addAfterEffect, useFrame, useThree } from '@react-three/fiber';
+import { Physics } from '@react-three/rapier';
+import * as THREE from 'three';
+import { input } from './input';
+import { GRAPHICS } from './graphics';
+import { PlayerController } from './PlayerController';
+import { WorldRoot } from './WorldRoot';
+import { PostFX } from './PostFX';
+import { perf, tickPerf } from './perf';
+import { playerState, respawnPlayer } from './playerState';
+import { Lighting } from '@/art/Lighting';
+import { SkyDome } from '@/art/SkyDome';
+import { Clouds } from '@/art/Clouds';
+import { Backdrop } from '@/art/Backdrop';
+import { Flyers, Motes } from '@/art/Ambient';
+import { globalUniforms, outlineMaterial } from '@/art/materials';
+import { useGame } from '@/store/gameStore';
+import { useSettings } from '@/store/settingsStore';
+import type { LevelDef } from '@/levels/types';
+
+/** Per-frame housekeeping: shared shader time, perf stats. */
+function Ticker() {
+  const gl = useThree((s) => s.gl);
+  useFrame((_, dt) => {
+    globalUniforms.uTime.value += Math.min(dt, 0.1);
+    tickPerf(dt);
+    // info.autoReset is off: read last frame's totals (all passes), then reset.
+    perf.drawCalls = gl.info.render.calls;
+    perf.triangles = gl.info.render.triangles;
+    gl.info.reset();
+  });
+  return null;
+}
+
+/** Keeps the outline shader's resolution uniform in sync with the canvas. */
+function OutlineResolution() {
+  const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
+  useEffect(() => {
+    outlineMaterial().uniforms.uResolution.value.set(size.width * dpr, size.height * dpr);
+  }, [size, dpr]);
+  return null;
+}
+
+export function GameCanvas({ level }: { level: LevelDef }) {
+  const graphics = useSettings((s) => s.graphics);
+  const lightPreset = useGame((s) => s.lightPreset);
+  const physicsDebug = useGame((s) => s.devPanel && s.physicsDebug);
+  const gfx = GRAPHICS[graphics];
+
+  // Place the player at the level spawn before the controller mounts.
+  useMemo(() => {
+    playerState.spawn.set(...level.spawn.pos);
+    playerState.spawnYaw = level.spawn.yaw;
+    respawnPlayer();
+    playerState.pitch = -0.08;
+    useGame.getState().setLightPreset(level.lighting);
+  }, [level]);
+
+  useEffect(() => addAfterEffect(() => input.endFrame()), []);
+
+  return (
+    <Canvas
+      className="!absolute inset-0"
+      dpr={[1, Math.min(gfx.maxDpr, window.devicePixelRatio || 1)]}
+      shadows
+      gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+      camera={{ fov: 75, near: 0.08, far: 600, position: [0, 2, 16] }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping;
+        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.info.autoReset = false;
+        input.attach(gl.domElement);
+        gl.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          useGame.getState().setContextLost(true);
+        });
+        gl.domElement.addEventListener('webglcontextrestored', () => useGame.getState().setContextLost(false));
+      }}
+      onPointerDown={() => {
+        if (!input.locked) input.requestLock();
+      }}
+    >
+      <Suspense fallback={null}>
+        <Physics timeStep="vary" gravity={[0, -24, 0]} debug={physicsDebug}>
+          <WorldRoot level={level} graphics={graphics} />
+          <PlayerController />
+        </Physics>
+        <Lighting preset={lightPreset} graphics={graphics} />
+        <SkyDome />
+        <Clouds count={Math.round(18 * gfx.particles) + 4} />
+        <Backdrop hills={level.backdrop?.hills} volcano={level.backdrop?.volcano} />
+        <Flyers kind="butterfly" count={Math.round(14 * gfx.particles)} area={36} />
+        <Flyers kind="bird" count={Math.round(9 * gfx.particles)} seed={8} />
+        <Motes count={Math.round(160 * gfx.particles)} area={50} height={7} firefly={lightPreset === 'night'} color={lightPreset === 'night' ? 0xc8ff7a : 0xfff3c4} />
+        <PostFX preset={graphics} />
+        <Ticker />
+        <OutlineResolution />
+      </Suspense>
+    </Canvas>
+  );
+}

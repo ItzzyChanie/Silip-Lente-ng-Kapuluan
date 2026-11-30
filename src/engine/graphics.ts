@@ -1,0 +1,54 @@
+/** Graphics quality presets (Settings → Graphics). */
+export type GraphicsPreset = 'low' | 'medium' | 'high';
+
+export interface GraphicsConfig {
+  maxDpr: number;
+  shadows: boolean;
+  shadowMapSize: number;
+  shadowRange: number;
+  postfx: boolean;
+  bloom: boolean;
+  smaa: boolean;
+  outlines: boolean;
+  particles: number; // multiplier 0..1
+  drawDistance: number;
+}
+
+export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
+  low: {
+    maxDpr: 1,
+    shadows: false,
+    shadowMapSize: 512,
+    shadowRange: 25,
+    postfx: false,
+    bloom: false,
+    smaa: false,
+    outlines: true,
+    particles: 0.3,
+    drawDistance: 120,
+  },
+  medium: {
+    maxDpr: 1.25,
+    shadows: true,
+    shadowMapSize: 1024,
+    shadowRange: 35,
+    postfx: true,
+    bloom: true,
+    smaa: true,
+    outlines: true,
+    particles: 0.65,
+    drawDistance: 220,
+  },
+  high: {
+    maxDpr: 2,
+    shadows: true,
+    shadowMapSize: 2048,
+    shadowRange: 45,
+    postfx: true,
+    bloom: true,
+    smaa: true,
+    outlines: true,
+    particles: 1,
+    drawDistance: 320,
+  },
+};

@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  @apply font-body text-ink;
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl bg-capiz/95 shadow-chunky border-4 border-ink/80;
+  }
+  .btn {
+    @apply font-display font-bold rounded-2xl px-5 py-2 border-4 border-ink/80 shadow-[0_4px_0_0_rgba(42,31,26,0.6)]
+      transition-transform active:translate-y-1 active:shadow-none hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue;
+  }
+  .btn-primary {
+    @apply bg-jeep-yellow text-ink;
+  }
+  .btn-secondary {
+    @apply bg-white text-ink;
+  }
+  .keycap {
+    @apply inline-flex min-w-[2.2rem] justify-center rounded-lg border-2 border-ink/70 bg-white px-2 py-0.5 font-display text-sm font-bold shadow-[0_2px_0_0_rgba(42,31,26,0.6)];
+  }
+  /* Jeepney-style tri-color stripe used as decoration on cards. */
+  .jeep-stripe {
+    background: linear-gradient(
+      to bottom,
+      #e23b3b 0 33%,
+      #ffc93c 33% 66%,
+      #2f6fdb 66% 100%
+    );
+  }
+}

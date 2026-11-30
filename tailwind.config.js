@@ -1,0 +1,24 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['"Baloo 2"', 'system-ui', 'sans-serif'],
+        body: ['Nunito', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        jeep: { red: '#e23b3b', yellow: '#ffc93c', blue: '#2f6fdb' },
+        rice: '#7cc04b',
+        capiz: '#f6f1e4',
+        narra: '#8a5a3b',
+        sunset: '#ff8a3d',
+        ink: '#2a1f1a',
+      },
+      boxShadow: {
+        chunky: '0 6px 0 0 rgba(42,31,26,0.35), 0 12px 24px rgba(0,0,0,0.25)',
+      },
+    },
+  },
+  plugins: [],
+};

@@ -1,0 +1,103 @@
+# SILIP: Lente ng Kapuluan
+
+A web-based 3D first-person photo-puzzle game set in a cartoony, blocky Philippines.
+Take a photo with Lola Remy's enchanted camera, then place it back into the world:
+whatever is in the photo becomes real 3D space.
+
+Everything (models, sounds, music) is generated in code. There are no asset files to download.
+
+---
+
+## 1. One-time setup (beginner friendly)
+
+1. **Install Node.js (LTS version)** from <https://nodejs.org>. Pick the big green "LTS" button,
+   run the installer and keep clicking *Next* with the default options.
+2. *(Optional)* Install **VS Code** from <https://code.visualstudio.com> to look at or edit the code.
+3. Check that Node works: open **PowerShell** (Windows key → type "PowerShell") and run:
+   ```
+   node -v
+   ```
+   You should see something like `v22.x.x`.
+
+## 2. Run the game
+
+Open PowerShell **in the game folder** (in File Explorer, open the `Silip game` folder,
+click the address bar, type `powershell` and press Enter). Then run:
+
+```
+npm install      # first time only: downloads the libraries (takes a minute)
+npm run dev      # starts the game
+```
+
+Now open **http://localhost:5173** in **Chrome** (or Edge). Click the screen to play.
+To stop the game server, press `Ctrl + C` in PowerShell.
+
+## 3. Build a version you can put online
+
+```
+npm run build    # creates the "dist" folder
+npm run preview  # (optional) test the built version at http://localhost:4173
+```
+
+The `dist/` folder is a normal static website. Deploy instructions are in section 7.
+
+## 4. Controls
+
+| Key | Action |
+| --- | --- |
+| **W A S D** | Move |
+| **Shift** | Run |
+| **Space** | Jump |
+| **Mouse** | Look around |
+| **V** | Switch first-person / third-person |
+| **Right Click** | Raise camera *(Phase 1)* |
+| **Left Click** | Snap photo / place photo *(Phase 1)* |
+| **1–5 / Mouse wheel** | Choose a photo *(Phase 1)* |
+| **Q** | Put photo away *(Phase 1)* |
+| **R** | Undo / rewind *(Phase 1)* |
+| **E** | Interact / talk |
+| **Tab** | Mission log |
+| **G** | Emote wheel |
+| **F** | Photo mode |
+| **Esc** | Pause / free the mouse |
+| **`** (backtick, left of 1) | Developer panel (lighting, graphics presets, physics debug) |
+
+## 5. Project structure
+
+```
+src/
+  main.tsx, App.tsx     app entry + screen shell
+  art/                  ART TOOLKIT: shape builders, ModelBuilder (merges parts), toon materials,
+                        procedural patterns, outlines, palette, lighting presets, sky, clouds,
+                        water, ambient life (birds, butterflies, fireflies), backdrop
+  models/               procedural models: jeepney, fountain, palms/trees, sari-sari store,
+                        nipa hut, gazebo, props, bridges, walls, roads
+  characters/           blocky avatar rig, faces, outfits
+  engine/               renderer canvas, world pieces + physics colliders, player controller,
+                        cameras, input/bindings, graphics presets, post-processing
+  levels/               level layouts (currently: the test plaza)
+  store/                zustand stores (settings are saved in the browser)
+  ui/                   HUD and menus (React + Tailwind + Framer Motion)
+  i18n/                 all text (English UI, Taglish dialogue)
+scripts/smoke-test.mjs  automated test: drives the game in a headless browser and saves screenshots
+```
+
+### How the world is built (for the curious)
+Every object is built from code with the **ModelBuilder**: small bevelled boxes, cylinders,
+arches and so on are merged into a few meshes. All world geometry carries the same vertex data
+(color, wind sway, surface pattern), so the photo mechanic can cut and copy anything.
+Surface details like cobblestones, bricks, woven banig and thatch are drawn by the shader in
+world space, so they look right even after a photo cuts an object in half.
+
+## 6. Testing
+
+```
+npm run dev       # in one PowerShell window
+npm run smoke     # in another: plays the game automatically, saves screenshots to test-shots/
+npm run typecheck # checks the TypeScript code for mistakes
+```
+
+## 7. Deploying for free *(filled in fully in the final phase)*
+
+- **Netlify**: drag the `dist` folder onto <https://app.netlify.com/drop>.
+- **Vercel / GitHub Pages**: upload the project; build command `npm run build`, output folder `dist`.

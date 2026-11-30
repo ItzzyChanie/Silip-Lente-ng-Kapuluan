@@ -1,0 +1,49 @@
+/**
+ * High-frequency player state shared between systems (controller, camera, avatar,
+ * lights, photo system). Mutated every frame; never put this in React state.
+ */
+import * as THREE from 'three';
+
+export type Locomotion = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land';
+
+export const playerState = {
+  /** Feet position (bottom of the capsule). */
+  position: new THREE.Vector3(0, 2, 8),
+  velocity: new THREE.Vector3(),
+  /** Look angles (radians). yaw 0 looks toward -Z. */
+  yaw: Math.PI,
+  pitch: -0.1,
+  /** Direction the avatar body faces (third-person turns smoothly toward movement). */
+  bodyYaw: Math.PI,
+  grounded: true,
+  locomotion: 'idle' as Locomotion,
+  /** 0..1 horizontal speed fraction (for animation blending). */
+  speed01: 0,
+  /** Seconds since the last landing (for land squash). */
+  sinceLand: 10,
+  /** Head height above feet in first-person. */
+  eyeHeight: 1.55,
+  spawn: new THREE.Vector3(0, 2, 8),
+  spawnYaw: Math.PI,
+  /** Set to make the controller teleport the physics body to `position`. */
+  pendingTeleport: false,
+};
+
+/** Teleport the player (feet position) on the next physics frame. */
+export function teleportPlayer(pos: THREE.Vector3, yaw?: number) {
+  playerState.position.copy(pos);
+  playerState.velocity.set(0, 0, 0);
+  if (yaw !== undefined) {
+    playerState.yaw = yaw;
+    playerState.bodyYaw = yaw;
+  }
+  playerState.pendingTeleport = true;
+}
+
+export const PLAYER_RADIUS = 0.35;
+export const PLAYER_HALF_HEIGHT = 0.5; // capsule cylinder half-length
+export const PLAYER_HEIGHT = PLAYER_HALF_HEIGHT * 2 + PLAYER_RADIUS * 2; // 1.7m
+
+export function respawnPlayer() {
+  teleportPlayer(playerState.spawn, playerState.spawnYaw);
+}

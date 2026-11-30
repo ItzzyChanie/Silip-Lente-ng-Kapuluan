@@ -1,30 +1,50 @@
 /**
- * App shell: the 3D canvas plus DOM overlays (HUD, menus). Screen routing will
- * grow here in Phase 2 (title, menus, saves).
+ * App shell: one persistent 3D canvas (menu flyover or gameplay) plus the DOM
+ * screens and HUD layered on top, routed by `useGame().screen`.
  */
+import { AnimatePresence } from 'framer-motion';
 import { useEffect } from 'react';
 import { GameCanvas } from '@/engine/GameCanvas';
 import { input } from '@/engine/input';
-import { useGame } from '@/store/gameStore';
+import { useGame, type Screen } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
-import { ClickToPlay } from '@/ui/hud/ClickToPlay';
 import { FpsCounter } from '@/ui/hud/FpsCounter';
 import { DevPanel } from '@/ui/DevPanel';
 import { Viewfinder } from '@/ui/hud/Viewfinder';
 import { FlashFx, HeldPhoto, PhotoToast, PlaceFx, PrintFx } from '@/ui/hud/PhotoOverlays';
 import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
 import { InteractPrompt } from '@/ui/hud/InteractPrompt';
+import { TitleScreen } from '@/ui/screens/TitleScreen';
+import { MainMenu } from '@/ui/screens/MainMenu';
+import { NewGame } from '@/ui/screens/NewGame';
+import { LoadGame } from '@/ui/screens/LoadGame';
+import { SettingsScreen } from '@/ui/screens/SettingsScreen';
+import { AlbumScreen } from '@/ui/screens/AlbumScreen';
+import { Credits } from '@/ui/screens/Credits';
+import { LoadingScreen } from '@/ui/screens/LoadingScreen';
+import { PauseMenu } from '@/ui/screens/PauseMenu';
+import { LevelComplete } from '@/ui/screens/LevelComplete';
 import { STR } from '@/i18n/strings';
-import { testPlaza } from '@/levels/testPlaza';
+import { getLevel, MENU_LEVEL } from '@/levels/registry';
+
+const PLAY_SCREENS: Screen[] = ['loading', 'game'];
 
 function useGlobalWiring() {
   useEffect(() => {
-    // Keep input bindings synced with settings.
     input.bindings = useSettings.getState().bindings;
     const unsubSettings = useSettings.subscribe((s) => {
       input.bindings = s.bindings;
     });
-    const unsubLock = input.onLock((locked) => useGame.getState().setLocked(locked));
+    const unsubLock = input.onLock((locked) => {
+      const g = useGame.getState();
+      g.setLocked(locked);
+      if (locked) {
+        g.setStarted(true);
+        g.setPaused(false);
+      } else if (g.screen === 'game' && g.started && !g.result) {
+        g.setPaused(true);
+      }
+    });
     const unsubErr = input.onLockErr((msg) => useGame.getState().setLockError(msg));
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Backquote') {
@@ -43,15 +63,10 @@ function useGlobalWiring() {
   }, []);
 }
 
-export default function App() {
-  useGlobalWiring();
-  const showFps = useSettings((s) => s.showFps);
-  const devPanel = useGame((s) => s.devPanel);
-  const contextLost = useGame((s) => s.contextLost);
-
+function Hud() {
+  const hudScale = useSettings((s) => s.hudScale);
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#8fd3ff]">
-      <GameCanvas level={testPlaza} />
+    <div className="pointer-events-none absolute inset-0 origin-center" style={{ transform: hudScale !== 1 ? `scale(${hudScale})` : undefined }}>
       <Viewfinder />
       <HeldPhoto />
       <PlaceFx />
@@ -61,7 +76,38 @@ export default function App() {
       <PrintFx />
       <FlashFx />
       <PhotoToast />
-      <ClickToPlay />
+    </div>
+  );
+}
+
+export default function App() {
+  useGlobalWiring();
+  const screen = useGame((s) => s.screen);
+  const returnTo = useGame((s) => s.returnTo);
+  const levelId = useGame((s) => s.levelId);
+  const showFps = useSettings((s) => s.showFps);
+  const devPanel = useGame((s) => s.devPanel);
+  const contextLost = useGame((s) => s.contextLost);
+
+  const inLevel = PLAY_SCREENS.includes(screen) || ((screen === 'settings' || screen === 'album') && returnTo === 'game');
+  const level = inLevel ? getLevel(levelId) : MENU_LEVEL;
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#8fd3ff]">
+      <GameCanvas level={level} mode={inLevel ? 'play' : 'menu'} />
+      {screen === 'game' && <Hud />}
+      <AnimatePresence mode="wait">
+        {screen === 'title' && <TitleScreen key="title" />}
+        {screen === 'menu' && <MainMenu key="menu" />}
+        {screen === 'newGame' && <NewGame key="new" />}
+        {screen === 'load' && <LoadGame key="load" />}
+        {screen === 'settings' && <SettingsScreen key="settings" />}
+        {screen === 'album' && <AlbumScreen key="album" />}
+        {screen === 'credits' && <Credits key="credits" />}
+        {screen === 'loading' && <LoadingScreen key="loading" />}
+      </AnimatePresence>
+      {screen === 'game' && <PauseMenu />}
+      {screen === 'game' && <LevelComplete />}
       <DevPanel />
       {(showFps || devPanel) && <FpsCounter />}
       {contextLost && (

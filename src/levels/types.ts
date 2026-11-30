@@ -12,4 +12,11 @@ export interface LevelDef {
   build: () => WorldPiece[];
   /** Pre-made photos found in the level. */
   posters?: PosterDef[];
+  /** Level exit (Liwanag Portal) the player must reach. */
+  goal?: { pos: [number, number, number]; radius: number };
+  /** Star targets: finish under `parTime` seconds / with at most `parPhotos` photos. */
+  parTime?: number;
+  parPhotos?: number;
+  /** Next level unlocked when this one is completed. */
+  unlocks?: string[];
 }

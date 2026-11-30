@@ -15,6 +15,8 @@ import { findSafeSpot } from './safety';
 import { session } from './session';
 import { renderThumbnail } from './thumbnail';
 import { metaOf, type Photo } from './types';
+import { levelClock } from '@/engine/levelClock';
+import { addToAlbum, useSave } from '@/store/saveStore';
 
 export const lastStats: { capture: CaptureStats; place: CaptureStats } = {
   capture: { ms: 0, tested: 0, cut: 0 },
@@ -105,6 +107,10 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   sfx.shutter();
   window.setTimeout(sfx.print, 160);
   session.collect(world.pieces, heldIds());
+  levelClock.photosTaken++;
+  const g = useGame.getState();
+  void addToAlbum({ id: photo.id, thumb: dataUrl, levelId: g.levelId, date: Date.now(), kind: 'photo' });
+  useSave.getState().update((s) => ({ stats: { ...s.stats, photos: (s.stats.photos ?? 0) + 1 } }));
   return photo;
 }
 

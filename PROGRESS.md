@@ -39,7 +39,23 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Performance: part-aware fast convex clipper (+ CSG fallback for non-convex parts) running in Web Workers;
       cut-face-aware outlines; geometry/photo garbage collection
 - ✅ Tests (`npm run test:photo`): bridge across a gap, undo, poster, sky photo, overlap safety, 22-placement chain, 25 undos
-## Phase 2: Menus & Saving ⬜
+## Phase 2: Menus & Saving ✅
+- ✅ Title screen over a 3D plaza flyover (logo, banderitas, "Press any key")
+- ✅ Main menu: Continue, New Game, Load, Settings, Album, Credits, Quit to title (keyboard navigable)
+- ✅ New Game: save slot (overwrite confirm) + name + difficulty cards with descriptions
+- ✅ Load Game: 3 slots with stars, ₱, Liwanag, play time, last saved; delete with confirm
+- ✅ Loading screen with animated Tarsi, progress bar and Taglish tips
+- ✅ Click-to-play card, Pause menu (Resume, Settings, Album, Restart, Quit), Esc always works
+- ✅ Settings applied live: graphics preset, FOV, FPS, sensitivity, invert Y, music/SFX volume, HUD scale,
+      reduce motion, rebindable keys (keyboard + mouse), difficulty (lower only)
+- ✅ Album: every photo saved (compressed, capped), filters, viewer, delete
+- ✅ Credits
+- ✅ Level Complete: stars, time (+ new best), photos used, ₱/Liwanag count-up, Retry/Continue
+- ✅ Liwanag Portal level exit + level clock + star scoring
+- ✅ Save system: 3 slots, zustand persist + schema version/migration, auto-save (level complete, every 30s, quit)
+- ✅ Difficulty: Chill/Normal/Mahirap/Batikan (film per level wired; hints/timers come with HUD & missions)
+- ✅ Tests: `npm run test:menu` (full menu + save flow incl. reload persistence)
+- 🟡 Shop / Photo Studio / Skill Tree / Mission Log screens arrive with their systems (Phases 4–7)
 ## Phase 3: Lobby + Avatar System ⬜
 ## Phase 4: HUD & Floating UI ⬜
 ## Phase 5: Missions & Economy ⬜

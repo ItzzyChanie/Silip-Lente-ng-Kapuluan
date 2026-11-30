@@ -1,0 +1,243 @@
+/**
+ * Settings (applied live): graphics, camera & mouse, audio, accessibility/HUD,
+ * key bindings (rebindable) and difficulty (can only be lowered mid-game).
+ */
+import { useEffect, useState } from 'react';
+import { Gamepad2, Keyboard, Monitor, Volume2, Accessibility } from 'lucide-react';
+import { useGame } from '@/store/gameStore';
+import { useSettings } from '@/store/settingsStore';
+import { activeSave, useSave } from '@/store/saveStore';
+import { ACTIONS, codeLabel, type Action } from '@/engine/bindings';
+import type { GraphicsPreset } from '@/engine/graphics';
+import { DIFFICULTIES, DIFFICULTY_ORDER } from '@/game/difficulty';
+import { sfx } from '@/audio/sfx';
+import { Backdrop, MenuCard, Slider, Toggle } from '../kit';
+import { STR } from '@/i18n/strings';
+
+type Tab = 'graphics' | 'controls' | 'audio' | 'access' | 'keys';
+
+export function SettingsScreen() {
+  const { go, returnTo } = useGame();
+  const [tab, setTab] = useState<Tab>('graphics');
+  const back = () => go(returnTo);
+  const tabs: [Tab, string, React.ReactNode][] = [
+    ['graphics', STR.settings.graphics, <Monitor key="g" className="h-4 w-4" />],
+    ['controls', STR.settings.controls, <Gamepad2 key="c" className="h-4 w-4" />],
+    ['audio', STR.settings.audio, <Volume2 key="a" className="h-4 w-4" />],
+    ['access', STR.settings.access, <Accessibility key="h" className="h-4 w-4" />],
+    ['keys', STR.settings.keys, <Keyboard key="k" className="h-4 w-4" />],
+  ];
+  return (
+    <Backdrop dim={returnTo === 'game' ? 0.55 : 0.35}>
+      <MenuCard title={STR.menu.settings} onBack={back} width="w-[min(96vw,680px)]">
+        <div className="mb-3 flex flex-wrap justify-center gap-1.5">
+          {tabs.map(([id, label, icon]) => (
+            <button
+              key={id}
+              data-nav
+              onClick={() => {
+                sfx.click();
+                setTab(id);
+              }}
+              className={`flex items-center gap-1 rounded-xl border-4 px-3 py-1 font-display font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue ${tab === id ? 'border-ink bg-jeep-yellow' : 'border-ink/30 bg-white'}`}
+            >
+              {icon}
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="min-h-[300px]">
+          {tab === 'graphics' && <GraphicsTab />}
+          {tab === 'controls' && <ControlsTab />}
+          {tab === 'audio' && <AudioTab />}
+          {tab === 'access' && <AccessTab />}
+          {tab === 'keys' && <KeysTab />}
+        </div>
+      </MenuCard>
+    </Backdrop>
+  );
+}
+
+function GraphicsTab() {
+  const s = useSettings();
+  return (
+    <div>
+      <p className="mb-1 font-display font-bold">{STR.settings.preset}</p>
+      <div className="mb-3 grid grid-cols-3 gap-2">
+        {(['low', 'medium', 'high'] as GraphicsPreset[]).map((g) => (
+          <button
+            key={g}
+            data-nav
+            onClick={() => {
+              sfx.click();
+              s.set({ graphics: g });
+            }}
+            className={`rounded-2xl border-4 p-2 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue ${s.graphics === g ? 'border-ink bg-white shadow-chunky' : 'border-ink/30 bg-white/60'}`}
+          >
+            <span className="block font-display text-lg font-extrabold capitalize">{g}</span>
+            <span className="text-xs">{STR.settings.presetDesc[g]}</span>
+          </button>
+        ))}
+      </div>
+      <Slider label={STR.settings.fov} value={s.fov} min={60} max={100} step={1} onChange={(v) => s.set({ fov: v })} format={(v) => `${v}°`} />
+      <Toggle label={STR.settings.showFps} value={s.showFps} onChange={(v) => s.set({ showFps: v })} />
+    </div>
+  );
+}
+
+function ControlsTab() {
+  const s = useSettings();
+  return (
+    <div>
+      <Slider label={STR.settings.sensitivity} value={s.sensitivity} min={0.2} max={3} step={0.05} onChange={(v) => s.set({ sensitivity: v })} format={(v) => `${v.toFixed(2)}×`} />
+      <Toggle label={STR.settings.invertY} value={s.invertY} onChange={(v) => s.set({ invertY: v })} />
+      <DifficultySetting />
+    </div>
+  );
+}
+
+function DifficultySetting() {
+  const slots = useSave((st) => st.slots);
+  const active = useSave((st) => st.active);
+  const save = active !== null ? slots[active] : null;
+  if (!save) return null;
+  const cur = DIFFICULTIES[save.difficulty];
+  return (
+    <div className="mt-3 rounded-2xl bg-ink/5 p-3">
+      <p className="font-display font-bold">{STR.settings.difficulty}</p>
+      <p className="mb-2 text-xs opacity-70">{STR.settings.difficultyNote}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {DIFFICULTY_ORDER.map((id) => {
+          const d = DIFFICULTIES[id];
+          const allowed = d.rank <= cur.rank;
+          return (
+            <button
+              key={id}
+              data-nav
+              disabled={!allowed}
+              onClick={() => {
+                sfx.click();
+                useSave.getState().update(() => ({ difficulty: id }));
+              }}
+              className={`rounded-xl border-4 px-3 py-1 font-display font-bold disabled:opacity-35 ${id === save.difficulty ? 'border-ink bg-white' : 'border-ink/30 bg-white/60'}`}
+              style={{ color: d.color }}
+            >
+              {d.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AudioTab() {
+  const s = useSettings();
+  return (
+    <div>
+      <Slider label={STR.settings.music} value={s.musicVolume} min={0} max={1} onChange={(v) => s.set({ musicVolume: v })} format={(v) => `${Math.round(v * 100)}%`} />
+      <Slider
+        label={STR.settings.sfx}
+        value={s.sfxVolume}
+        min={0}
+        max={1}
+        onChange={(v) => {
+          s.set({ sfxVolume: v });
+          sfx.click();
+        }}
+        format={(v) => `${Math.round(v * 100)}%`}
+      />
+    </div>
+  );
+}
+
+function AccessTab() {
+  const s = useSettings();
+  return (
+    <div>
+      <Slider label={STR.settings.hudScale} value={s.hudScale} min={0.75} max={1.4} step={0.05} onChange={(v) => s.set({ hudScale: v })} format={(v) => `${Math.round(v * 100)}%`} />
+      <Toggle label={STR.settings.reduceMotion} value={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} hint={STR.settings.reduceMotionHint} />
+    </div>
+  );
+}
+
+function KeysTab() {
+  const bindings = useSettings((s) => s.bindings);
+  const [listening, setListening] = useState<Action | null>(null);
+
+  useEffect(() => {
+    if (!listening) return;
+    const finish = (code: string) => {
+      if (code !== 'Escape') {
+        const cur = useSettings.getState().bindings[listening];
+        useSettings.getState().rebind(listening, [code, ...cur.slice(1).filter((c) => c !== code)]);
+        sfx.select();
+      }
+      setListening(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      finish(e.code);
+    };
+    const onMouse = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      finish(`Mouse${e.button}`);
+    };
+    const t = window.setTimeout(() => {
+      window.addEventListener('keydown', onKey, { capture: true });
+      window.addEventListener('mousedown', onMouse, { capture: true });
+    }, 50);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('keydown', onKey, { capture: true });
+      window.removeEventListener('mousedown', onMouse, { capture: true });
+    };
+  }, [listening]);
+
+  const used = new Map<string, number>();
+  ACTIONS.forEach((a) => bindings[a].forEach((c) => used.set(c, (used.get(c) ?? 0) + 1)));
+
+  return (
+    <div>
+      <div className="grid max-h-[46vh] grid-cols-1 gap-1 overflow-y-auto pr-1 sm:grid-cols-2">
+        {ACTIONS.filter((a) => a !== 'pause').map((a) => (
+          <button
+            key={a}
+            data-nav
+            onClick={() => {
+              sfx.click();
+              setListening(a);
+            }}
+            className={`flex items-center justify-between rounded-xl border-2 px-2 py-1 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue ${listening === a ? 'border-jeep-blue bg-jeep-blue/10' : 'border-ink/20 bg-white'}`}
+          >
+            <span className="text-sm font-bold">{STR.actions[a]}</span>
+            <span className="flex gap-1">
+              {listening === a ? (
+                <span className="keycap animate-pulse">…</span>
+              ) : (
+                bindings[a].map((c) => (
+                  <span key={c} className={`keycap ${(used.get(c) ?? 0) > 1 ? 'bg-jeep-red/20' : ''}`}>
+                    {codeLabel(c)}
+                  </span>
+                ))
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-between text-xs">
+        <span className="opacity-70">{STR.settings.rebindHint}</span>
+        <button data-nav className="btn btn-secondary py-1 text-sm" onClick={() => useSettings.getState().resetBindings()}>
+          {STR.settings.resetKeys}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Used by the HUD to know if a save is active (difficulty-aware film etc.). */
+export function currentDifficulty() {
+  return DIFFICULTIES[activeSave()?.difficulty ?? 'normal'];
+}

@@ -1,0 +1,80 @@
+/** Level Complete: stars pop in, time & photos used, rewards count up. */
+import { animate, motion } from 'framer-motion';
+import { Camera, Coins, RotateCcw, Sparkles, Star, Timer, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { formatTime } from '@/engine/levelClock';
+import { useGame } from '@/store/gameStore';
+import { restartLevel } from '@/photo/actions';
+import { getLevel } from '@/levels/registry';
+import { sfx } from '@/audio/sfx';
+import { Backdrop, Banderitas, MenuButton, MenuCard } from '../kit';
+import { quitToMenu } from './PauseMenu';
+import { STR } from '@/i18n/strings';
+
+function CountUp({ to, prefix = '' }: { to: number; prefix?: string }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const c = animate(0, to, { duration: 1.2, delay: 1.3, ease: 'easeOut', onUpdate: (x) => setV(Math.round(x)) });
+    return () => c.stop();
+  }, [to]);
+  return (
+    <span>
+      {prefix}
+      {v}
+    </span>
+  );
+}
+
+export function LevelComplete() {
+  const result = useGame((s) => s.result);
+  useEffect(() => {
+    if (!result) return;
+    const ts = [0, 1, 2].filter((i) => i < result.stars).map((i) => window.setTimeout(sfx.pickup, 500 + i * 300));
+    return () => ts.forEach(clearTimeout);
+  }, [result]);
+  if (!result) return null;
+  const level = getLevel(result.levelId);
+
+  return (
+    <Backdrop dim={0.5}>
+      <Banderitas count={20} className="absolute inset-x-6 top-0" />
+      <MenuCard title={STR.complete.title} subtitle={level.name}>
+        <div className="my-2 flex justify-center gap-3">
+          {[0, 1, 2].map((i) => (
+            <motion.div key={i} initial={{ scale: 0, rotate: -90 }} animate={{ scale: i < result.stars ? 1 : 0.8, rotate: 0 }} transition={{ delay: 0.5 + i * 0.3, type: 'spring', stiffness: 260, damping: 12 }}>
+              <Star className={`h-16 w-16 drop-shadow-[0_4px_0_#2a1f1a] ${i < result.stars ? 'text-jeep-yellow' : 'text-ink/20'}`} fill="currentColor" strokeWidth={1.5} />
+            </motion.div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2 font-display text-lg font-bold">
+          <div className="flex items-center gap-2 rounded-2xl bg-ink/5 px-3 py-2">
+            <Timer className="h-5 w-5 text-jeep-blue" /> {formatTime(result.time)}
+            {result.newBest && <span className="rounded-full bg-jeep-red px-2 text-xs text-white">{STR.complete.best}</span>}
+          </div>
+          <div className="flex items-center gap-2 rounded-2xl bg-ink/5 px-3 py-2">
+            <Camera className="h-5 w-5 text-jeep-red" /> {STR.complete.photos(result.photosUsed)}
+          </div>
+          <div className="flex items-center gap-2 rounded-2xl bg-jeep-yellow/30 px-3 py-2">
+            <Coins className="h-5 w-5 text-sunset" /> <CountUp to={result.piso} prefix="+₱" />
+          </div>
+          <div className="flex items-center gap-2 rounded-2xl bg-jeep-blue/15 px-3 py-2">
+            <Sparkles className="h-5 w-5 text-jeep-blue" /> <CountUp to={result.liwanag} prefix="+" /> Liwanag
+          </div>
+        </div>
+        <p className="mt-2 text-center text-xs opacity-70">{STR.complete.starRules(level.parTime, level.parPhotos)}</p>
+        <div className="mt-4 flex flex-col gap-2">
+          <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} onClick={quitToMenu} />
+          <MenuButton
+            icon={<RotateCcw className="h-6 w-6" />}
+            label={STR.complete.retry}
+            onClick={() => {
+              useGame.getState().setResult(null);
+              restartLevel();
+              useGame.getState().setStarted(false);
+            }}
+          />
+        </div>
+      </MenuCard>
+    </Backdrop>
+  );
+}

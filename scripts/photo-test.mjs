@@ -31,6 +31,9 @@ const check = (ok, label) => {
 
 await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 180000 });
 await page.waitForFunction(() => window.__silip && window.__silip.perf.frames > 30, null, { timeout: 180000 });
+await page.evaluate(() => { window.__silip.goalDebug.disabled = true; window.__silip.quickStart(); });
+await page.waitForFunction(() => window.__silip.game.getState().screen === 'game', null, { timeout: 30000 });
+await new Promise((r) => setTimeout(r, 800));
 await S(() => {
   window.__silip.input.forceLocked(true);
   window.__silip.photoUI.getState().set({ unlimitedFilm: true });

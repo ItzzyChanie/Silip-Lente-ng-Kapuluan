@@ -98,6 +98,7 @@ world space, so they look right even after a photo cuts an object in half.
 npm run dev       # in one PowerShell window
 npm run smoke     # in another: plays the game automatically, saves screenshots to test-shots/
 npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20+ placements
+npm run test:menu  # menus + saving: new game, pause, settings, level complete, reload
 npm run typecheck # checks the TypeScript code for mistakes
 ```
 

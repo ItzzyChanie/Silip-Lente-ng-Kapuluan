@@ -1,0 +1,71 @@
+/**
+ * Liwanag Portal: the glowing level exit. A capiz-white ring with a swirling
+ * golden core, orbiting sparkles and a soft light.
+ */
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { globalUniforms } from '@/art/materials';
+
+export function LiwanagPortal({ position }: { position: [number, number, number] }) {
+  const group = useRef<THREE.Group>(null);
+  const core = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+        uniforms: { uTime: globalUniforms.uTime },
+        vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+        fragmentShader: /* glsl */ `
+          uniform float uTime; varying vec2 vUv;
+          void main(){
+            vec2 p = vUv - 0.5; float r = length(p) * 2.0; float a = atan(p.y, p.x);
+            float swirl = sin(a * 5.0 + r * 9.0 - uTime * 3.0) * 0.5 + 0.5;
+            float glow = smoothstep(1.0, 0.0, r);
+            vec3 col = mix(vec3(1.0, 0.75, 0.3), vec3(1.0, 0.97, 0.85), swirl) * (1.2 + glow * 1.8);
+            float alpha = smoothstep(1.0, 0.85, r) * (0.55 + swirl * 0.35);
+            gl_FragColor = vec4(col, alpha);
+          }`,
+      }),
+    [],
+  );
+  const sparks = useMemo(() => {
+    const n = 24;
+    const pos = new Float32Array(n * 3);
+    return { n, geo: new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)) };
+  }, []);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (group.current) {
+      group.current.rotation.y = t * 0.6;
+      group.current.position.y = position[1] + 1.6 + Math.sin(t * 1.5) * 0.08;
+    }
+    const a = sparks.geo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < sparks.n; i++) {
+      const ang = t * (0.8 + (i % 5) * 0.15) + i * 1.7;
+      const r = 1.1 + Math.sin(t * 2 + i) * 0.2;
+      a.setXYZ(i, Math.cos(ang) * r, Math.sin(ang * 1.3) * 1.1, Math.sin(ang) * r * 0.3);
+    }
+    a.needsUpdate = true;
+  });
+
+  return (
+    <group position={[position[0], position[1], position[2]]}>
+      <group ref={group}>
+        <mesh>
+          <torusGeometry args={[1.15, 0.12, 12, 48]} />
+          <meshBasicMaterial color={new THREE.Color(2.2, 2.1, 1.8)} toneMapped={false} />
+        </mesh>
+        <mesh material={core}>
+          <circleGeometry args={[1.08, 48]} />
+        </mesh>
+        <points geometry={sparks.geo}>
+          <pointsMaterial color={new THREE.Color(2.5, 2.0, 1.0)} size={0.12} toneMapped={false} transparent depthWrite={false} />
+        </points>
+      </group>
+    </group>
+  );
+}

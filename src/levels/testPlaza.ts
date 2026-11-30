@@ -169,6 +169,9 @@ export const testPlaza: LevelDef = {
   lighting: 'morning',
   spawn: { pos: [0, 0.3, 16], yaw: 0 },
   backdrop: { hills: true, volcano: true },
+  goal: { pos: [-40, 3.2, -29], radius: 2.2 },
+  parTime: 150,
+  parPhotos: 2,
   posters: [
     {
       id: 'tulay-sa-lawa',

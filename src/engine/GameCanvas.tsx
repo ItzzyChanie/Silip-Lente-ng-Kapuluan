@@ -17,6 +17,10 @@ import { Viewmodel } from '@/photo/Viewmodel';
 import { Posters } from '@/photo/PosterDisplay';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { unlockAudio } from '@/audio/sfx';
+import { FlyoverCamera } from './FlyoverCamera';
+import { levelClock } from './levelClock';
+import { GoalSystem } from '@/game/GoalSystem';
+import { LiwanagPortal } from '@/game/LiwanagPortal';
 import { perf, tickPerf } from './perf';
 import { playerState, respawnPlayer } from './playerState';
 import { Lighting } from '@/art/Lighting';
@@ -53,11 +57,16 @@ function OutlineResolution() {
   return null;
 }
 
-export function GameCanvas({ level }: { level: LevelDef }) {
+/**
+ * @param mode 'menu' = cinematic flyover behind menus; 'play' = the player is in control.
+ */
+export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'play' }) {
   const graphics = useSettings((s) => s.graphics);
   const lightPreset = useGame((s) => s.lightPreset);
   const physicsDebug = useGame((s) => s.devPanel && s.physicsDebug);
+  const resetKey = useGame((s) => s.resetKey);
   const gfx = GRAPHICS[graphics];
+  const play = mode === 'play';
 
   // Place the player at the level spawn before the controller mounts.
   useMemo(() => {
@@ -65,8 +74,13 @@ export function GameCanvas({ level }: { level: LevelDef }) {
     playerState.spawnYaw = level.spawn.yaw;
     respawnPlayer();
     playerState.pitch = -0.08;
+    playerState.frozen = false;
+    levelClock.reset();
+  }, [level, mode, resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     useGame.getState().setLightPreset(level.lighting);
-  }, [level]);
+  }, [level, mode, resetKey]);
 
   useEffect(() => addAfterEffect(() => input.endFrame()), []);
 
@@ -91,18 +105,27 @@ export function GameCanvas({ level }: { level: LevelDef }) {
       }}
       onPointerDown={() => {
         unlockAudio();
-        if (!input.locked) input.requestLock();
+        const g = useGame.getState();
+        if (play && !input.locked && !g.result && g.screen === 'game') input.requestLock();
       }}
     >
       <Suspense fallback={null}>
-        <Physics timeStep="vary" gravity={[0, -24, 0]} debug={physicsDebug}>
+        <Physics timeStep="vary" gravity={[0, -24, 0]} debug={physicsDebug} paused={!play}>
           <WorldRoot level={level} graphics={graphics} />
-          <PlayerController />
-          <PhotoSystem />
+          {play && <PlayerController />}
+          {play && <PhotoSystem />}
         </Physics>
-        <Viewmodel />
-        <InteractionSystem />
+        {play ? (
+          <>
+            <Viewmodel />
+            <InteractionSystem />
+            <GoalSystem level={level} />
+          </>
+        ) : (
+          <FlyoverCamera />
+        )}
         {level.posters && <Posters defs={level.posters} />}
+        {level.goal && <LiwanagPortal position={level.goal.pos} />}
         <Lighting preset={lightPreset} graphics={graphics} />
         <SkyDome />
         <Clouds count={Math.round(18 * gfx.particles) + 4} />

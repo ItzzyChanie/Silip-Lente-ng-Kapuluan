@@ -10,6 +10,8 @@ import { world } from './world';
 import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
 import { usePhotoUI } from '@/store/photoStore';
+import { useSave } from '@/store/saveStore';
+import { goalDebug } from '@/game/GoalSystem';
 import { session } from '@/photo/session';
 import { lastStats, restartLevel, undoPlacement } from '@/photo/actions';
 
@@ -28,5 +30,12 @@ export function installDebugHooks() {
     lastStats,
     restartLevel,
     undoPlacement,
+    save: useSave,
+    goalDebug,
+    /** Skip menus: new save in slot 3 and straight into a level. */
+    quickStart(levelId = 'test-plaza', difficulty: 'chill' | 'normal' | 'mahirap' | 'batikan' = 'normal') {
+      useSave.getState().create(2, 'Tester', difficulty);
+      useGame.getState().startLevel(levelId);
+    },
   };
 }

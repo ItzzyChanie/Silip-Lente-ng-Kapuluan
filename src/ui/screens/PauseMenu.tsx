@@ -1,0 +1,92 @@
+/**
+ * In-level overlay whenever the mouse is free: first a "Click to play" card with
+ * the controls, afterwards the Pause menu (Resume, Settings, Album, Restart, Quit).
+ */
+import { AnimatePresence, motion } from 'framer-motion';
+import { BookImage, Home, MousePointerClick, Play, RotateCcw, Settings } from 'lucide-react';
+import { useMemo } from 'react';
+import { input } from '@/engine/input';
+import { levelClock, formatTime } from '@/engine/levelClock';
+import { useGame } from '@/store/gameStore';
+import { useSave } from '@/store/saveStore';
+import { restartLevel } from '@/photo/actions';
+import { unlockAudio } from '@/audio/sfx';
+import { getLevel } from '@/levels/registry';
+import { MenuButton, MenuCard } from '../kit';
+import { STR } from '@/i18n/strings';
+
+function resume() {
+  unlockAudio();
+  input.requestLock();
+}
+
+export function PauseMenu() {
+  const screen = useGame((s) => s.screen);
+  const locked = useGame((s) => s.locked);
+  const started = useGame((s) => s.started);
+  const result = useGame((s) => s.result);
+  const devPanel = useGame((s) => s.devPanel);
+  const lockError = useGame((s) => s.lockError);
+  const levelId = useGame((s) => s.levelId);
+  const tip = useMemo(() => STR.tips[Math.floor(Math.random() * STR.tips.length)], [started, locked]); // eslint-disable-line react-hooks/exhaustive-deps
+  const show = screen === 'game' && !locked && !result && !devPanel;
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          key={started ? 'pause' : 'start'}
+          className="absolute inset-0 z-30 flex items-center justify-center bg-ink/35 backdrop-blur-[2px]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={(e) => {
+            if (!started && e.target === e.currentTarget) resume();
+          }}
+        >
+          {!started ? (
+            <MenuCard title={getLevel(levelId).name} subtitle={STR.gameSubtitle} width="w-[min(94vw,480px)]">
+              <MenuButton variant="primary" icon={<MousePointerClick className="h-6 w-6" />} label={STR.clickToPlay} onClick={resume} className="justify-center text-2xl" />
+              {lockError && <p className="mt-2 text-center text-sm font-bold text-jeep-red">{lockError}</p>}
+              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-left text-sm">
+                {STR.controlList.map(([k, label]) => (
+                  <div key={k} className="flex items-center gap-2">
+                    <span className="keycap">{k}</span>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 rounded-2xl bg-jeep-yellow/30 px-3 py-2 text-sm italic">{tip}</p>
+            </MenuCard>
+          ) : (
+            <MenuCard title={STR.paused} subtitle={`${getLevel(levelId).name} · ${formatTime(levelClock.time)}`} onBack={resume} width="w-[min(94vw,400px)]">
+              <div className="flex flex-col gap-2.5">
+                <MenuButton variant="primary" icon={<Play className="h-6 w-6" />} label={STR.resume} onClick={resume} />
+                <MenuButton icon={<Settings className="h-6 w-6" />} label={STR.menu.settings} onClick={() => useGame.getState().go('settings', 'game')} />
+                <MenuButton icon={<BookImage className="h-6 w-6" />} label={STR.menu.album} onClick={() => useGame.getState().go('album', 'game')} />
+                <MenuButton
+                  icon={<RotateCcw className="h-6 w-6" />}
+                  label={STR.pause.restart}
+                  onClick={() => {
+                    restartLevel();
+                    useGame.getState().setStarted(false);
+                  }}
+                />
+                <MenuButton icon={<Home className="h-6 w-6" />} label={STR.pause.quit} hint={STR.pause.quitHint} onClick={quitToMenu} />
+              </div>
+            </MenuCard>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function quitToMenu() {
+  useSave.getState().update((s) => ({ playTime: s.playTime + Math.round(levelClock.time % 30) }));
+  input.exitLock();
+  const g = useGame.getState();
+  g.setResult(null);
+  g.setStarted(false);
+  g.go('menu');
+}

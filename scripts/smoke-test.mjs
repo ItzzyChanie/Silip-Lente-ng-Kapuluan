@@ -41,6 +41,9 @@ const S = (fn, arg) => page.evaluate(fn, arg);
 // First load can be slow while Vite pre-bundles dependencies.
 await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 180000 });
 await page.waitForFunction(() => window.__silip && window.__silip.perf.frames > 30, null, { timeout: 180000 });
+await page.evaluate(() => window.__silip.quickStart());
+await page.waitForFunction(() => window.__silip.game.getState().screen === 'game', null, { timeout: 30000 });
+await new Promise((r) => setTimeout(r, 800));
 await sleep(1500);
 await page.screenshot({ path: `${OUT}/01-click-to-play.png` });
 

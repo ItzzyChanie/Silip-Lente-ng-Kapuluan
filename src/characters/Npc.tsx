@@ -11,9 +11,12 @@ import * as THREE from 'three';
 import { BlockyRig } from './rig';
 import type { NpcDef } from './npcTypes';
 import { registerInteractable } from '@/engine/interact';
+import { registerPoi } from '@/engine/pois';
 import { playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from '@/engine/playerState';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { sfx } from '@/audio/sfx';
+import { useDialogue } from '@/game/dialogue';
+import { activeSave, useSave } from '@/store/saveStore';
 
 const _to = new THREE.Vector3();
 
@@ -40,6 +43,10 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
   const ipos = useMemo(() => new THREE.Vector3(...def.pos), [def]);
 
   useEffect(() => () => rig.dispose(), [rig]);
+  useEffect(() => {
+    if (!def.marker) return;
+    return registerPoi({ id: `npc:${def.id}`, pos: ipos, kind: 'npc', label: def.name });
+  }, [def, ipos]);
 
   // Interaction (E): face the player, say the line, trigger the action.
   useEffect(() => {
@@ -51,12 +58,17 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
       prompt: def.interact.prompt,
       onInteract: () => {
         const s = st.current;
-        s.speaking = true;
-        s.bubbleT = 3.5;
-        setBubble(def.interact!.line);
         rig.playEmote('wave');
         sfx.select();
-        if (def.interact!.action) onAction?.(def.interact!.action, def);
+        const it = def.interact!;
+        if (it.dialogue && onAction) {
+          useDialogue.getState().start(resolveDialogue(it.dialogue), (action) => onAction(action, def));
+          return;
+        }
+        s.speaking = true;
+        s.bubbleT = 3.5;
+        setBubble(it.line);
+        if (it.action) onAction?.(it.action, def);
       },
     });
   }, [def, ipos, onAction, rig]);
@@ -156,6 +168,15 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
       </primitive>
     </>
   );
+}
+
+/** Some NPCs pick a script based on story progress. */
+function resolveDialogue(id: string) {
+  if (id !== 'lola') return id;
+  const save = activeSave();
+  if (save?.stats.lolaIntro) return 'lola-again';
+  useSave.getState().update((s) => ({ stats: { ...s.stats, lolaIntro: 1 } }));
+  return 'lola-intro';
 }
 
 function turn(from: number, to: number, k: number) {

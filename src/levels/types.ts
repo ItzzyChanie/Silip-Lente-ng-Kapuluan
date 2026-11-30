@@ -23,6 +23,12 @@ export interface LevelDef {
   camera?: 'first' | 'third';
   /** The hub (Plaza Silip): no goal, building interactions, Tarsi rides on your shoulder. */
   hub?: boolean;
+  /** Main mission + Kuha Challenges. */
+  missions?: import('@/game/missionTypes').MissionDef[];
+  /** Tarsi hints, from gentle to explicit (H key). */
+  hints?: string[];
+  /** Coins, Liwanag orbs, film refills. */
+  collectibles?: import('@/game/Collectibles').CollectibleDef[];
   /** NPCs present in the level. */
   npcs?: import('@/characters/npcTypes').NpcDef[];
 }

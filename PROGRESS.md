@@ -70,7 +70,20 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Jeepney ride transition → loading → level; Level Complete & pause "Back to Plaza Silip"
 - 🟡 Store / Studio / Workshop / Board panels show friendly "coming soon" lines until Phases 5–7
 - ✅ G plays emotes (cycles until the emote wheel arrives in Phase 4)
-## Phase 4: HUD & Floating UI ⬜
+## Phase 4: HUD & Floating UI ✅
+- ✅ Floating name tags, bouncing "!" markers and speech bubbles above NPCs
+- ✅ Collectibles: spinning Piso coins, glowing Liwanag orbs, film refills; sparkle bursts; saved per level
+- ✅ Floating pop-up text at pickups ("+25 ₱", "+1 Liwanag")
+- ✅ Toast notifications (top-right): info / achievement / unlock / reward / warning
+- ✅ Mission tracker (top-left, with timers) + Tab mission log; mission data types for Phase 5
+- ✅ Film counter, photo inventory bar, lens indicator; mini compass with goal/NPC/orb markers
+- ✅ Tarsi hint bubble (H) with per-difficulty limits and per-level hint lists
+- ✅ Emote wheel (hold G, flick the mouse, release)
+- ✅ Dialogue system: typewriter text, portraits, numbered choices that trigger actions (Lola Remy, Mang Kanor, Aling Nena, Kuya Jun, Ate Bing)
+- ✅ Interaction prompts + context crosshair (hand icon on usable things)
+- ✅ First-time tutorial prompts (move, talk, camera, snap, hold, place, undo, hint, emote, view)
+- ✅ Batikan speedrun timer
+- ✅ Gameplay event bus (photo taken/placed, collect, talk, emote, hint...) ready for missions & achievements
 ## Phase 5: Missions & Economy ⬜
 ## Phase 6: Worlds 1–4 + lenses ⬜
 ## Phase 7: Shop, Customization, Skill Tree ⬜

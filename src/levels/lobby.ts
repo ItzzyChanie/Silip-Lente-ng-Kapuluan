@@ -102,6 +102,13 @@ export const lobby: LevelDef = {
   spawn: { pos: [0, 0.4, 30], yaw: 0 },
   camera: 'third',
   hub: true,
+  collectibles: [
+    { id: 'l1', kind: 'piso', pos: [-16, 0.8, -10], value: 10 },
+    { id: 'l2', kind: 'piso', pos: [0, 4.2, 0], value: 20 },
+    { id: 'l3', kind: 'piso', pos: [-46, 0.2, -2], value: 10 },
+    { id: 'l4', kind: 'piso', pos: [22, 0.2, 43], value: 10 },
+    { id: 'l5', kind: 'piso', pos: [-30, 0.2, 22], value: 10 },
+  ],
   backdrop: { hills: true, volcano: true },
   build,
 };

@@ -15,6 +15,9 @@ import { useSettings } from '@/store/settingsStore';
 import { BlockyRig } from '@/characters/rig';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { WHEEL_EMOTES } from '@/characters/poses';
+import { useHud } from '@/store/hudStore';
+import { dismissTutorial } from '@/game/tutorials';
+import { emit } from '@/game/progressEvents';
 
 const WALK_SPEED = 4.4;
 const RUN_SPEED = 7.4;
@@ -81,7 +84,7 @@ export function PlayerController() {
   }, []);
   const cam = useMemo(() => createCamRigState(), []);
   const timers = useRef({ sinceGrounded: 0, sinceJumpPress: 10, airTime: 0 });
-  const emoteIdx = useRef(-1);
+  const wheel = useRef({ open: false, vx: 0, vy: 0 });
 
   const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
 
@@ -123,18 +126,44 @@ export function PlayerController() {
       return;
     }
 
+    // ----- Emote wheel (hold G, flick the mouse, release) -----
+    const w = wheel.current;
+    if (input.locked && input.isDown('emote') && !playerState.frozen) {
+      if (!w.open) {
+        w.open = true;
+        w.vx = 0;
+        w.vy = 0;
+        useHud.setState({ emoteWheel: true, wheelSel: -1 });
+        dismissTutorial('emote');
+      }
+      w.vx += input.mouseDX;
+      w.vy += input.mouseDY;
+      const len = Math.hypot(w.vx, w.vy);
+      if (len > 120) {
+        w.vx *= 120 / len;
+        w.vy *= 120 / len;
+      }
+      const sector = (Math.PI * 2) / WHEEL_EMOTES.length;
+      const sel = len > 25 ? ((Math.round(Math.atan2(w.vx, -w.vy) / sector) % WHEEL_EMOTES.length) + WHEEL_EMOTES.length) % WHEEL_EMOTES.length : -1;
+      if (sel !== useHud.getState().wheelSel) useHud.setState({ wheelSel: sel });
+    } else if (w.open) {
+      w.open = false;
+      const sel = useHud.getState().wheelSel;
+      useHud.setState({ emoteWheel: false, wheelSel: -1 });
+      if (sel >= 0) {
+        rig.playEmote(WHEEL_EMOTES[sel]);
+        emit({ type: 'emote', emote: WHEEL_EMOTES[sel] });
+      }
+    }
+
     // ----- Look -----
-    if (input.locked) {
+    if (input.locked && !w.open) {
       const sens = 0.0022 * settings.sensitivity;
       playerState.yaw -= input.mouseDX * sens;
       playerState.pitch -= input.mouseDY * sens * (settings.invertY ? -1 : 1);
       const third = game.cameraMode === 'third';
       playerState.pitch = THREE.MathUtils.clamp(playerState.pitch, third ? -1.2 : -1.48, third ? 0.85 : 1.48);
       if (input.pressed('toggleView')) game.toggleCameraMode();
-      if (input.pressed('emote')) {
-        emoteIdx.current = (emoteIdx.current + 1) % WHEEL_EMOTES.length;
-        rig.playEmote(WHEEL_EMOTES[emoteIdx.current]);
-      }
     }
 
     // ----- Move -----

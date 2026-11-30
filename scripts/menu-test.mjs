@@ -103,6 +103,15 @@ await sleep(60);
 await S(() => window.__silip.input.simulate('KeyG', false));
 await sleep(500);
 await shot('09b-emote');
+// Emote wheel: hold G, flick, release.
+await S(() => window.__silip.input.simulate('KeyG', true));
+await sleep(200);
+await page.mouse.move(640, 300);
+await S(() => { window.__silip.input.mouseDX = 0; });
+await sleep(100);
+await shot('09b1-wheel');
+await S(() => window.__silip.input.simulate('KeyG', false));
+await sleep(300);
 
 // Talk to Mang Kanor at the terminal → level select → jeepney ride.
 await S(() => window.__silip.teleportPlayer({ x: 4, y: 0.5, z: 32.6 }, 0));
@@ -110,8 +119,13 @@ await sleep(900);
 await S(() => window.__silip.input.simulate('KeyE', true));
 await sleep(60);
 await S(() => window.__silip.input.simulate('KeyE', false));
-await sleep(1000);
-check((await S(() => window.__silip.lobby.getState().panel)) === 'terminal', 'E on Mang Kanor opens the jeepney terminal');
+await sleep(2500);
+await shot('09b2-dialogue');
+await S(() => window.__silip.input.simulate('Digit1', true));
+await sleep(60);
+await S(() => window.__silip.input.simulate('Digit1', false));
+await sleep(800);
+check((await S(() => window.__silip.lobby.getState().panel)) === 'terminal', 'E on Mang Kanor → dialogue → "Sakay na!" opens the jeepney terminal');
 await shot('09c-terminal');
 await clickText('Pagsubok');
 await sleep(900);

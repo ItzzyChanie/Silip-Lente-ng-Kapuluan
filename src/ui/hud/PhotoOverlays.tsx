@@ -113,7 +113,7 @@ export function PrintFx() {
       {print && (
         <motion.div
           key={print.key}
-          className="pointer-events-none absolute left-1/2 top-[8%] z-20 w-[min(30vw,280px)] -translate-x-1/2 rounded-md bg-capiz p-2 pb-7 shadow-chunky"
+          className="pointer-events-none absolute left-0 right-0 top-[8%] z-20 mx-auto w-[min(30vw,280px)] rounded-md bg-capiz p-2 pb-7 shadow-chunky"
           initial={{ y: -260, rotate: -6, opacity: 0 }}
           animate={{ y: [-260, 0, 0, 520], rotate: [-6, 3, 3, -12], opacity: [0, 1, 1, 0], scale: [1, 1, 1, 0.35] }}
           transition={{ duration: 2.0, times: [0, 0.25, 0.7, 1], ease: 'easeInOut' }}

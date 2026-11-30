@@ -19,7 +19,7 @@ export interface NpcDef {
   /** Random ambient lines shown in a speech bubble now and then (Taglish). */
   chatter?: string[];
   /** Talk/use interaction. `action` is handled by the level (e.g. open a panel). */
-  interact?: { prompt: string; line: string; action?: string };
+  interact?: { prompt: string; line: string; action?: string; dialogue?: string };
   /** Floating marker above the head. */
   marker?: '!' | '?';
   /** Show the floating name tag. */

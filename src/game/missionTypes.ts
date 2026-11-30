@@ -1,0 +1,35 @@
+/** Data-driven mission & objective definitions (levels declare these). */
+export type Zone = { pos: [number, number, number]; radius: number };
+
+export type ObjectiveDef =
+  /** Walk into a zone. */
+  | { id: string; kind: 'reach'; text: string; zone: Zone }
+  /** Take photos containing something with this tag. */
+  | { id: string; kind: 'photograph'; text: string; tag: string; count?: number }
+  /** Place a photo (optionally containing a tag) whose content lands in a zone. */
+  | { id: string; kind: 'placeInZone'; text: string; zone: Zone; tag?: string }
+  /** Talk to an NPC while holding a photo with this tag. */
+  | { id: string; kind: 'deliver'; text: string; npc: string; tag: string }
+  /** Collect coins / orbs. */
+  | { id: string; kind: 'collect'; text: string; what: 'piso' | 'liwanag' | 'any'; count: number }
+  | { id: string; kind: 'talk'; text: string; npc: string }
+  /** Reach the Liwanag Portal. */
+  | { id: string; kind: 'portal'; text: string }
+  /** Challenge: finish using at most N photos. */
+  | { id: string; kind: 'maxPhotos'; text: string; max: number }
+  /** Challenge: finish within N seconds. */
+  | { id: string; kind: 'underTime'; text: string; seconds: number }
+  /** Challenge: finish without asking Tarsi for hints. */
+  | { id: string; kind: 'noHints'; text: string }
+  | { id: string; kind: 'emote'; text: string; emote: string };
+
+export interface MissionDef {
+  id: string;
+  title: string;
+  kind: 'main' | 'challenge';
+  desc?: string;
+  objectives: ObjectiveDef[];
+  /** Seconds; only enforced on difficulties with timers. */
+  timer?: number;
+  reward?: { piso?: number; liwanag?: number };
+}

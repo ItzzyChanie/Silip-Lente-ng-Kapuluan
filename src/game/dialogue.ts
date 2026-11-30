@@ -1,0 +1,188 @@
+/**
+ * Dialogue scripts (Taglish) + the dialogue runner store. A script is a list
+ * of nodes; a node may offer choices that jump to another node or trigger an
+ * action (open a panel, give an item...). Movement is frozen while talking.
+ */
+import { create } from 'zustand';
+import { playerState } from '@/engine/playerState';
+import { sfx } from '@/audio/sfx';
+
+export interface DialogueChoice {
+  text: string;
+  next?: string;
+  action?: string;
+}
+
+export interface DialogueNode {
+  id: string;
+  speaker: string;
+  text: string;
+  choices?: DialogueChoice[];
+  next?: string;
+  /** Last node of a branch: closes the dialogue when advanced. */
+  end?: boolean;
+  /** Portrait accent color. */
+  color?: string;
+}
+
+export interface DialogueScript {
+  id: string;
+  nodes: DialogueNode[];
+}
+
+const C = { lola: '#8e6ad8', nena: '#ff7aa8', kanor: '#e23b3b', jun: '#2b2b30', tarsi: '#a7825f', bing: '#ff8a3d' };
+
+export const DIALOGUES: Record<string, DialogueScript> = {
+  'lola-intro': {
+    id: 'lola-intro',
+    nodes: [
+      { id: 'a', speaker: 'Lola Remy', color: C.lola, text: 'Apo! Nandito ka na rin. Halika, may ibibigay ako sa \'yo.' },
+      { id: 'b', speaker: 'Lola Remy', color: C.lola, text: 'Ito ang kamera ko noong kabataan ko. Hindi ito ordinaryong kamera, apo — kapag inilagay mo ang litrato, nagiging totoo ang laman nito!' },
+      { id: 'c', speaker: 'Lola Remy', color: C.lola, text: 'Pero nakakalat na ang mga litrato ko sa buong kapuluan... at may mga espiritung nakakulong sa ilan. Matutulungan mo ba ako?' },
+      {
+        id: 'd',
+        speaker: 'Lola Remy',
+        color: C.lola,
+        text: 'Sumakay ka sa jeep ni Mang Kanor sa terminal. Si Tarsi ang sasama sa \'yo. Ano, handa ka na?',
+        choices: [
+          { text: 'Opo, Lola! Kaya ko \'to!', next: 'yes' },
+          { text: 'Pwede po bang ikuwento ulit?', action: 'church' },
+        ],
+      },
+      { id: 'yes', end: true, speaker: 'Tarsi', color: C.tarsi, text: 'Eeek! (Tumalon-talon si Tarsi sa balikat mo. Mukhang excited siya!)' },
+    ],
+  },
+  'lola-again': {
+    id: 'lola-again',
+    nodes: [
+      {
+        id: 'a',
+        speaker: 'Lola Remy',
+        color: C.lola,
+        text: 'O, apo! Kumusta ang paglalakbay? Ilang pahina na ng album ang naibalik mo?',
+        choices: [
+          { text: 'Tingnan ang kuwento at save', action: 'church' },
+          { text: 'Mano po, Lola!', next: 'mano' },
+          { text: 'Aalis na po ako', next: 'bye' },
+        ],
+      },
+      { id: 'mano', end: true, speaker: 'Lola Remy', color: C.lola, text: 'Kaawaan ka ng Diyos, apo. Ingat ka palagi.' },
+      { id: 'bye', end: true, speaker: 'Lola Remy', color: C.lola, text: 'Sige, ingat! Huwag kalimutang kumain, ha?' },
+    ],
+  },
+  kanor: {
+    id: 'kanor',
+    nodes: [
+      {
+        id: 'a',
+        speaker: 'Mang Kanor',
+        color: C.kanor,
+        text: 'Uy, boss! Biyaheng kapuluan tayo ngayon. Saan tayo?',
+        choices: [
+          { text: 'Sakay na po!', action: 'terminal' },
+          { text: 'Mamaya na lang po', next: 'later' },
+        ],
+      },
+      { id: 'later', end: true, speaker: 'Mang Kanor', color: C.kanor, text: 'Sige, dito lang ako. Huwag mong kalimutan ang bayad, ha! Hehe.' },
+    ],
+  },
+  nena: {
+    id: 'nena',
+    nodes: [
+      {
+        id: 'a',
+        speaker: 'Aling Nena',
+        color: C.nena,
+        text: 'Suki! Ano\'ng hanap mo? May film, may frame, may kendi... teka, may utang ka pa ba?',
+        choices: [
+          { text: 'Patingin po ng paninda', action: 'store' },
+          { text: 'Wala po, salamat!', next: 'bye' },
+        ],
+      },
+      { id: 'bye', end: true, speaker: 'Aling Nena', color: C.nena, text: 'Sige, balik ka ha! Ikaw pa, suki kita.' },
+    ],
+  },
+  jun: {
+    id: 'jun',
+    nodes: [
+      {
+        id: 'a',
+        speaker: 'Kuya Jun',
+        color: C.jun,
+        text: 'Pare! Ang ganda ng lighting ngayon. Gusto mo bang mag-ayos ng porma? Pati si Tarsi, may bagong damit!',
+        choices: [
+          { text: 'Sige, ayusin natin!', action: 'studio' },
+          { text: 'Next time na lang', next: 'bye' },
+        ],
+      },
+      { id: 'bye', end: true, speaker: 'Kuya Jun', color: C.jun, text: 'Okay! Smile ka palagi, ha? Lighting is everything.' },
+    ],
+  },
+  bing: {
+    id: 'bing',
+    nodes: [
+      {
+        id: 'a',
+        speaker: 'Ate Bing',
+        color: C.bing,
+        text: 'Welcome sa Album Gallery! Dito naka-display ang lahat ng litrato mo. Gusto mo bang tingnan?',
+        choices: [
+          { text: 'Tingnan ang album', action: 'album' },
+          { text: 'Mamaya na po', next: 'bye' },
+        ],
+      },
+      { id: 'bye', end: true, speaker: 'Ate Bing', color: C.bing, text: 'Sige! Bukas kami palagi.' },
+    ],
+  },
+};
+
+interface DialogueState {
+  script: DialogueScript | null;
+  nodeId: string | null;
+  /** Called when a choice with an action is picked. */
+  onAction: ((action: string) => void) | null;
+  start: (id: string, onAction?: (action: string) => void) => void;
+  advance: () => void;
+  choose: (i: number) => void;
+  close: () => void;
+}
+
+export const useDialogue = create<DialogueState>()((set, get) => ({
+  script: null,
+  nodeId: null,
+  onAction: null,
+  start: (id, onAction) => {
+    const script = DIALOGUES[id];
+    if (!script) return;
+    playerState.frozen = true;
+    set({ script, nodeId: script.nodes[0].id, onAction: onAction ?? null });
+  },
+  advance: () => {
+    const { script, nodeId } = get();
+    if (!script) return;
+    const i = script.nodes.findIndex((n) => n.id === nodeId);
+    const node = script.nodes[i];
+    if (node.choices?.length) return;
+    sfx.click();
+    const next = node.end ? undefined : node.next ?? script.nodes[i + 1]?.id;
+    if (!next) get().close();
+    else set({ nodeId: next });
+  },
+  choose: (ci) => {
+    const { script, nodeId, onAction } = get();
+    const node = script?.nodes.find((n) => n.id === nodeId);
+    const c = node?.choices?.[ci];
+    if (!c) return;
+    sfx.select();
+    if (c.next) {
+      set({ nodeId: c.next });
+    } else {
+      get().close();
+      if (c.action) onAction?.(c.action);
+    }
+  },
+  close: () => {
+    playerState.frozen = false;
+    set({ script: null, nodeId: null, onAction: null });
+  },
+}));

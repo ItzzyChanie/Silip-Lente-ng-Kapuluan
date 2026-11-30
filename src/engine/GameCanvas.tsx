@@ -22,6 +22,12 @@ import { levelClock } from './levelClock';
 import { GoalSystem } from '@/game/GoalSystem';
 import { LiwanagPortal } from '@/game/LiwanagPortal';
 import { LevelActors } from '@/game/LevelActors';
+import { DialogueController } from '@/game/DialogueController';
+import { HintSystem } from '@/game/HintSystem';
+import { HudController } from '@/game/HudController';
+import { WorldPopups } from '@/game/WorldPopups';
+import { Sparkles } from '@/game/Sparkles';
+import { Collectibles } from '@/game/Collectibles';
 import { perf, tickPerf } from './perf';
 import { playerState, respawnPlayer } from './playerState';
 import { Lighting } from '@/art/Lighting';
@@ -123,6 +129,12 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <Viewmodel />
             <InteractionSystem />
             <GoalSystem level={level} />
+            <DialogueController />
+            <HintSystem level={level} />
+            <HudController level={level} />
+            <WorldPopups />
+            <Sparkles />
+            {level.collectibles && <Collectibles levelId={level.id} defs={level.collectibles} />}
           </>
         ) : (
           <FlyoverCamera />

@@ -3,7 +3,8 @@
  * an undo hint. Also the context-sensitive crosshair.
  */
 import { motion } from 'framer-motion';
-import { Aperture, Film, RotateCcw } from 'lucide-react';
+import { Aperture, Film, Hand, RotateCcw } from 'lucide-react';
+import { useInteract } from '@/engine/interact';
 import { usePhotoUI, MAX_SLOTS } from '@/store/photoStore';
 import { LENSES } from '@/photo/lenses';
 import { useGame } from '@/store/gameStore';
@@ -63,11 +64,21 @@ export function PhotoBar() {
   );
 }
 
+/** Context crosshair: dot normally, a hand ring when something can be used. */
 export function Crosshair() {
   const mode = usePhotoUI((s) => s.mode);
   const cam = useGame((s) => s.cameraMode);
   const locked = useGame((s) => s.locked);
-  if (!locked || mode !== 'idle' || cam !== 'first') return null;
+  const target = useInteract((s) => s.targetId);
+  if (!locked || mode !== 'idle') return null;
+  if (target) {
+    return (
+      <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-white bg-jeep-yellow/80 shadow-[0_0_0_2px_rgba(42,31,26,0.7)]">
+        <Hand className="h-5 w-5 text-ink" />
+      </div>
+    );
+  }
+  if (cam !== 'first') return null;
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_2px_rgba(42,31,26,0.7)]" />
   );

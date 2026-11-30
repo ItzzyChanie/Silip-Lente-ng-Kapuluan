@@ -17,6 +17,11 @@ export default {
       },
       keyframes: {
         pop: { '0%': { transform: 'scale(0.6)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+        floatUp: {
+          '0%': { transform: 'translateY(10px) scale(0.6)', opacity: '0' },
+          '15%': { transform: 'translateY(0) scale(1.15)', opacity: '1' },
+          '100%': { transform: 'translateY(-70px) scale(1)', opacity: '0' },
+        },
       },
       boxShadow: {
         chunky: '0 6px 0 0 rgba(42,31,26,0.35), 0 12px 24px rgba(0,0,0,0.25)',

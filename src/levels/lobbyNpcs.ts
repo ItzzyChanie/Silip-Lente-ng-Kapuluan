@@ -14,7 +14,7 @@ export const LOBBY_NPCS: NpcDef[] = [
     marker: '!',
     nameTag: true,
     chatter: ['Apo, ingatan mo ang kamera ko, ha?', 'Bawat litrato, may kuwento.', 'Ang ganda ng araw para kumuha ng litrato!'],
-    interact: { prompt: 'Kausapin si Lola Remy', line: 'Halika, apo! Pag-usapan natin ang album natin.', action: 'church' },
+    interact: { prompt: 'Kausapin si Lola Remy', line: 'Halika, apo! Pag-usapan natin ang album natin.', action: 'church', dialogue: 'lola' },
   },
   {
     id: 'aling-nena',
@@ -25,7 +25,7 @@ export const LOBBY_NPCS: NpcDef[] = [
     routine: { kind: 'idle' },
     nameTag: true,
     chatter: ['Bili na kayo! May film, may kendi!', 'Suki! Ano sa \'yo ngayon?', 'Mainit ngayon, ano? Softdrinks?'],
-    interact: { prompt: 'Kausapin si Aling Nena', line: 'Uy, suki! Tingnan mo ang paninda ko!', action: 'store' },
+    interact: { prompt: 'Kausapin si Aling Nena', line: 'Uy, suki! Tingnan mo ang paninda ko!', action: 'store', dialogue: 'nena' },
   },
   {
     id: 'mang-kanor',
@@ -37,7 +37,7 @@ export const LOBBY_NPCS: NpcDef[] = [
     marker: '!',
     nameTag: true,
     chatter: ['Intramuros! Intramuros! Sakay na!', 'Isa na lang, aalis na!', 'Bayad muna bago bumaba, ha!'],
-    interact: { prompt: 'Sumakay ng jeep', line: 'Saan tayo, boss? Sakay na!', action: 'terminal' },
+    interact: { prompt: 'Sumakay ng jeep', line: 'Saan tayo, boss? Sakay na!', action: 'terminal', dialogue: 'kanor' },
   },
   {
     id: 'kuya-jun',
@@ -48,7 +48,7 @@ export const LOBBY_NPCS: NpcDef[] = [
     routine: { kind: 'idle', emote: 'snap' },
     nameTag: true,
     chatter: ['Smile! Isa pa... ayan!', 'Bagay sa \'yo ang bagong porma!', 'Lighting is everything, pare.'],
-    interact: { prompt: 'Kausapin si Kuya Jun', line: 'Pasok ka! Ayusin natin ang porma mo.', action: 'studio' },
+    interact: { prompt: 'Kausapin si Kuya Jun', line: 'Pasok ka! Ayusin natin ang porma mo.', action: 'studio', dialogue: 'jun' },
   },
   {
     id: 'board',
@@ -70,7 +70,7 @@ export const LOBBY_NPCS: NpcDef[] = [
     routine: { kind: 'idle' },
     nameTag: true,
     chatter: ['Welcome sa Album Gallery!', 'Ang ganda ng mga kuha mo!'],
-    interact: { prompt: 'Tingnan ang Album', line: 'Halika, tingnan natin ang mga litrato mo!', action: 'album' },
+    interact: { prompt: 'Tingnan ang Album', line: 'Halika, tingnan natin ang mga litrato mo!', action: 'album', dialogue: 'bing' },
   },
   {
     id: 'tinker',

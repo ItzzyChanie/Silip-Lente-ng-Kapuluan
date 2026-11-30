@@ -55,9 +55,10 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **1–5 / Mouse wheel** | Hold a photo |
 | **Q** | Put photo away |
 | **R** | Undo the last placement |
-| **E** | Interact / talk |
+| **E** | Interact / talk (in dialogue: E / Space / Click to continue, 1–3 to choose) |
 | **Tab** | Mission log |
-| **G** | Emote wheel |
+| **G (hold)** | Emote wheel: flick the mouse toward an emote, release |
+| **H** | Ask Tarsi for a hint |
 | **F** | Photo mode |
 | **Esc** | Pause / free the mouse |
 | **`** (backtick, left of 1) | Developer panel (lighting, graphics presets, physics debug) |

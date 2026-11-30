@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import type { LensId } from '@/photo/lenses';
 import type { PhotoMeta } from '@/photo/types';
+import { toast } from './hudStore';
 
 export const MAX_SLOTS = 5;
 
@@ -51,5 +52,5 @@ export const usePhotoUI = create<PhotoUIState>()((set) => ({
   busy: false,
   toast: null,
   set: (patch) => set(patch),
-  showToast: (text) => set((s) => ({ toast: { key: (s.toast?.key ?? 0) + 1, text } })),
+  showToast: (text) => toast('warning', text),
 }));

@@ -99,6 +99,7 @@ export const STR = {
     emote: 'Emote wheel',
     toggleView: '1st / 3rd person',
     photoMode: 'Photo mode',
+    hint: 'Ask Tarsi for a hint',
     pause: 'Pause',
   } as Record<Action, string>,
   album: {

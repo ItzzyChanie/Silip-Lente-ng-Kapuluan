@@ -11,7 +11,15 @@ import { useSettings } from '@/store/settingsStore';
 import { FpsCounter } from '@/ui/hud/FpsCounter';
 import { DevPanel } from '@/ui/DevPanel';
 import { Viewfinder } from '@/ui/hud/Viewfinder';
-import { FlashFx, HeldPhoto, PhotoToast, PlaceFx, PrintFx } from '@/ui/hud/PhotoOverlays';
+import { FlashFx, HeldPhoto, PlaceFx, PrintFx } from '@/ui/hud/PhotoOverlays';
+import { Compass } from '@/ui/hud/Compass';
+import { LevelTimer } from '@/ui/hud/LevelTimer';
+import { MissionLog, MissionTracker } from '@/ui/hud/MissionTracker';
+import { TutorialPrompt } from '@/ui/hud/TutorialPrompt';
+import { TarsiHint } from '@/ui/hud/TarsiHint';
+import { EmoteWheel } from '@/ui/hud/EmoteWheel';
+import { DialogueBox } from '@/ui/hud/DialogueBox';
+import { Toasts } from '@/ui/hud/Toasts';
 import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
 import { InteractPrompt } from '@/ui/hud/InteractPrompt';
 import { TitleScreen } from '@/ui/screens/TitleScreen';
@@ -79,7 +87,15 @@ function Hud() {
       <PhotoBar />
       <PrintFx />
       <FlashFx />
-      <PhotoToast />
+      <Compass />
+      <LevelTimer />
+      <MissionTracker />
+      <TutorialPrompt />
+      <TarsiHint />
+      <EmoteWheel />
+      <DialogueBox />
+      <MissionLog />
+      <Toasts />
     </div>
   );
 }

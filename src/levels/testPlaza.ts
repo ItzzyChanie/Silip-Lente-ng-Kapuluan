@@ -170,6 +170,20 @@ export const testPlaza: LevelDef = {
   spawn: { pos: [0, 0.3, 16], yaw: 0 },
   backdrop: { hills: true, volcano: true },
   goal: { pos: [-40, 3.2, -29], radius: 2.2 },
+  hints: [
+    'Eeek! Yung Liwanag Portal ay nasa kabilang plataporma. Paano tayo tatawid?',
+    'May tulay sa may lawa... at may poster sa taas ng plataporma. Hmm!',
+    'Kunan mo ang tulay mula sa dulo nito, nakatingin sa kabila. Tapos ilagay mo ang litrato habang nakatayo sa gilid ng plataporma!',
+  ],
+  collectibles: [
+    { id: 'c1', kind: 'piso', pos: [-12, 0.6, -6] },
+    { id: 'c2', kind: 'piso', pos: [12.5, 0.2, -10] },
+    { id: 'c3', kind: 'piso', pos: [-30, 0.2, 31] },
+    { id: 'c4', kind: 'piso', pos: [0, 3.5, -50] },
+    { id: 'c5', kind: 'piso', pos: [0, 0.2, 34] },
+    { id: 'orb', kind: 'liwanag', pos: [-29, 0.2, 20] },
+    { id: 'film', kind: 'film', pos: [-40, 3.2, -12] },
+  ],
   parTime: 150,
   parPhotos: 2,
   posters: [

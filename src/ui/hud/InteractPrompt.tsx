@@ -14,7 +14,7 @@ export function InteractPrompt() {
       {prompt && locked && (
         <motion.div
           key={prompt}
-          className="pointer-events-none absolute left-1/2 top-[58%] z-20 flex -translate-x-1/2 items-center gap-2 rounded-2xl border-4 border-ink/80 bg-capiz/95 px-3 py-1.5 font-display font-bold shadow-chunky"
+          className="pointer-events-none absolute left-0 right-0 top-[58%] z-20 mx-auto flex w-fit items-center gap-2 rounded-2xl border-4 border-ink/80 bg-capiz/95 px-3 py-1.5 font-display font-bold shadow-chunky"
           initial={{ y: 10, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 10, opacity: 0 }}

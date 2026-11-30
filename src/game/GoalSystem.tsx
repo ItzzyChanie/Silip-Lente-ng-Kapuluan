@@ -2,7 +2,10 @@
  * Level flow inside a level: runs the level clock, detects reaching the
  * Liwanag Portal, scores stars, pays rewards and auto-saves.
  */
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { registerPoi } from '@/engine/pois';
+import { useMissions } from '@/store/missionStore';
 import { useFrame } from '@react-three/fiber';
 import { input } from '@/engine/input';
 import { levelClock } from '@/engine/levelClock';
@@ -24,6 +27,15 @@ export function scoreLevel(level: LevelDef, time: number, photos: number) {
 
 export function GoalSystem({ level }: { level: LevelDef }) {
   const autosave = useRef(0);
+  useEffect(() => {
+    if (!level.goal) return;
+    if (!level.missions?.length) {
+      useMissions.getState().setAll(level.id, [
+        { id: 'main', title: 'Hanapin ang daan', kind: 'main', done: false, objectives: [{ id: 'portal', text: 'Abutin ang Liwanag Portal', done: false }] },
+      ]);
+    }
+    return registerPoi({ id: 'goal', pos: new THREE.Vector3(...level.goal.pos), kind: 'goal', label: 'Liwanag Portal' });
+  }, [level]);
 
   useFrame((_, dt) => {
     const g = useGame.getState();

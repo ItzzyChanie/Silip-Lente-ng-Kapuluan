@@ -12,6 +12,7 @@ import { useSettings } from '@/store/settingsStore';
 import { usePhotoUI } from '@/store/photoStore';
 import { useSave } from '@/store/saveStore';
 import { goalDebug } from '@/game/GoalSystem';
+import { useLobby } from '@/store/lobbyStore';
 import { session } from '@/photo/session';
 import { lastStats, restartLevel, undoPlacement } from '@/photo/actions';
 
@@ -31,6 +32,7 @@ export function installDebugHooks() {
     restartLevel,
     undoPlacement,
     save: useSave,
+    lobby: useLobby,
     goalDebug,
     /** Skip menus: new save in slot 3 and straight into a level. */
     quickStart(levelId = 'test-plaza', difficulty: 'chill' | 'normal' | 'mahirap' | 'batikan' = 'normal') {

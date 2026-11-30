@@ -25,6 +25,9 @@ import { LoadingScreen } from '@/ui/screens/LoadingScreen';
 import { PauseMenu } from '@/ui/screens/PauseMenu';
 import { LevelComplete } from '@/ui/screens/LevelComplete';
 import { STR } from '@/i18n/strings';
+import { useLobby } from '@/store/lobbyStore';
+import { LobbyPanels } from '@/ui/lobby/LobbyPanels';
+import { JeepneyRide } from '@/ui/lobby/JeepneyRide';
 import { getLevel, MENU_LEVEL } from '@/levels/registry';
 
 const PLAY_SCREENS: Screen[] = ['loading', 'game'];
@@ -42,7 +45,8 @@ function useGlobalWiring() {
         g.setStarted(true);
         g.setPaused(false);
       } else if (g.screen === 'game' && g.started && !g.result) {
-        g.setPaused(true);
+        const lobby = useLobby.getState();
+        if (!lobby.panel && !lobby.ride) g.setPaused(true);
       }
     });
     const unsubErr = input.onLockErr((msg) => useGame.getState().setLockError(msg));
@@ -108,6 +112,8 @@ export default function App() {
       </AnimatePresence>
       {screen === 'game' && <PauseMenu />}
       {screen === 'game' && <LevelComplete />}
+      {screen === 'game' && <LobbyPanels />}
+      <JeepneyRide />
       <DevPanel />
       {(showFps || devPanel) && <FpsCounter />}
       {contextLost && (

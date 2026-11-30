@@ -15,6 +15,9 @@ export default {
         sunset: '#ff8a3d',
         ink: '#2a1f1a',
       },
+      keyframes: {
+        pop: { '0%': { transform: 'scale(0.6)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+      },
       boxShadow: {
         chunky: '0 6px 0 0 rgba(42,31,26,0.35), 0 12px 24px rgba(0,0,0,0.25)',
       },

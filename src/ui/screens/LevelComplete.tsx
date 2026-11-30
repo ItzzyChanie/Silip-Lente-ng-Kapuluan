@@ -8,7 +8,7 @@ import { restartLevel } from '@/photo/actions';
 import { getLevel } from '@/levels/registry';
 import { sfx } from '@/audio/sfx';
 import { Backdrop, Banderitas, MenuButton, MenuCard } from '../kit';
-import { quitToMenu } from './PauseMenu';
+import { backToPlaza } from './PauseMenu';
 import { STR } from '@/i18n/strings';
 
 function CountUp({ to, prefix = '' }: { to: number; prefix?: string }) {
@@ -63,7 +63,7 @@ export function LevelComplete() {
         </div>
         <p className="mt-2 text-center text-xs opacity-70">{STR.complete.starRules(level.parTime, level.parPhotos)}</p>
         <div className="mt-4 flex flex-col gap-2">
-          <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} onClick={quitToMenu} />
+          <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint={STR.lobby.backToPlaza} onClick={backToPlaza} />
           <MenuButton
             icon={<RotateCcw className="h-6 w-6" />}
             label={STR.complete.retry}

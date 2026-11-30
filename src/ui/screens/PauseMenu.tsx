@@ -3,7 +3,8 @@
  * the controls, afterwards the Pause menu (Resume, Settings, Album, Restart, Quit).
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookImage, Home, MousePointerClick, Play, RotateCcw, Settings } from 'lucide-react';
+import { BookImage, Bus, Home, MousePointerClick, Play, RotateCcw, Settings } from 'lucide-react';
+import { useLobby } from '@/store/lobbyStore';
 import { useMemo } from 'react';
 import { input } from '@/engine/input';
 import { levelClock, formatTime } from '@/engine/levelClock';
@@ -29,7 +30,9 @@ export function PauseMenu() {
   const lockError = useGame((s) => s.lockError);
   const levelId = useGame((s) => s.levelId);
   const tip = useMemo(() => STR.tips[Math.floor(Math.random() * STR.tips.length)], [started, locked]); // eslint-disable-line react-hooks/exhaustive-deps
-  const show = screen === 'game' && !locked && !result && !devPanel;
+  const panel = useLobby((s) => s.panel);
+  const ride = useLobby((s) => s.ride);
+  const show = screen === 'game' && !locked && !result && !devPanel && !panel && !ride;
 
   return (
     <AnimatePresence>
@@ -72,6 +75,7 @@ export function PauseMenu() {
                     useGame.getState().setStarted(false);
                   }}
                 />
+                {!getLevel(levelId).hub && <MenuButton icon={<Bus className="h-6 w-6" />} label={STR.lobby.backToPlaza} onClick={backToPlaza} />}
                 <MenuButton icon={<Home className="h-6 w-6" />} label={STR.pause.quit} hint={STR.pause.quitHint} onClick={quitToMenu} />
               </div>
             </MenuCard>
@@ -80,6 +84,15 @@ export function PauseMenu() {
       )}
     </AnimatePresence>
   );
+}
+
+/** Leave the current level and ride back to the hub. */
+export function backToPlaza() {
+  useSave.getState().update((s) => ({ playTime: s.playTime + Math.round(levelClock.time % 30) }));
+  input.exitLock();
+  const g = useGame.getState();
+  g.setResult(null);
+  g.startLevel('lobby');
 }
 
 export function quitToMenu() {

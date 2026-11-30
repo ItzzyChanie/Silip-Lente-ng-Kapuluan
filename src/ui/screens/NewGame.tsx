@@ -21,7 +21,7 @@ export function NewGame() {
   const start = () => {
     if (slot === null) return;
     useSave.getState().create(slot, name.trim() || 'Litratista', diff);
-    useGame.getState().startLevel('test-plaza');
+    useGame.getState().startLevel('lobby');
   };
 
   return (

@@ -10,7 +10,7 @@ import { formatPlayTime } from './saveFormat';
 export function startSave(slot: number) {
   const save = useSave.getState();
   if (!save.load(slot)) return;
-  useGame.getState().startLevel('test-plaza');
+  useGame.getState().startLevel('lobby');
 }
 
 export function MainMenu() {

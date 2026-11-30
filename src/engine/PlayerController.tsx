@@ -14,6 +14,7 @@ import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
 import { BlockyRig } from '@/characters/rig';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
+import { WHEEL_EMOTES } from '@/characters/poses';
 
 const WALK_SPEED = 4.4;
 const RUN_SPEED = 7.4;
@@ -80,6 +81,7 @@ export function PlayerController() {
   }, []);
   const cam = useMemo(() => createCamRigState(), []);
   const timers = useRef({ sinceGrounded: 0, sinceJumpPress: 10, airTime: 0 });
+  const emoteIdx = useRef(-1);
 
   const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
 
@@ -129,6 +131,10 @@ export function PlayerController() {
       const third = game.cameraMode === 'third';
       playerState.pitch = THREE.MathUtils.clamp(playerState.pitch, third ? -1.2 : -1.48, third ? 0.85 : 1.48);
       if (input.pressed('toggleView')) game.toggleCameraMode();
+      if (input.pressed('emote')) {
+        emoteIdx.current = (emoteIdx.current + 1) % WHEEL_EMOTES.length;
+        rig.playEmote(WHEEL_EMOTES[emoteIdx.current]);
+      }
     }
 
     // ----- Move -----

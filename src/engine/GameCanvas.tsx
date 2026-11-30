@@ -21,6 +21,7 @@ import { FlyoverCamera } from './FlyoverCamera';
 import { levelClock } from './levelClock';
 import { GoalSystem } from '@/game/GoalSystem';
 import { LiwanagPortal } from '@/game/LiwanagPortal';
+import { LevelActors } from '@/game/LevelActors';
 import { perf, tickPerf } from './perf';
 import { playerState, respawnPlayer } from './playerState';
 import { Lighting } from '@/art/Lighting';
@@ -80,7 +81,8 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
 
   useEffect(() => {
     useGame.getState().setLightPreset(level.lighting);
-  }, [level, mode, resetKey]);
+    if (play) useGame.getState().setCameraMode(level.camera ?? 'first');
+  }, [level, mode, resetKey, play]);
 
   useEffect(() => addAfterEffect(() => input.endFrame()), []);
 
@@ -114,6 +116,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
           <WorldRoot level={level} graphics={graphics} />
           {play && <PlayerController />}
           {play && <PhotoSystem />}
+          <LevelActors level={level} play={play} />
         </Physics>
         {play ? (
           <>

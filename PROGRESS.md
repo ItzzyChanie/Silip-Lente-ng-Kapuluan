@@ -56,7 +56,20 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Difficulty: Chill/Normal/Mahirap/Batikan (film per level wired; hints/timers come with HUD & missions)
 - ✅ Tests: `npm run test:menu` (full menu + save flow incl. reload persistence)
 - 🟡 Shop / Photo Studio / Skill Tree / Mission Log screens arrive with their systems (Phases 4–7)
-## Phase 3: Lobby + Avatar System ⬜
+## Phase 3: Lobby + Avatar System ✅
+- ✅ Plaza Silip hub (third person): fountain, gazebo, flag poles, basketball court, palms/trees, banderitas, lamps, benches, road + jeepneys + tricycle
+- ✅ Buildings: Simbahan (baroque façade, rose window, bell tower), Lola's Workshop (bahay na bato, capiz windows),
+      Sari-sari Store + karinderya, Kuya Jun's Photo Studio (giant rooftop camera), Album Gallery, Bulletin Board, Jeepney Terminal
+- ✅ Blocky rig: idle/walk/run/jump/fall/land + emotes (wave, peace, pogi pose, mano po, dance, camera snap, cheer, sit, think),
+      blinking & mood faces, hats (cap, salakot, Santa); per-joint merged meshes for performance
+- ✅ Data-driven outfits (barong, Filipiniana, jersey, jeepney driver, fisherman, sakada, school uniform, Santa) + NPC looks
+- ✅ NPCs: Lola Remy, Aling Nena, Mang Kanor, Kuya Jun, Ate Bing (gallery), tourists, kids playing, kutsero on an animated kalesa;
+      idle/path/circle routines, Taglish chatter bubbles, name tags, bouncing "!" markers, face the player, E to talk
+- ✅ Tarsi 3D companion: rides on your shoulder in the hub, hops after you in levels
+- ✅ Hub panels: Jeepney Terminal level select (8 worlds + practice, locks/stars), Simbahan story recap + save, Album via gallery
+- ✅ Jeepney ride transition → loading → level; Level Complete & pause "Back to Plaza Silip"
+- 🟡 Store / Studio / Workshop / Board panels show friendly "coming soon" lines until Phases 5–7
+- ✅ G plays emotes (cycles until the emote wheel arrives in Phase 4)
 ## Phase 4: HUD & Floating UI ⬜
 ## Phase 5: Missions & Economy ⬜
 ## Phase 6: Worlds 1–4 + lenses ⬜

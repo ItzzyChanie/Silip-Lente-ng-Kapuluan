@@ -86,6 +86,39 @@ await S(() => window.__silip.input.simulate('Mouse2', false));
 await sleep(1200);
 const album = await S(() => window.__silip.save.getState().slots[0]?.album.length ?? 0);
 check(album === 1, `photo saved to album (${album})`);
+await S(() => window.__silip.input.forceLocked(true));
+
+// Lobby: we should be in Plaza Silip in third person with NPCs around.
+check((await S(() => window.__silip.game.getState().levelId)) === 'lobby', 'new game starts in Plaza Silip');
+await S(() => {
+  window.__silip.teleportPlayer({ x: 2, y: 0.5, z: 22 }, 0.3);
+  window.__silip.playerState.pitch = -0.15;
+});
+await sleep(1500);
+await shot('09a-lobby');
+await sleep(1500);
+console.log('lobby perf', JSON.stringify(await S(() => ({ fps: Math.round(window.__silip.perf.fps), calls: window.__silip.perf.drawCalls, tris: window.__silip.perf.triangles }))));
+await S(() => window.__silip.input.simulate('KeyG', true));
+await sleep(60);
+await S(() => window.__silip.input.simulate('KeyG', false));
+await sleep(500);
+await shot('09b-emote');
+
+// Talk to Mang Kanor at the terminal → level select → jeepney ride.
+await S(() => window.__silip.teleportPlayer({ x: 4, y: 0.5, z: 32.6 }, 0));
+await sleep(900);
+await S(() => window.__silip.input.simulate('KeyE', true));
+await sleep(60);
+await S(() => window.__silip.input.simulate('KeyE', false));
+await sleep(1000);
+check((await S(() => window.__silip.lobby.getState().panel)) === 'terminal', 'E on Mang Kanor opens the jeepney terminal');
+await shot('09c-terminal');
+await clickText('Pagsubok');
+await sleep(900);
+await shot('09d-ride');
+await page.waitForFunction(() => window.__silip.game.getState().levelId === 'test-plaza' && window.__silip.game.getState().screen === 'game', null, { timeout: 20000 });
+await sleep(800);
+await S(() => window.__silip.input.forceLocked(true));
 
 // Reach the Liwanag Portal.
 await S(() => window.__silip.teleportPlayer({ x: -40, y: 3.4, z: -27.5 }, 0));
@@ -96,7 +129,11 @@ const res = await S(() => window.__silip.game.getState().result);
 check(!!res && res.stars >= 1, `level complete (${res && res.stars} stars, +₱${res && res.piso})`);
 await shot('09-complete');
 await clickText('Continue');
-check((await screen()) === 'menu', 'continue → menu');
+await page.waitForFunction(() => window.__silip.game.getState().levelId === 'lobby', null, { timeout: 10000 });
+check(true, 'continue → back to Plaza Silip');
+await S(() => window.__silip.input.forceLocked(false));
+await page.evaluate(() => window.__silip.game.getState().go('menu'));
+await sleep(500);
 const saved = await S(() => window.__silip.save.getState().slots[0]);
 check(saved && saved.levels['test-plaza']?.completed && saved.piso > 0, `progress saved (₱${saved?.piso}, stars ${saved?.levels['test-plaza']?.stars})`);
 await clickText('Album');

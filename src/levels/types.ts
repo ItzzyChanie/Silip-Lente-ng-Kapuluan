@@ -19,4 +19,10 @@ export interface LevelDef {
   parPhotos?: number;
   /** Next level unlocked when this one is completed. */
   unlocks?: string[];
+  /** Default camera mode on entry (levels: first person, hub: third person). */
+  camera?: 'first' | 'third';
+  /** The hub (Plaza Silip): no goal, building interactions, Tarsi rides on your shoulder. */
+  hub?: boolean;
+  /** NPCs present in the level. */
+  npcs?: import('@/characters/npcTypes').NpcDef[];
 }

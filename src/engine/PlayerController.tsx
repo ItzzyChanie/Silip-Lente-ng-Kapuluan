@@ -25,7 +25,7 @@ import { usePhotoUI } from '@/store/photoStore';
 import { toast } from '@/store/hudStore';
 import { sfx } from '@/audio/sfx';
 import { sparkleBurst } from '@/game/Sparkles';
-import { waterAt } from './water';
+import { surfaceOf, waterAt } from './water';
 
 const WALK_SPEED = 4.4;
 const RUN_SPEED = 7.4;
@@ -188,7 +188,7 @@ export function PlayerController() {
     const swimUpdate = () => {
       const p = playerState.position;
       const water = waterAt(p.x, p.z);
-      const surf = water && water.swim ? water.surface() : -Infinity;
+      const surf = water && water.swim ? surfaceOf(water, p.x, p.z) : -Infinity;
       const depth = surf - p.y;
       if (!playerState.swimming) {
         if (!water?.swim || depth < 1.25) return false;
@@ -382,7 +382,7 @@ export function PlayerController() {
     }
     updateCamera(camera, cam, dt, third, settings.reduceMotion, world, rapier, rb);
     const wcam = waterAt(camera.position.x, camera.position.z);
-    playerState.underwater = !!wcam && camera.position.y < wcam.surface() - 0.05;
+    playerState.underwater = !!wcam && camera.position.y < surfaceOf(wcam, camera.position.x, camera.position.z) - 0.05;
 
     // ----- Avatar -----
     rig.root.position.copy(playerState.position);

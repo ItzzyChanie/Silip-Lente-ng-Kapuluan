@@ -12,6 +12,14 @@ export interface WaterVolume {
   swim: boolean;
   /** Bottom of the water (to keep divers above it); defaults to surface − 6. */
   floor?: number;
+  /** Non-rectangular water (a river ribbon): inside test + local surface height. */
+  contains?: (x: number, z: number) => boolean;
+  surfaceAt?: (x: number, z: number) => number;
+}
+
+/** Surface height of a volume at (x, z). */
+export function surfaceOf(v: WaterVolume, x: number, z: number) {
+  return v.surfaceAt ? v.surfaceAt(x, z) : v.surface();
 }
 
 const volumes = new Set<WaterVolume>();
@@ -26,7 +34,8 @@ export function waterAt(x: number, z: number): WaterVolume | null {
   let best: WaterVolume | null = null;
   for (const v of volumes) {
     if (x < v.min[0] || x > v.max[0] || z < v.min[1] || z > v.max[1]) continue;
-    if (!best || v.surface() > best.surface()) best = v;
+    if (v.contains && !v.contains(x, z)) continue;
+    if (!best || surfaceOf(v, x, z) > surfaceOf(best, x, z)) best = v;
   }
   return best;
 }

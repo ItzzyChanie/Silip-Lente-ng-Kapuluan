@@ -33,6 +33,7 @@ import { MapCapture } from '@/game/MapCapture';
 import { TimeWeatherSystem } from '@/game/TimeWeatherSystem';
 import { GapSystem } from '@/game/GapSystem';
 import { DevKeys } from './DevKeys';
+import { Rivers } from '@/terrain/Rivers';
 import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
 import { NunoSystem } from '@/game/Nuno';
@@ -207,6 +208,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
         <Lighting preset={lightPreset} graphics={graphics} />
         <SkyDome />
         <Clouds count={Math.round(18 * gfx.particles) + 4} />
+        {level.rivers && <Rivers defs={level.rivers} />}
         {level.scenery ? <Scenery def={level.scenery} /> : <Backdrop hills={level.backdrop?.hills} volcano={level.backdrop?.volcano} />}
         {level.terrain && level.decor && <Decor spec={level.terrain} defs={level.decor} graphics={graphics} />}
         {level.life && <Animals defs={level.life} ground={levelGround(level)} graphics={graphics} />}

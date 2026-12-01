@@ -14,7 +14,7 @@ import type { LevelDef, PlaceDef } from '../types';
 import { useSave } from '@/store/saveStore';
 import { buildLobby } from './town';
 import { LOBBY_LIFE, LOBBY_TRAFFIC } from './life';
-import { LOOKOUT, LOOKOUT_TOP, PADDIES, RIVER_X, SEA_Y, lobbyH, lobbyTerrain, riverWaterY } from './terrain';
+import { LOOKOUT, LOOKOUT_TOP, PADDIES, RIVER_X, SEA_Y, lobbyH, lobbyTerrain, riverLine, riverWaterY } from './terrain';
 
 export { LOBBY_SPOTS } from './spots';
 
@@ -92,14 +92,9 @@ const scenery: SceneryDef = {
   midground,
 };
 
-/** Stepped river (little rapids) + flooded paddies (shallow, not deep). */
+/** The sea + flooded paddies (shallow, not deep). The river is a ribbon (see `rivers`). */
 const fluids: NonNullable<LevelDef['fluids']> = [
   { kind: 'water', min: [-152, 112], max: [142, 300], y: SEA_Y, hazard: true },
-  ...Array.from({ length: 19 }, (_, i) => {
-    const z0 = -152 + i * 14;
-    const z1 = Math.min(112, z0 + 14);
-    return { kind: 'water' as const, min: [RIVER_X - 7, z0] as [number, number], max: [RIVER_X + 7, z1] as [number, number], y: riverWaterY((z0 + z1) / 2), hazard: true };
-  }),
   ...PADDIES.map((p) => ({ kind: 'water' as const, min: [p.x0 + 0.4, p.z0 + 0.4] as [number, number], max: [p.x1 - 0.4, p.z1 - 0.4] as [number, number], y: p.h + 0.12, hazard: false })),
 ];
 
@@ -110,6 +105,7 @@ export const lobby: LevelDef = {
   spawn: { pos: [0, 0.4, 30], yaw: 0 },
   camera: 'third',
   hub: true,
+  rivers: [{ line: riverLine, width: 10, surface: (_x, z) => riverWaterY(z), ground: lobbyH }],
   places,
   // First-time tutorial (hidden once done, see missions.defaultMissions).
   missions: [

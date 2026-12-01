@@ -75,6 +75,8 @@ export interface LevelDef {
   nuno?: { pos: [number, number, number] };
   /** A vehicle the player rides along a path (bangka, jeepney). */
   ride?: RideDef;
+  /** Rivers drawn as continuous water ribbons along a spline (swimmable). */
+  rivers?: import('@/terrain/Rivers').RiverDef[];
   /** Lola's Orasan (an old clock): [E] skips to the next part of the day. */
   orasan?: [number, number, number];
   /** Gaps (missing parts) restored with pre-made photos. */

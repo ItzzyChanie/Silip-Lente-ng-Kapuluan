@@ -31,7 +31,7 @@ function land(x: number, z: number) {
   return lobbyBase(x, z) + fbm(x * 0.035, z * 0.035, 4, 7) * 0.9 * (1 - core);
 }
 
-const riverLine: [number, number][] = [
+export const riverLine: [number, number][] = [
   [RIVER_X, -152],
   [RIVER_X + 3, -60],
   [RIVER_X - 1, 0],
@@ -40,6 +40,8 @@ const riverLine: [number, number][] = [
 ];
 /** River bed heights along the river line (land minus 2.4 m). */
 const riverBed = riverLine.map(([x, z]) => Math.min(land(x, z), z > 100 ? SEA_Y : 99) - 2.4);
+// Rivers only flow downhill (toward the sea at +z): the bed never rises downstream.
+for (let i = 1; i < riverBed.length; i++) riverBed[i] = Math.min(riverBed[i], riverBed[i - 1] - 0.3);
 
 /** Rice paddies west of the river: a grid of level fields stepping up the hill. */
 export const PADDIES: { x0: number; z0: number; x1: number; z1: number; h: number }[] = [];

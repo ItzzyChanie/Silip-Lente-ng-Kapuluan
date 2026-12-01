@@ -14,6 +14,8 @@ const SPOTS = {
     ['beach', 20, 100, Math.PI, 0, 'first'],
     ['paddies', -90, -40, Math.PI / 2, -0.1, 'first'],
     ['palengke', -25, 58, Math.PI, -0.05, 'first'],
+    ['river', -68, -10, Math.PI / 2 - 0.5, -0.2, 'first'],
+    ['river-rapids', -82, -70, Math.PI, -0.15, 'first', 3],
   ],
   intramuros: [
     ['spawn', 0, 130, 0, 0.02, 'first'],

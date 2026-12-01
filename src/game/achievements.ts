@@ -50,6 +50,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'langit', name: 'Kalangitan', desc: 'Kumuha ng litrato ng walang laman kundi langit.', reward: 30, icon: '☁️', secret: true, check: (s) => st(s, 'photo_sky') > 0 },
   { id: 'tabi-tabi-po', name: 'Tabi-tabi Po', desc: 'Tapusin ang Mayon nang hindi nagagalit ang Nuno.', reward: 150, icon: '🍄', check: (s) => st(s, 'nuno_respected') > 0 },
   { id: 'tarsi-hunter', name: 'Kaibigan ng Tarsier', desc: 'Hanapin si Tarsi na nagtatago sa isang level.', reward: 50, icon: '🐒', check: (s) => levelsWith(s, (l) => l.tarsiFound) >= 1 },
+  { id: 'unang-bili', name: 'Suki ni Aling Nena', desc: 'Bumili ng kahit ano sa Sari-sari Store.', reward: 20, icon: '🛍️', check: (s) => st(s, 'purchases') >= 1 },
+  { id: 'pormado', name: 'Pormado', desc: 'Magsuot ng bagong outfit mula sa Photo Studio.', reward: 30, icon: '👕', check: (s) => !!s.equipped.outfit && s.equipped.outfit !== 'default' },
+  { id: 'unang-skill', name: 'Apprentice ni Lola', desc: 'Matuto ng unang skill sa Workshop.', reward: 40, icon: '🔧', check: (s) => s.skills.length >= 1 },
+  { id: 'maestro', name: 'Maestro ng Kamera', desc: 'Matutunan ang lahat ng skill sa Workshop.', reward: 300, icon: '🎓', check: (s) => s.skills.length >= 9 },
   { id: 'batikan', name: 'Batikan', desc: 'Tapusin ang kampanya sa Batikan difficulty.', reward: 1000, icon: '🏆', check: (s) => st(s, 'campaign_batikan') > 0 },
 ];
 

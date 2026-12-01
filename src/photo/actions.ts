@@ -10,7 +10,7 @@ import { usePhotoUI, MAX_SLOTS } from '@/store/photoStore';
 import { useGame } from '@/store/gameStore';
 import { sfx } from '@/audio/sfx';
 import { capturePieces, placePhoto, type CaptureStats } from './capture';
-import { LENSES, PHOTO_NEAR } from './lenses';
+import { PHOTO_NEAR } from './lenses';
 import { findSafeSpot } from './safety';
 import { session } from './session';
 import { renderThumbnail } from './thumbnail';
@@ -19,6 +19,9 @@ import { levelClock } from '@/engine/levelClock';
 import { addToAlbum } from '@/store/saveStore';
 import { emit } from '@/game/progressEvents';
 import { toast } from '@/store/hudStore';
+import { FILM_REFUND_CHANCE, hasSkill, lensDef } from '@/game/skills';
+import { equippedNow } from '@/game/cosmetics';
+import { applyFrame } from './frames';
 
 export const lastStats: { capture: CaptureStats; place: CaptureStats; placeCam: number[] } = {
   capture: { ms: 0, tested: 0, cut: 0 },
@@ -68,7 +71,7 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     toast('warning', 'Lumang Litrato lens', 'Pang-lagay lang ito ng mga lumang litrato ni Lola. Pindutin ang C para magpalit.');
     return null;
   }
-  const lens = LENSES[ui.lens];
+  const lens = lensDef(ui.lens);
   camera.updateMatrixWorld();
   const camWorld = camera.matrixWorld.clone();
   const params = { vFov: lens.vFov, aspect: lens.aspect, near: PHOTO_NEAR, far: lens.range };
@@ -81,7 +84,8 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   photoCam.quaternion.setFromRotationMatrix(camWorld);
   photoCam.updateProjectionMatrix();
   photoCam.updateMatrixWorld();
-  const { canvas, dataUrl } = renderThumbnail(gl, scene, photoCam, lens.aspect);
+  const frame = equippedNow('frame');
+  const { canvas, dataUrl } = renderThumbnail(gl, scene, photoCam, lens.aspect, frame === 'none' ? undefined : (c, w, h) => applyFrame(frame, c, w, h));
 
   const photo: Photo = {
     id: session.newId(),
@@ -110,13 +114,16 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   });
   givePhoto(photo);
   const meta = metaOf(photo);
+  // "Suwerte sa Film" skill: sometimes a shot doesn't use film.
+  const lucky = !ui.unlimitedFilm && hasSkill('film-refill') && Math.random() < FILM_REFUND_CHANCE;
+  if (lucky) toast('reward', 'Suwerte!', 'Hindi nabawasan ang film mo.');
   usePhotoUI.setState((s) => ({
-    film: s.unlimitedFilm ? s.film : s.film - 1,
+    film: s.unlimitedFilm || lucky ? s.film : s.film - 1,
     flashKey: s.flashKey + 1,
     print: { key: (s.print?.key ?? 0) + 1, meta },
   }));
   playerState.shake = 1;
-  sfx.shutter();
+  sfx.shutterOf(equippedNow('shutter'));
   window.setTimeout(sfx.print, 160);
   session.collect(world.pieces, heldIds());
   levelClock.photosTaken++;

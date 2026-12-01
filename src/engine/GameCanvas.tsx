@@ -13,6 +13,7 @@ import { WorldRoot } from './WorldRoot';
 import { PostFX } from './PostFX';
 import { InteractionSystem } from './InteractionSystem';
 import { PhotoSystem } from '@/photo/PhotoSystem';
+import { GhostPreview } from '@/photo/GhostPreview';
 import { Viewmodel } from '@/photo/Viewmodel';
 import { Posters } from '@/photo/PosterDisplay';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
@@ -147,6 +148,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
           <WorldRoot level={level} graphics={graphics} />
           {play && <PlayerController />}
           {play && <PhotoSystem />}
+          {play && <GhostPreview />}
           <LevelActors level={level} play={play} />
         </Physics>
         {play ? (

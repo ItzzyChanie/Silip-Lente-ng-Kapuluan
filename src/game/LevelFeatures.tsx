@@ -18,6 +18,7 @@ import { popup, toast } from '@/store/hudStore';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { sfx } from '@/audio/sfx';
 import { buildTarsi } from '@/characters/Tarsi3D';
+import { equippedNow } from '@/game/cosmetics';
 import { activeZones } from './missions';
 import { emit, subscribe } from './progressEvents';
 import { sparkleBurst } from './Sparkles';
@@ -31,7 +32,7 @@ export function HiddenTarsi({ level }: { level: LevelDef }) {
   const resetKey = useGame((s) => s.resetKey);
   const [found, setFound] = useState(false);
   const t = useMemo(() => {
-    const m = buildTarsi();
+    const m = buildTarsi(equippedNow('tarsi'));
     m.root.scale.setScalar(1.4);
     return m;
   }, []);
@@ -43,7 +44,10 @@ export function HiddenTarsi({ level }: { level: LevelDef }) {
     const hiding = !!spot && !already;
     setFound(!hiding);
     useTarsiState.setState({ withPlayer: !hiding });
-    if (hiding) window.setTimeout(() => toast('info', 'Nasaan si Tarsi?', 'Nagtago si Tarsi sa lugar na ito. Hanapin mo siya!'), 3500);
+    // Only for the level being entered (a level switch briefly re-runs this for the old one).
+    if (!hiding || useGame.getState().levelId !== level.id) return;
+    const t = window.setTimeout(() => toast('info', 'Nasaan si Tarsi?', 'Nagtago si Tarsi sa lugar na ito. Hanapin mo siya!'), 3500);
+    return () => window.clearTimeout(t);
   }, [level, spot, epoch, resetKey]);
 
   useEffect(() => {

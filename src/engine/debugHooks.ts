@@ -17,6 +17,8 @@ import { useMissions } from '@/store/missionStore';
 import { useLobby } from '@/store/lobbyStore';
 import { session } from '@/photo/session';
 import { lastStats, restartLevel, undoPlacement } from '@/photo/actions';
+import { ghostState } from '@/photo/GhostPreview';
+import { timeScale } from './timeScale';
 
 export function installDebugHooks() {
   (window as unknown as { __silip: unknown }).__silip = {
@@ -38,6 +40,8 @@ export function installDebugHooks() {
     goalDebug,
     debugCompleteMain,
     missions: useMissions,
+    ghostState,
+    timeScale,
     /** Skip menus: new save in slot 3 and straight into a level. */
     quickStart(levelId = 'test-plaza', difficulty: 'chill' | 'normal' | 'mahirap' | 'batikan' = 'normal') {
       useSave.getState().create(2, 'Tester', difficulty);

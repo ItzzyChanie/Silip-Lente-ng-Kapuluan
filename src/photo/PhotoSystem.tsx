@@ -12,7 +12,9 @@ import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
 import { usePhotoUI, type PhotoMode } from '@/store/photoStore';
 import { sfx } from '@/audio/sfx';
-import { LENSES, LENS_ORDER, ZOOM_MAX, ZOOM_MIN, frameFit } from './lenses';
+import { LENSES, LENS_ORDER, frameFit } from './lenses';
+import { hasSkill, lensDef, SLOWMO_SCALE, zoomRange } from '@/game/skills';
+import { timeScale } from '@/engine/timeScale';
 import { toast } from '@/store/hudStore';
 
 /** Switch to the next unlocked lens. */
@@ -83,7 +85,8 @@ export function PhotoSystem() {
       // ----- Lenses: C cycles unlocked lenses; wheel sets Zoom magnification while aiming -----
       if (input.pressed('lens')) cycleLens();
       if (mode === 'aim' && ui.lens === 'zoom' && (input.codePressed('WheelUp') || input.codePressed('WheelDown'))) {
-        const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ui.zoom + (input.codePressed('WheelUp') ? 0.25 : -0.25)));
+        const [zMin, zMax] = zoomRange();
+        const z = Math.round(Math.min(zMax, Math.max(zMin, ui.zoom + (input.codePressed('WheelUp') ? 0.25 : -0.25))) * 100) / 100;
         if (z !== ui.zoom) {
           usePhotoUI.setState({ zoom: z });
           sfx.select();
@@ -141,8 +144,9 @@ export function PhotoSystem() {
     if (mode === 'idle') {
       playerState.fovOverride = null;
     } else {
-      let vFov = LENSES[after.lens].vFov;
-      let aspect = LENSES[after.lens].aspect;
+      const L = lensDef(after.lens);
+      let vFov = L.vFov;
+      let aspect = L.aspect;
       if (mode === 'hold' && selected !== null) {
         const p = session.photos.get(after.slots[selected].id);
         if (p) {
@@ -163,6 +167,12 @@ export function PhotoSystem() {
     }
 
     if (mode !== after.mode || selected !== after.selected) usePhotoUI.setState({ mode, selected });
+  });
+
+  // Slow-mo Snap skill: the world slows down while the camera is raised.
+  useFrame((_, dt) => {
+    const target = usePhotoUI.getState().mode === 'aim' && hasSkill('body-slowmo') ? SLOWMO_SCALE : 1;
+    timeScale.update(target, dt);
   });
 
   return null;

@@ -118,7 +118,24 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Fixed: switching levels could grant the previous world's lenses to a fresh save (stale effect run)
 - ✅ Fixed: rare three.js `isReady` error from asynchronous shader precompilation
 - ✅ Tests: `npm run test:worlds` plays every world's intended solution on Batikan (8 film, no hints)
-## Phase 7: Shop, Customization, Skill Tree ⬜
+## Phase 7: Shop, Customization, Skill Tree ✅
+- ✅ **Sari-sari Store** (Aling Nena): Film Rolls (+3 film next level, auto-used, kept across restarts) and
+      cosmetics, tried on in a live 3D preview before buying; "Wear it now" after buying
+- ✅ **Photo Studio** (Kuya Jun): free base look (skin tone, hair color, hairstyle) + equip owned outfits,
+      camera skins, frames, shutter sounds and Tarsi outfits on a rotating, draggable 3D platform
+- ✅ **Lola's Workshop**: 9-skill tree in 3 branches, paid with Liwanag —
+      Lente (zoom 0.4–3.5× → 0.33–4×, Wide +12° / longer Panorama), Film (+1, +1, 25% free shot),
+      Katawan (steady aim, **ghost preview** of where a held photo lands, **slow-mo** while aiming)
+- ✅ Cosmetics catalog (data-driven): 9 outfits, 6 camera skins (incl. glowing Parol), 5 frames/filters
+      (Polaroid, Lola's Album sepia, Vaporwave Manila, Fiesta confetti), 4 shutter sounds
+      (tricycle horn, rooster "tik-tilaok", "Cheese!"), 5 Tarsi outfits
+- ✅ Unlock rules: buy with Piso, earn from achievements (Golden Batikan camera, Tarsi shades) or levels
+      (Fiesta frame from Vigan), or seasonal (Paskong Pinoy items sold only in December)
+- ✅ Everything shows in game: avatar outfit (third person), sleeves + camera skin (first person), Tarsi's
+      outfit, frames drawn on photos (HUD, held card, album), shutter sound on every snap
+- ✅ 4 new achievements (first purchase, new outfit, first skill, all skills)
+- ✅ Fixed: delayed toasts ("Nasaan si Tarsi?", film roll) could leak into the next level
+- ✅ Tests: `npm run test:shop` (buying, equipping, studio, skill tree, every skill and cosmetic effect)
 ## Phase 8: Worlds 5–8 + lenses + ending ⬜
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

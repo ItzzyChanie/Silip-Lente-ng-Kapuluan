@@ -3,6 +3,7 @@
  * (spinning wheels) around a rounded-rectangle route, with a seated kutsero.
  */
 import { useEffect, useMemo, useRef } from 'react';
+import { timeScale } from '@/engine/timeScale';
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -95,7 +96,7 @@ export function Kalesa({ y = 0.12, hx = 21, hz = 19, radius = 6, speed = 2.4, ce
   useEffect(() => () => parts.driver.dispose(), [parts]);
 
   useFrame((_, rawDt) => {
-    const dt = Math.min(rawDt, 0.1);
+    const dt = Math.min(rawDt, 0.1) * timeScale.value;
     const s = st.current;
     s.t += dt;
     const per = 2 * (2 * (hx - radius) + 2 * (hz - radius)) + 2 * Math.PI * radius;

@@ -65,6 +65,11 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **Esc** | Pause / free the mouse |
 | **`** (backtick, left of 1) | Developer panel (lighting, graphics presets, physics debug) |
 
+### Plaza Silip buildings
+- **Sari-sari Store** (Aling Nena): Film Rolls and cosmetics — try them on in the 3D preview first.
+- **Photo Studio** (Kuya Jun): change your look and wear what you own (drag the preview to spin it).
+- **Lola's Workshop**: spend Liwanag fragments (orbs in each world + first 3-star clears) on camera skills.
+
 ## 5. Project structure
 
 ```
@@ -104,6 +109,7 @@ npm run smoke     # in another: plays the game automatically, saves screenshots 
 npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20+ placements
 npm run test:menu  # menus + saving: new game, pause, settings, level complete, reload
 npm run test:missions # missions, challenges, stars, rewards, achievements
+npm run test:shop     # store, studio, skill tree and their effects in game
 npm run test:worlds   # plays every world's solution on Batikan (8 film, no hints)
                       # one world / another difficulty: node scripts/world-test.mjs vigan chill
 npm run typecheck # checks the TypeScript code for mistakes

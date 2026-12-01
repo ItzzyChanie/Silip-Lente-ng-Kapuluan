@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Aperture, BatteryFull, Film } from 'lucide-react';
 import { usePhotoUI } from '@/store/photoStore';
 import { LENSES } from '@/photo/lenses';
+import { useSave } from '@/store/saveStore';
 
 export function frameStyle(hw: number, hh: number) {
   return {
@@ -23,6 +24,7 @@ export function Viewfinder() {
   const film = usePhotoUI((s) => s.film);
   const unlimited = usePhotoUI((s) => s.unlimitedFilm);
   const zoom = usePhotoUI((s) => s.zoom);
+  const slowmo = useSave((s) => !!(s.active !== null && s.slots[s.active]?.skills.includes('body-slowmo')));
   if (mode !== 'aim') return null;
   const L = LENSES[lens];
   const corner = 'absolute h-8 w-8 border-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]';
@@ -62,6 +64,7 @@ export function Viewfinder() {
         </div>
         <div className="absolute -top-8 left-0 flex items-center gap-2 font-display text-sm font-bold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.6)]">
           <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-jeep-red" /> SILIP
+          {slowmo && <span className="rounded-full bg-[#9fe8ff] px-2 text-xs text-ink drop-shadow-none">⏳ SLOW-MO</span>}
         </div>
       </div>
     </motion.div>

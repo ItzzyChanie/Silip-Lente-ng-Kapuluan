@@ -44,6 +44,8 @@ export interface SaveData {
   liwanag: number;
   owned: string[];
   equipped: Record<string, string>;
+  /** Consumables (e.g. film rolls) by id. */
+  inventory: Record<string, number>;
   skills: string[];
   achievements: string[];
   album: AlbumEntry[];
@@ -68,6 +70,7 @@ export function newSave(name: string, difficulty: DifficultyId): SaveData {
     liwanag: 0,
     owned: [],
     equipped: {},
+    inventory: {},
     skills: [],
     achievements: [],
     album: [],

@@ -78,6 +78,31 @@ function safe(fn: () => void) {
   };
 }
 
+/** Shutter sound cosmetics (Sari-sari Store). Each still has a soft mechanical click. */
+const SHUTTERS: Record<string, () => void> = {
+  tricycle: () => {
+    noise(0.03, 0.3, 4500, 'highpass');
+    for (const d of [0.02, 0.2]) {
+      tone(420, 0.13, 'square', 0.09, d);
+      tone(528, 0.13, 'square', 0.07, d);
+    }
+  },
+  rooster: () => {
+    noise(0.03, 0.3, 4500, 'highpass');
+    tone(520, 0.12, 'sawtooth', 0.07, 0.02, 900);
+    tone(900, 0.1, 'sawtooth', 0.07, 0.15, 820);
+    tone(820, 0.45, 'sawtooth', 0.07, 0.26, 1150);
+    tone(1150, 0.25, 'sawtooth', 0.05, 0.72, 600);
+  },
+  cheese: () => {
+    noise(0.03, 0.3, 4500, 'highpass');
+    noise(0.07, 0.25, 3200, 'bandpass', 0.02, 3); // "ch"
+    tone(330, 0.32, 'triangle', 0.12, 0.08, 360); // "ee" (voice)
+    tone(2300, 0.3, 'sine', 0.04, 0.08); // bright formant
+    noise(0.22, 0.12, 6500, 'highpass', 0.38); // "z"
+  },
+};
+
 export const sfx = {
   shutter: safe(() => {
     noise(0.04, 0.5, 4500, 'highpass');
@@ -85,6 +110,16 @@ export const sfx = {
     noise(0.06, 0.35, 2200, 'bandpass', 0.07, 2);
     tone(900, 0.04, 'square', 0.06, 0.07);
   }),
+  /** Shutter for the equipped cosmetic id ('classic' = default click). */
+  shutterOf: (id: string) => {
+    const fn = SHUTTERS[id];
+    if (!fn) return sfx.shutter();
+    try {
+      fn();
+    } catch {
+      /* ignore audio errors */
+    }
+  },
   print: safe(() => {
     for (let i = 0; i < 6; i++) tone(140 + (i % 2) * 30, 0.05, 'sawtooth', 0.04, 0.15 + i * 0.06);
     noise(0.4, 0.06, 900, 'lowpass', 0.15);

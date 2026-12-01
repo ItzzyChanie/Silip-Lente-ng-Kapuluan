@@ -6,7 +6,9 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { blob, roundedCylinder, sphere } from '@/art/shapes';
+import { blob, cone, roundedBox, roundedCylinder, sphere } from '@/art/shapes';
+import { useSave } from '@/store/saveStore';
+import { equippedId } from '@/game/cosmetics';
 import { characterToon } from '@/art/materials';
 import { makeOutline } from '@/art/outline';
 import { playerState } from '@/engine/playerState';
@@ -16,7 +18,8 @@ import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 const FUR = 0xa7825f;
 const FUR_LIGHT = 0xc9a98a;
 
-export function buildTarsi() {
+/** @param outfit Tarsi cosmetic id: none | salakot | barong | santa | shades */
+export function buildTarsi(outfit = 'none') {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -58,6 +61,22 @@ export function buildTarsi() {
   const tail = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.014, 6, false);
   add(tail, FUR, [0, 0, 0], undefined, false);
   add(sphere(0.03, 8, 6), FUR_LIGHT, [pts[24].x, pts[24].y, pts[24].z], undefined, false);
+  // Outfits (Sari-sari Store / Photo Studio).
+  if (outfit === 'salakot') {
+    add(cone(0.19, 0.1, 14), 0xd8b56a, [0, 0.17, 0], undefined, true, head);
+    add(sphere(0.02, 8, 6), 0x8a5a2b, [0, 0.225, 0], undefined, false, head);
+  } else if (outfit === 'santa') {
+    add(roundedCylinder(0.1, 0.035, 0.012, 14), 0xffffff, [0, 0.12, 0], undefined, true, head);
+    const tip = add(cone(0.09, 0.17, 12), 0xe23b3b, [0, 0.22, -0.02], undefined, true, head);
+    tip.rotation.x = -0.35;
+    add(sphere(0.03, 8, 6), 0xffffff, [0, 0.3, -0.07], undefined, false, head);
+  } else if (outfit === 'shades') {
+    for (const s of [-1, 1]) add(roundedBox(0.085, 0.05, 0.02, 0.012, 1), 0x1a1a1a, [s * 0.058, 0.01, 0.18], undefined, false, head);
+    add(roundedBox(0.04, 0.012, 0.012, 0.004, 1), 0x1a1a1a, [0, 0.025, 0.18], undefined, false, head);
+  } else if (outfit === 'barong') {
+    add(roundedCylinder(0.158, 0.17, 0.05, 16), 0xf4ead2, [0, 0.12, 0], [1, 1, 0.95]);
+    for (let i = 0; i < 3; i++) add(sphere(0.012, 6, 4), 0xd8c89a, [0, 0.17 - i * 0.04, 0.152], undefined, false);
+  }
   root.traverse((o) => {
     o.layers.set(LAYER_NO_PHOTO);
     if ((o as THREE.Mesh).isMesh) o.castShadow = true;
@@ -69,7 +88,8 @@ const _target = new THREE.Vector3();
 const _off = new THREE.Vector3();
 
 export function TarsiCompanion({ hub }: { hub: boolean }) {
-  const t = useMemo(buildTarsi, []);
+  const outfit = useSave((s) => equippedId(s.active !== null ? s.slots[s.active] : null, 'tarsi'));
+  const t = useMemo(() => buildTarsi(outfit), [outfit]);
   const st = useMemo(() => ({ hopT: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), hopping: false, time: 0, onShoulder: hub }), [hub]);
 
   useEffect(() => {

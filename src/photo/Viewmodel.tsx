@@ -3,17 +3,19 @@
  * printed photo (white card frame; the image itself is the aligned DOM overlay).
  * Lives on layer 1 so it never appears in photos.
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { roundedBox, roundedCylinder } from '@/art/shapes';
+import { roundedBox } from '@/art/shapes';
 import { characterToon } from '@/art/materials';
 import { makeOutline } from '@/art/outline';
-import { PAL } from '@/art/palette';
 import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
 import { usePhotoUI } from '@/store/photoStore';
 import { DEFAULT_OUTFIT } from '@/characters/outfits';
+import { useSave } from '@/store/saveStore';
+import { equippedId, lookKey, playerOutfit } from '@/game/cosmetics';
+import { buildCameraModel, disposeGroup } from '@/models/cameraModel';
 import { LAYER_NO_PHOTO } from './thumbnail';
 import { session } from './session';
 import { LENSES } from './lenses';
@@ -26,17 +28,6 @@ function part(geo: THREE.BufferGeometry, color: number, pos: [number, number, nu
   m.rotation.set(...rot);
   m.add(makeOutline(geo));
   return m;
-}
-
-function buildCamera() {
-  const g = new THREE.Group();
-  g.add(part(roundedBox(0.2, 0.12, 0.08, 0.025, 2), 0x2b2b30, [0, 0, 0]));
-  g.add(part(roundedBox(0.205, 0.04, 0.085, 0.015, 1), PAL.jeepRed, [0, -0.03, 0]));
-  g.add(part(roundedCylinder(0.045, 0.07, 0.012, 16), 0x3a3f47, [0.02, 0, -0.06], [Math.PI / 2, 0, 0]));
-  g.add(part(roundedCylinder(0.032, 0.02, 0.008, 16), 0x8fd3ff, [0.02, 0, -0.096], [Math.PI / 2, 0, 0]));
-  g.add(part(roundedBox(0.05, 0.03, 0.03, 0.01, 1), PAL.chrome, [-0.06, 0.07, 0]));
-  g.add(part(roundedCylinder(0.018, 0.02, 0.006, 10), PAL.jeepYellow, [0.07, 0.07, 0.01]));
-  return g;
 }
 
 /** Polaroid-style border with a hole where the (DOM) photo image shows. */
@@ -68,7 +59,7 @@ export function Viewmodel() {
   const camera = useThree((s) => s.camera);
   const rig = useMemo(() => {
     const root = new THREE.Group();
-    const cam = buildCamera();
+    const cam = buildCameraModel();
     const armL = buildArm(DEFAULT_OUTFIT.skin, DEFAULT_OUTFIT.shirt);
     const armR = buildArm(DEFAULT_OUTFIT.skin, DEFAULT_OUTFIT.shirt);
     const cardMat = new THREE.MeshToonMaterial({ color: 0xfaf6ee });
@@ -83,6 +74,34 @@ export function Viewmodel() {
     });
     return { root, cam, armL, armR, card, cardKey: '', t: 0, raise: 0, hold: 0 };
   }, []);
+
+  // Cosmetics: rebuild the camera skin / sleeves when the save's look changes.
+  const skin = useSave((s) => equippedId(s.active !== null ? s.slots[s.active] : null, 'camera'));
+  const look = useSave((s) => lookKey(s.active !== null ? s.slots[s.active] : null));
+  useEffect(() => {
+    const save = useSave.getState();
+    const o = playerOutfit(save.active !== null ? save.slots[save.active] : null);
+    const swap = (key: 'cam' | 'armL' | 'armR', next: THREE.Group) => {
+      const old = rig[key];
+      next.position.copy(old.position);
+      next.rotation.copy(old.rotation);
+      next.visible = old.visible;
+      rig.root.remove(old);
+      disposeGroup(old);
+      next.traverse((c) => {
+        c.layers.set(LAYER_NO_PHOTO);
+        if ((c as THREE.Mesh).isMesh) {
+          c.renderOrder = 5;
+          c.castShadow = false;
+        }
+      });
+      rig.root.add(next);
+      rig[key] = next;
+    };
+    swap('cam', buildCameraModel(skin));
+    swap('armL', buildArm(o.skin, o.shirt));
+    swap('armR', buildArm(o.skin, o.shirt));
+  }, [rig, skin, look]);
 
   useFrame((_, dt) => {
     const ui = usePhotoUI.getState();

@@ -4,6 +4,7 @@
  * interaction that says a line and triggers a level action.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { timeScale } from '@/engine/timeScale';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
@@ -83,7 +84,7 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
   }, [def, ipos, onAction, rig]);
 
   useFrame((_, rawDt) => {
-    const dt = Math.min(rawDt, 0.1);
+    const dt = Math.min(rawDt, 0.1) * timeScale.value;
     const s = st.current;
     const r = def.routine;
     let speed = 0;

@@ -13,7 +13,13 @@ import { activeSave, useSave } from '@/store/saveStore';
 import { toast } from '@/store/hudStore';
 import { LENSES, type LensId } from '@/photo/lenses';
 import { DIFFICULTIES } from '@/game/difficulty';
+import { filmBonus } from '@/game/skills';
+import { consumeFilmRoll } from '@/game/cosmetics';
+import { timeScale } from './timeScale';
 import type { LevelDef } from '@/levels/types';
+
+/** The level being visited and the film roll used for it (kept across restarts). */
+const visit = { level: '', roll: 0 };
 
 export function WorldRoot({ level, graphics }: { level: LevelDef; graphics: GraphicsPreset }) {
   const { world: physics, rapier } = useRapier();
@@ -27,7 +33,19 @@ export function WorldRoot({ level, graphics }: { level: LevelDef; graphics: Grap
     // Film depends on the save's difficulty.
     const diff = DIFFICULTIES[activeSave()?.difficulty ?? 'normal'];
     const unlimited = !Number.isFinite(diff.film);
-    const filmMax = unlimited ? 99 : diff.film;
+    timeScale.reset();
+    const timers: number[] = [];
+    // Skill tree film bonus + one Film Roll from the shop (only in real levels,
+    // and only for the level actually being entered — see the lens note below).
+    const entering = useGame.getState().levelId === level.id && !!level.missions?.length;
+    let filmMax = unlimited ? 99 : diff.film + filmBonus();
+    if (useGame.getState().levelId === level.id && visit.level !== level.id) {
+      // A new visit (not a restart): use one Film Roll if the player has one.
+      visit.level = level.id;
+      visit.roll = !unlimited && entering ? consumeFilmRoll() : 0;
+      if (visit.roll) timers.push(window.setTimeout(() => toast('reward', 'Film Roll!', `+${visit.roll} film mula kay Aling Nena.`), 1800));
+    }
+    if (!unlimited && visit.level === level.id) filmMax += visit.roll;
     usePhotoUI.getState().set({ slots: [], selected: null, mode: 'idle', film: filmMax, filmMax, unlimitedFilm: unlimited, canUndo: false, zoom: 1 });
 
     // Lenses: everything this save owns + whatever this world introduces.
@@ -39,7 +57,6 @@ export function WorldRoot({ level, graphics }: { level: LevelDef; graphics: Grap
     usePhotoUI.setState({ unlockedLenses: unlocked, lens: fresh[0] ?? (unlocked.includes(cur) ? cur : 'standard') });
     // Only for the level actually being entered: the epoch bump of a level
     // switch briefly re-runs this effect for the outgoing level.
-    const timers: number[] = [];
     if (fresh.length && save && useGame.getState().levelId === level.id) {
       useSave.getState().update((s) => ({ owned: [...new Set([...s.owned, ...fresh.map((l) => `lens:${l}`)])] }));
       fresh.forEach((l, i) => timers.push(window.setTimeout(() => toast('unlock', `New lens: ${LENSES[l].name}!`, `${LENSES[l].desc} (C para magpalit)`), 2500 + i * 1200)));

@@ -18,7 +18,8 @@ export type GameEvent =
   | { type: 'ride'; levelId: string }
   | { type: 'poster'; id: string }
   | { type: 'tarsiFound'; levelId: string }
-  | { type: 'hint' };
+  | { type: 'hint' }
+  | { type: 'shop'; action: 'buy' | 'equip' | 'skill'; id: string };
 
 type Listener = (e: GameEvent) => void;
 const listeners = new Set<Listener>();

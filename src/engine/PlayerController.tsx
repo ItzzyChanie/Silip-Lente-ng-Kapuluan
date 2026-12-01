@@ -18,6 +18,10 @@ import { WHEEL_EMOTES } from '@/characters/poses';
 import { useHud } from '@/store/hudStore';
 import { dismissTutorial } from '@/game/tutorials';
 import { emit } from '@/game/progressEvents';
+import { useSave } from '@/store/saveStore';
+import { lookKey, playerOutfit } from '@/game/cosmetics';
+import { hasSkill, STEADY_FACTOR } from '@/game/skills';
+import { usePhotoUI } from '@/store/photoStore';
 
 const WALK_SPEED = 4.4;
 const RUN_SPEED = 7.4;
@@ -76,12 +80,15 @@ export function PlayerController() {
   const { world, rapier } = useRapier();
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const body = useRef<RapierRigidBody>(null);
+  // The avatar wears the save's outfit; rebuilt when the look changes (studio).
+  const look = useSave((s) => lookKey(s.active !== null ? s.slots[s.active] : null));
   const rig = useMemo(() => {
-    const r = new BlockyRig();
+    const save = useSave.getState();
+    const r = new BlockyRig(playerOutfit(save.active !== null ? save.slots[save.active] : null));
     // The player's own avatar never shows up in photos.
     r.root.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
     return r;
-  }, []);
+  }, [look]); // eslint-disable-line react-hooks/exhaustive-deps
   const cam = useMemo(() => createCamRigState(), []);
   const timers = useRef({ sinceGrounded: 0, sinceJumpPress: 10, airTime: 0 });
   const wheel = useRef({ open: false, vx: 0, vy: 0 });
@@ -158,7 +165,9 @@ export function PlayerController() {
 
     // ----- Look -----
     if (input.locked && !w.open) {
-      const sens = 0.0022 * settings.sensitivity;
+      // "Matatag na Kamay" skill: finer aim while the camera is raised.
+      const steady = usePhotoUI.getState().mode === 'aim' && hasSkill('body-steady') ? STEADY_FACTOR : 1;
+      const sens = 0.0022 * settings.sensitivity * steady;
       playerState.yaw -= input.mouseDX * sens;
       playerState.pitch -= input.mouseDY * sens * (settings.invertY ? -1 : 1);
       const third = game.cameraMode === 'third';

@@ -1,7 +1,7 @@
 /**
  * Hub building panels: Jeepney Terminal (level select), Simbahan (story recap
- * & saves) and the shop/studio/workshop/board counters (filled in by later
- * phases). Closing a panel re-captures the mouse.
+ * & saves), Sari-sari Store, Photo Studio, Lola's Workshop and the Bulletin
+ * Board. Closing a panel re-captures the mouse.
  */
 import { AnimatePresence } from 'framer-motion';
 import { BookOpen, Lock, Save, Star } from 'lucide-react';
@@ -12,10 +12,12 @@ import { levelRecord, useSave } from '@/store/saveStore';
 import { WORLDS, type WorldInfo } from '@/game/worlds';
 import { sfx, unlockAudio } from '@/audio/sfx';
 import { Backdrop, MenuButton, MenuCard } from '../kit';
-import { TarsiIcon } from '../Tarsi';
 import { STR } from '@/i18n/strings';
 import { formatPlayTime, totalStars } from '../screens/saveFormat';
 import { BoardPanel } from './BoardPanel';
+import { StorePanel } from './StorePanel';
+import { StudioPanel } from './StudioPanel';
+import { WorkshopPanel } from './WorkshopPanel';
 
 function closePanel() {
   useLobby.getState().close();
@@ -128,18 +130,6 @@ function ChurchPanel() {
   );
 }
 
-function ComingSoonPanel({ title, who, line }: { title: string; who: string; line: string }) {
-  return (
-    <MenuCard title={title} subtitle={who} onBack={closePanel}>
-      <div className="flex flex-col items-center py-4 text-center">
-        <TarsiIcon size={100} />
-        <p className="mt-3 rounded-2xl border-4 border-ink/70 bg-white px-4 py-2 font-display text-lg font-bold">{line}</p>
-      </div>
-      <MenuButton label={STR.close} onClick={closePanel} className="justify-center" />
-    </MenuCard>
-  );
-}
-
 export function LobbyPanels() {
   const panel = useLobby((s) => s.panel);
   return (
@@ -148,9 +138,9 @@ export function LobbyPanels() {
         <Backdrop key={panel} dim={0.45}>
           {panel === 'terminal' && <TerminalPanel />}
           {panel === 'church' && <ChurchPanel />}
-          {panel === 'store' && <ComingSoonPanel title={STR.lobby.storeTitle} who="Aling Nena" line={STR.lobby.storeSoon} />}
-          {panel === 'studio' && <ComingSoonPanel title={STR.lobby.studioTitle} who="Kuya Jun" line={STR.lobby.studioSoon} />}
-          {panel === 'workshop' && <ComingSoonPanel title={STR.lobby.workshopTitle} who="Lola Remy" line={STR.lobby.workshopSoon} />}
+          {panel === 'store' && <StorePanel onClose={closePanel} />}
+          {panel === 'studio' && <StudioPanel onClose={closePanel} />}
+          {panel === 'workshop' && <WorkshopPanel onClose={closePanel} />}
           {panel === 'board' && <BoardPanel onClose={closePanel} />}
         </Backdrop>
       )}

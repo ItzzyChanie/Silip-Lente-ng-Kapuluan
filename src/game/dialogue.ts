@@ -61,6 +61,24 @@ export const DIALOGUES: Record<string, DialogueScript> = {
     id: 'tomas-tapos',
     nodes: [{ id: 'a', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Buhay na ulit ang Intramuros dahil sa iyo. Bumalik ka kahit kailan, iho. ¡Hasta luego!' }],
   },
+  'tess-yapak': {
+    id: 'tess-yapak',
+    nodes: [
+      { id: 'a', speaker: 'Ate Tess', color: '#2f6fdb', text: 'Mabuhay! Ako si Ate Tess, tour guide ng Intramuros. Gusto mo bang sundan ang Mga Yapak ni Rizal?' },
+      { id: 'b', speaker: 'Ate Tess', color: '#2f6fdb', text: 'Ang mga gintong yapak sa lupa ang daang nilakad niya. May anim na hinto: Yapak 1 hanggang 6. Sa bawat hinto, may kuwento at may lugar na kukunan mo ng litrato.' },
+      { id: 'c', speaker: 'Ate Tess', color: '#2f6fdb', text: 'Sa huling hinto sa silangang muralla, may lumang litrato ni Lola ng garita. Ibalik mo ang gumuhong garita, tapos bumalik ka sa akin!' },
+    ],
+  },
+  'tess-salamat': {
+    id: 'tess-salamat',
+    nodes: [{ id: 'a', speaker: 'Ate Tess', color: '#2f6fdb', text: 'Ang galing mo! Nasundan mo ang lahat ng yapak at naibalik pa ang garita. Salamat sa mga litrato! Heto ang gantimpala mo.' }],
+  },
+  'yapak-1': { id: 'yapak-1', nodes: [{ id: 'a', speaker: 'Yapak 1/6 · Ang Selda ni Rizal', color: '#c9962e', text: 'Disyembre 1896: dito sa Fuerte de Santiago ikinulong si Dr. José Rizal. Dito niya isinulat ang Mi Último Adiós. Kunan ang Rizal Shrine.' }] },
+  'yapak-2': { id: 'yapak-2', nodes: [{ id: 'a', speaker: 'Yapak 2/6 · Ang Pintuan ng Fuerte', color: '#c9962e', text: 'Disyembre 30, 1896, madaling-araw: lumabas si Rizal sa pintuang ito. Kunan ang Fort Santiago Gate.' }] },
+  'yapak-3': { id: 'yapak-3', nodes: [{ id: 'a', speaker: 'Yapak 3/6 · Calle de Santiago', color: '#c9962e', text: 'Tahimik niyang nilakad ang mga kalye ng Intramuros, kasama ang mga bantay. Sundan ang yapak papunta sa Katedral.' }] },
+  'yapak-4': { id: 'yapak-4', nodes: [{ id: 'a', speaker: 'Yapak 4/6 · Sa Harap ng Katedral', color: '#c9962e', text: 'Dumaan siya malapit sa Katedral ng Maynila, ang puso ng lumang lungsod. Kunan ang Manila Cathedral.' }] },
+  'yapak-5': { id: 'yapak-5', nodes: [{ id: 'a', speaker: 'Yapak 5/6 · San Agustin', color: '#c9962e', text: 'Ang San Agustin, ang pinakamatandang simbahang bato sa Maynila, ay saksi sa kasaysayan ng bayan. Kunan ang San Agustin Church.' }] },
+  'yapak-6': { id: 'yapak-6', nodes: [{ id: 'a', speaker: 'Yapak 6/6 · Ang Muralla sa Silangan', color: '#c9962e', text: 'Mula sa muralla, tanaw ang Bagumbayan, kung saan siya binaril at naging bayani. Kunin ang lumang litrato ng garita at ibalik ito.' }] },
   tess: {
     id: 'tess',
     nodes: [

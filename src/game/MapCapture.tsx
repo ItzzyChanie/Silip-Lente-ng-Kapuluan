@@ -12,6 +12,7 @@ import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
 import type { LevelDef } from '@/levels/types';
 import { markVisited, resetMap, useMap } from './mapState';
+import { tracking } from './guidance';
 
 const SIZE = 1024;
 
@@ -34,6 +35,7 @@ export function MapCapture({ level }: { level: LevelDef }) {
 
   useEffect(() => {
     resetMap(level.id);
+    tracking.id = null; // a new level starts by following its main mission
     st.current = { captured: -1, t: 0, check: 0 };
   }, [level]);
 

@@ -40,6 +40,7 @@ import {
   buildWell,
 } from '@/models/colonial';
 import { MOAT_F, MOAT_S, WATER_Y, iH } from './terrain';
+import { YAPAK_STOPS, YAPAK_TRAIL } from './yapak';
 
 const FIXED = { flags: { anchored: true } };
 const NOPHOTO = { flags: { anchored: true, photographable: false } };
@@ -135,14 +136,29 @@ function fortSantiago(L: LevelBuilder) {
   // The Rizal shrine, old trees, and the brass footprints out through the gate.
   L.spawn('rizal-shrine', (b) => buildRizalShrine(b), { pos: [-60, 0, -126] }, { ...FIXED, tags: ['rizal_shrine', 'fort_santiago'] });
   for (const [x, z, k] of [[-80, -112, 0], [-44, -112, 1], [-48, -135, 0], [-75, -136, 1]] as const) L.spawn('tree', (b) => (k ? buildNarra(b, Math.abs(x)) : buildAcacia(b, Math.abs(z), 0.8)), { pos: on(x, z) }, { ...FIXED, group: 'flora', tags: ['tree'] });
+  // Brass footprints along the whole Yapak ni Rizal trail (slightly above the ground; up the ramp and along the wall).
   L.spawn('footprints', (b) => {
-    const trail: [number, number][] = [[-60, -119], [-65, -104], [-65, -48], [-20, -48], [-20, -36]];
+    const trail = YAPAK_TRAIL;
+    const yAt = (p: [number, number, number?], x: number, z: number) => (p[2] !== undefined ? p[2] : iH(x, z));
     for (let i = 0; i < trail.length - 1; i++) {
-      const [ax, az] = trail[i];
-      const [bx, bz] = trail[i + 1];
-      const len = Math.hypot(bx - ax, bz - az);
-      const yaw = Math.atan2(bx - ax, bz - az);
-      for (let d = 0; d < len; d += 1.6) b.at({ pos: [ax + Math.sin(yaw) * d, iH(ax + Math.sin(yaw) * d, az + Math.cos(yaw) * d) + 0.03, az + Math.cos(yaw) * d], rot: [0, yaw, 0] }, () => buildFootprints(b));
+      const A = trail[i];
+      const B = trail[i + 1];
+      const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      const yaw = Math.atan2(B[0] - A[0], B[1] - A[1]);
+      for (let d = 0; d < len; d += 1.6) {
+        const x = A[0] + Math.sin(yaw) * d;
+        const z = A[1] + Math.cos(yaw) * d;
+        const t = d / len;
+        const ya = yAt(A, x, z);
+        const yb = yAt(B, x, z);
+        const y = A[2] !== undefined || B[2] !== undefined ? ya + (yb - ya) * t : iH(x, z);
+        b.at({ pos: [x, y + 0.05 + (A[2] !== undefined ? 0.07 : 0), z], rot: [0, yaw, 0] }, () => buildFootprints(b));
+      }
+    }
+    // Numbered stop plaques.
+    for (const s of YAPAK_STOPS) {
+      const y = s.pos[1] > 1 ? s.pos[1] : iH(s.pos[0], s.pos[2]);
+      b.add(S.roundedCylinder(0.55, 0.06, 0.02, 20), { color: 0xc9962e, mat: 'glow', jitter: 0, collide: false }, { pos: [s.pos[0], y + 0.06, s.pos[2]] });
     }
   }, {}, { flags: { anchored: true, photographable: false }, tags: ['yapak'] });
   // The barko moored on the Pasig + a few river boats (seen from the walls).
@@ -263,6 +279,8 @@ function quarters(L: LevelBuilder, r: () => number) {
 function outside(L: LevelBuilder, r: () => number) {
   // Bagumbayan field south of the moat: the poster stand, trees, a fruit vendor.
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(8, 105) }, FIXED);
+  // Lola's old photo of the garita, at the last Yapak stop on the east wall walk.
+  L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: [106.5, WALL_H + 0.07, -4], rot: [0, -Math.PI / 2, 0] }, FIXED);
   // The fort bridge's old photo, at the end of Calle de Santiago.
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(-61.5, -78), rot: [0, -Math.PI / 2, 0] }, FIXED);
   for (let i = 0; i < 14; i++) {

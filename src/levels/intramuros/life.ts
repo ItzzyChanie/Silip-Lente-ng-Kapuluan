@@ -51,6 +51,22 @@ export const INTRAMUROS_NPCS: NpcDef[] = [
   { id: 'vendor', name: 'Aling Basyang', outfit: BARO_SAYA(0x2f8a5a, 0xffe0b8), pos: [3.6, 0, 56], yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Saging! Mangga! Bagong pitas!', 'Bili na, suki!'] },
   { id: 'impresor', name: 'Ginoong Leon', outfit: { ...BARONG, shirt: 0xffffff, sleeves: 'short' }, pos: [-4.6, 0, 44], yaw: Math.PI / 2, routine: { kind: 'idle', emote: 'think' }, nameTag: true, chatter: ['Ang imprenta ang boses ng bayan.', 'Bawal daw ilimbag ang Noli... pero nabasa mo na ba?'] },
   { id: 'cochero', name: 'Mang Andoy', outfit: { ...O.kutsero, hat: 'salakot' }, pos: [-41, iH(-41, 8.6), 8.6], yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Paseo en kalesa! Libutin natin ang Intramuros!', 'Sakay na, iho! Dadaan tayo sa San Agustin at Casa Manila.'] },
+  {
+    id: 'gabay',
+    name: 'Ate Tess (Tour Guide)',
+    outfit: BARO_SAYA(0x2f6fdb, 0xffffff),
+    pos: [-58, iH(-58, -110), -110],
+    yaw: -Math.PI / 2,
+    routine: { kind: 'idle', emote: 'think' },
+    nameTag: true,
+    interact: { prompt: 'Kausapin si Ate Tess (Tour Guide)', line: 'Mabuhay!', dialogue: 'tess-yapak' },
+    talk: [
+      { id: 'done', done: ['yapak'], line: 'Salamat ulit! Ikaw na ang pinakamagaling na turista ng Intramuros!', marker: '✓' },
+      { id: 'balik', done: ['yapak:garita'], dialogue: 'tess-salamat', setFlag: 'yapak_balik', marker: '!' },
+      { id: 'tour', done: ['yapak:simula'], line: 'Sundan mo lang ang gintong yapak! Nasa tracker ang susunod na hinto.', marker: null, track: 'yapak' },
+      { id: 'simula', dialogue: 'tess-yapak', marker: '!', track: 'yapak' },
+    ],
+  },
   // Guardia Civil patrols (rifles slung on their backs).
   ...([
     [[[3, 70], [3, 20]], 0],

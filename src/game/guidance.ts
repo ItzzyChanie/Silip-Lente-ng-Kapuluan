@@ -25,10 +25,19 @@ export interface CurrentObjective {
   target?: number;
 }
 
-/** The first unfinished objective of the main mission (the portal once everything else is done). */
-export function currentObjective(): CurrentObjective | null {
+/** A side mission the player chose to follow (an NPC gave it); the waypoint then guides it. */
+export const tracking = { id: null as string | null };
+
+/** The mission the tracker/waypoint follows: a tracked side mission, else the main one. */
+export function trackedMission() {
   const ms = useMissions.getState().missions;
-  const main = ms.find((m) => m.kind === 'main' && !m.done && !m.failed);
+  const t = tracking.id ? ms.find((m) => m.id === tracking.id && !m.done && !m.failed) : undefined;
+  return t ?? ms.find((m) => m.kind === 'main' && !m.done && !m.failed);
+}
+
+/** The first unfinished objective of the followed mission (the portal once everything else is done). */
+export function currentObjective(): CurrentObjective | null {
+  const main = trackedMission();
   if (!main) return null;
   for (const o of main.objectives) {
     if (o.done) continue;

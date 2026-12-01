@@ -11,6 +11,7 @@ import { getLevel } from '@/levels/registry';
 import { formatTime } from '@/engine/levelClock';
 import { useEffect, useRef } from 'react';
 import { guideScreen } from '@/game/ObjectiveBeacon';
+import { trackedMission } from '@/game/guidance';
 
 function Objectives({ m, compact }: { m: MissionState; compact?: boolean }) {
   return (
@@ -50,7 +51,7 @@ function WhereLine() {
 
 export function MissionTracker() {
   const missions = useMissions((s) => s.missions);
-  const main = missions.find((m) => m.kind === 'main' && !m.done) ?? missions.find((m) => m.kind === 'main');
+  const main = trackedMission() ?? missions.find((m) => m.kind === 'main');
   const timed = missions.find((m) => m.timeLeft !== undefined && !m.done && !m.failed);
   if (!main) return null;
   return (

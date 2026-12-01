@@ -25,6 +25,10 @@ export interface NpcTalkState {
   /** Marker above the NPC in this state (undefined = default). */
   marker?: '!' | '?' | '✓' | null;
   reward?: { piso?: number };
+  /** Set a level flag when talked to in this state (e.g. 'returned to the guide'). */
+  setFlag?: string;
+  /** Start following this mission with the waypoint/tracker. */
+  track?: string;
 }
 
 export interface NpcDef {

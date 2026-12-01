@@ -19,6 +19,8 @@ import type { LevelDef, PlaceDef } from '../types';
 import { buildIntramuros } from './city';
 import { INTRAMUROS_LIFE, INTRAMUROS_NPCS } from './life';
 import { MOAT_F, MOAT_S, WATER_Y, iH, intramurosTerrain } from './terrain';
+import { YAPAK_STOPS } from './yapak';
+import { useDialogue } from '@/game/dialogue';
 import { BASTION, FORT_H, WALL_H } from './city';
 
 /** The kalesa tour: Calle del Cabildo → past San Agustin → Casa Manila → Calle Real → back. */
@@ -40,7 +42,8 @@ const places: PlaceDef[] = [
   { id: 'baluarte_sd', name: 'Baluarte de San Diego', icon: 'fort', pos: [-104, 12, 84], minor: true },
   { id: 'baluarte_sa', name: 'Baluarte de San Andres', icon: 'fort', pos: [104, 12, 84], minor: true },
   { id: 'baluarte_sg', name: 'Baluarte de San Gabriel', icon: 'fort', pos: [104, 12, -94], minor: true },
-  { id: 'poster_garita', name: 'Lumang Larawan ng Garita', icon: 'photo', pos: [-16, 4.6, -34], minor: true, desc: '[E] Kunin ang lumang larawan ng garita' },
+  { id: 'poster_garita', name: 'Lumang Larawan ng Garita', icon: 'photo', pos: [106.5, WALL_H + 3.2, -4], minor: true, desc: '[E] Kunin ang lumang litrato ni Lola' },
+  ...YAPAK_STOPS.map((y): PlaceDef => ({ id: `yapak${y.n}`, name: `Yapak ${y.n}/6: ${y.title}`, icon: 'star', pos: [y.pos[0], (y.pos[1] > 1 ? y.pos[1] : iH(y.pos[0], y.pos[2])) + 2.6, y.pos[2]], minor: true })),
   { id: 'calle_real', name: 'Calle Real', icon: 'star', pos: [0, 4.5, 36], minor: true },
   { id: 'botica', name: 'Botica de Santa Lucia', icon: 'shop', pos: [-8, 7.5, 31], minor: true },
   { id: 'imprenta', name: 'Imprenta La Luz', icon: 'shop', pos: [-8, 7.5, 44], minor: true },
@@ -139,6 +142,9 @@ export const intramuros: LevelDef = {
   npcs: INTRAMUROS_NPCS,
   places,
   gaps,
+  onObjective: (objId, missionId) => {
+    if (missionId === 'yapak' && /^y[1-6]$/.test(objId)) useDialogue.getState().start(`yapak-${objId.slice(1)}`);
+  },
   welcome: {
     title: 'Intramuros',
     subtitle: 'Ang Lungsod na Napapaderan · 1880s',
@@ -185,8 +191,8 @@ export const intramuros: LevelDef = {
     {
       id: 'lumang-garita',
       title: 'Lumang Larawan: Ang Garita sa Muralla',
-      position: [-16, 0.5 + 1.85, -33.93],
-      yaw: 0,
+      position: [106.43, WALL_H + 0.07 + 1.85, -4],
+      yaw: -Math.PI / 2,
       stage: stageGarita,
       shot: { pos: [0, 1.55, 0], yaw: 0, pitch: -0.15 },
       range: 10,
@@ -244,14 +250,22 @@ export const intramuros: LevelDef = {
       id: 'yapak',
       title: 'Mga Yapak ni Rizal',
       kind: 'side',
-      desc: 'Sundan ang mga gintong yapak mula sa Fuerte de Santiago at kunan ang mga lugar na dinaanan ni Rizal.',
+      desc: 'Sundan ang mga gintong yapak ni Rizal mula sa kanyang selda, kunan ang mga lugar sa bawat hinto, at ibalik ang gumuhong garita.',
       reward: { piso: 150 },
       objectives: [
-        { id: 'shrine', kind: 'photograph', text: 'Kunan ang dambana ni Rizal sa Fuerte', tag: 'rizal_shrine' },
-        { id: 'gate', kind: 'photograph', text: 'Kunan ang pintuan ng Fuerte de Santiago', tag: 'fort_gate' },
-        { id: 'cathedral', kind: 'photograph', text: 'Kunan ang Katedral ng Maynila', tag: 'cathedral' },
-        { id: 'agustin', kind: 'photograph', text: 'Kunan ang Simbahan ng San Agustin', tag: 'san_agustin' },
-        { id: 'garita', kind: 'placeInZone', text: 'Ibalik ang gumuhong garita sa silangang muralla (lumang larawan sa Plaza de Roma)', tag: 'garita', zone: { pos: [106, WALL_H + 1, 10], radius: 3 }, subject: 'Garita', from: 'poster_garita' },
+        { id: 'simula', kind: 'talk', text: 'Kausapin si Ate Tess (Tour Guide) sa loob ng Fort Santiago', npc: 'gabay' },
+        { id: 'y1', kind: 'reach', text: 'Yapak 1/6: Ang Selda ni Rizal', zone: { pos: YAPAK_STOPS[0].pos, radius: 3.5 } },
+        { id: 'shrine', kind: 'photograph', text: 'Kunan ang Rizal Shrine (Yapak 1)', tag: 'rizal_shrine' },
+        { id: 'y2', kind: 'reach', text: 'Yapak 2/6: Ang Pintuan ng Fuerte', zone: { pos: YAPAK_STOPS[1].pos, radius: 3.5 } },
+        { id: 'gate', kind: 'photograph', text: 'Kunan ang Fort Santiago Gate (Yapak 2)', tag: 'fort_gate' },
+        { id: 'y3', kind: 'reach', text: 'Yapak 3/6: Calle de Santiago', zone: { pos: YAPAK_STOPS[2].pos, radius: 3.5 } },
+        { id: 'y4', kind: 'reach', text: 'Yapak 4/6: Sa Harap ng Katedral', zone: { pos: YAPAK_STOPS[3].pos, radius: 3.5 } },
+        { id: 'cathedral', kind: 'photograph', text: 'Kunan ang Manila Cathedral (Yapak 4)', tag: 'cathedral' },
+        { id: 'y5', kind: 'reach', text: 'Yapak 5/6: San Agustin', zone: { pos: YAPAK_STOPS[4].pos, radius: 3.5 } },
+        { id: 'agustin', kind: 'photograph', text: 'Kunan ang San Agustin Church (Yapak 5)', tag: 'san_agustin' },
+        { id: 'y6', kind: 'reach', text: 'Yapak 6/6: Ang Muralla sa Silangan (akyat sa rampa)', zone: { pos: YAPAK_STOPS[5].pos, radius: 3.5 } },
+        { id: 'garita', kind: 'placeInZone', text: 'Ibalik ang gumuhong garita gamit ang lumang litrato ni Lola (Yapak 6)', tag: 'garita', zone: { pos: [106, WALL_H + 1, 10], radius: 3 }, subject: 'Garita', from: 'poster_garita' },
+        { id: 'balik', kind: 'flag', text: 'Bumalik kay Ate Tess sa Fort Santiago', flag: 'yapak_balik', at: [-58, 2.5, -110] },
       ],
     },
     { id: 'kabayo', title: 'Kabayo ng Kalesa', kind: 'challenge', objectives: [{ id: 'k', kind: 'photograph', text: 'Kunan ang kabayo ng kalesa', tag: 'horse' }] },

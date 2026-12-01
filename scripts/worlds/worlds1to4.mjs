@@ -101,7 +101,17 @@ export async function intramuros() {
   p = await pos();
   check(p.y > 8.6 && (await objDone('main', 'bastion')), `intramuros: climbed the copied stairs onto the bastion (${JSON.stringify(p)})`);
   await shot('intramuros-bastion');
-  // Side mission: Mga Yapak ni Rizal.
+  // Side mission: Mga Yapak ni Rizal (guide → six stops with story cards → photos → Lola's photo → back to the guide).
+  await tpG(-60.5, -110, -Math.PI / 2, 0, 0.6);
+  await talkThrough();
+  check(await objDone('yapak', 'simula'), 'intramuros: Ate Tess started the Yapak ni Rizal tour');
+  check((await S(() => window.__silip.missions.getState().missions.find((m) => m.id === 'yapak') && document.body.innerText.includes('Mga Yapak ni Rizal'))), 'intramuros: the tracker follows the tour');
+  const stops = [[-60, -121], [-65, -106], [-65, -50], [-22, -40], [46, 22]];
+  for (let i = 0; i < stops.length; i++) {
+    await tpG(stops[i][0], stops[i][1], 0, 0);
+    await sleep(500);
+    await talkThrough();
+  }
   await tpG(-60, -110, 0, 0.05);
   await snap();
   await tpG(-65, -84, 0, 0.12);
@@ -110,13 +120,22 @@ export async function intramuros() {
   await snap();
   await tpG(36, 30, -Math.PI / 2, 0.12);
   await snap();
-  check((await objDone('yapak', 'shrine')) && (await objDone('yapak', 'gate')) && (await objDone('yapak', 'cathedral')) && (await objDone('yapak', 'agustin')), "intramuros: photographed the four places on Rizal's footsteps");
-  await tpG(-16, -32.2, 0, -0.05, 0.6);
+  check((await objDone('yapak', 'shrine')) && (await objDone('yapak', 'gate')) && (await objDone('yapak', 'cathedral')) && (await objDone('yapak', 'agustin')), "intramuros: photographed the landmarks at the Yapak stops");
+  // Stop 6 on the east wall walk: Lola's old photo of the garita.
+  await tpG(104, 0, 0, 0, 7.4);
+  await sleep(500);
+  await talkThrough();
+  check((await objDone('yapak', 'y1')) && (await objDone('yapak', 'y6')), 'intramuros: followed the footprints to all six stops');
+  await tpG(104.6, -4, -Math.PI / 2, -0.05, 7.4);
   await tap('KeyE');
   await sleep(900);
   await tpG(106, 15, 0, -0.15, 7.4);
   await place();
-  check(await objDone('yapak', 'garita'), 'intramuros: restored the crumbled garita with the old photo (side mission done)');
+  check(await objDone('yapak', 'garita'), "intramuros: restored the crumbled garita with Lola's old photo");
+  await tpG(-60.5, -110, -Math.PI / 2, 0, 0.6);
+  await talkThrough();
+  await sleep(600);
+  check(await S(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'yapak')?.done), 'intramuros: returned to Ate Tess, side mission complete');
   // Challenges: the kalesa horse + the barko on the Pasig.
   await tpG(-20, -20, Math.PI / 2, -0.05);
   await snap();

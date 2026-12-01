@@ -14,7 +14,8 @@ import { BlockyRig } from './rig';
 import type { NpcDef } from './npcTypes';
 import { registerInteractable } from '@/engine/interact';
 import { registerPoi } from '@/engine/pois';
-import { npcLive } from '@/game/guidance';
+import { npcLive, tracking } from '@/game/guidance';
+import { setFlag } from '@/game/levelScript';
 import { claimTalkReward, npcMarker, talkState } from '@/game/talkStates';
 import { useMissions } from '@/store/missionStore';
 import { playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from '@/engine/playerState';
@@ -88,7 +89,11 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
           const held = session.photos.get(ui.slots[ui.selected]?.id ?? '');
           if (held) emit({ type: 'deliver', npcId: def.id, tags: held.tags });
         }
-        if (ts) claimTalkReward(def, ts);
+        if (ts) {
+          claimTalkReward(def, ts);
+          if (ts.setFlag) setFlag(ts.setFlag);
+          if (ts.track) tracking.id = ts.track;
+        }
         const dialogue = ts ? ts.dialogue : it.dialogue;
         if (dialogue) {
           useDialogue.getState().start(resolveDialogue(dialogue), (action) => onAction?.(action, def));

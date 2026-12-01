@@ -243,7 +243,14 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   Main progression through 3 gaps: the Sabang pier, the elevated mangrove boardwalk up the shelf, the cave
   footbridge over a new fissure in the chamber — plus the Flash-lit ride, the Diwata stones and the Kapre's
   fireflies. Side mission: Mga Hayop ng Gubat (Ranger Joy). Challenges: Matipid, Kolektor, Mabilis na Bangkero.
-- ⬜ Boracay · ⬜ Manila
+- ✅ **World 7: Boracay** — rebuilt (`src/levels/boracay/`): a beach resort (start: cottages, pool, beach bar)
+  cut off from White Beach by a rocky ridge that runs into the sea, White Beach (Ate Joy's shop, lifeguard tower,
+  paraw sailboats, Lolo Ben's kubo), the sandbar to Willy's Rock (low tide) and a mesa-like hill with the viewpoint.
+  Main progression through 3 gaps: the resort's cliff deck around the ridge, the stone path over the channel the
+  waves washed out (after the sunset postcard's low tide), the plank bridge over the gully on the viewpoint trail —
+  plus the mirrored tower-stairs climb up Willy's Rock, where the trail's old photo is kept. Side mission: Ang mga
+  Paraw ni Lolo Ben. Challenges: Matipid, Kolektor, Habol sa Sunset.
+- ⬜ Manila
 
 ## Fix & Polish round 1 (playtest feedback) 🔄
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
@@ -263,7 +270,7 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Lobby: river as one continuous ribbon (rapids foam), thin volcano smoke + crater glow, establishment labels
 - ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
 - ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
-- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol, Mayon, Underground · ⬜ Boracay, Manila
+- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol, Mayon, Underground, Boracay · ⬜ Manila
   (planned with each world's rebuild in the enhancement pass)
 
 ## Phase 9: Extras ⬜

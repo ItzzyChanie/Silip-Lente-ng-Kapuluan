@@ -66,6 +66,15 @@ SPOTS.banaue = [
   ['gorge', -40, 118, 0, -0.4, 'first'],
 ];
 
+SPOTS.boracay = [
+  ['spawn', 84, 60, Math.PI / 2 + 0.6, 0.05, 'first'],
+  ['deck-gap', 43.5, -28, Math.PI / 2, -0.1, 'first', 4.8],
+  ['white-beach', 0, 40, 0, -0.05, 'first'],
+  ['sandbar-gap', 0, -0.5, 0, -0.15, 'first', 2.3],
+  ['trail', -72, 70, Math.PI / 2, 0.1, 'first'],
+  ['gully-gap', -91, 70, Math.PI / 2, -0.1, 'first'],
+  ['viewpoint', -80, 36, -2.4, -0.05, 'first'],
+];
 SPOTS.underground = [
   ['spawn', 10, 174, 0, 0.05, 'first'],
   ['pier-gap', 10, 141, 0, -0.12, 'first', 0.6],

@@ -226,6 +226,17 @@ export async function boracay() {
   await shot('boracay-start');
   await tp([0, 0.3, 0], 0, 0, 1500);
   check((await pos()).z > 30, `boracay: the sandbar is under deep water at high tide (sent back to z=${(await pos()).z})`);
+  // Gap 1: the resort's cliff deck around the ridge.
+  await pickPoster('bora-deck', 'boracay: picked up the old photo of the resort deck');
+  await toGapView('deck');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:deck'), 'boracay: resort deck restored (gap 1, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.x < 26, 14000);
+  let p = await pos();
+  check(p.x < 27 && p.y > 1.8, `boracay: walked the deck around the ridge (${JSON.stringify(p)})`);
+  // The sunset postcard brings the low tide.
   await tp([-14, 0.3, 31.8], 0, -0.05);
   await tap('KeyE');
   await sleep(800);
@@ -234,12 +245,23 @@ export async function boracay() {
   await sleep(800);
   check((await objDone('main', 'tide')) && (await S(() => window.__silip.game.getState().lightPreset)) === 'sunset', 'boracay: the sunset postcard brought the sunset and the low tide');
   await shot('boracay-sunset');
+  // Gap 2: the stone path's washed-out middle.
+  const pp = await S(() => window.__silip.currentLevel().posters.find((q) => q.id === 'bora-landas').position);
+  await tp([pp[0], pp[1] - 1.75 + 0.3, pp[2] - 1.7], Math.PI, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', "boracay: picked up the old photo of the path to Willy's Rock");
+  await toGapView('landas');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:landas'), "boracay: path to Willy's Rock restored (gap 2, snap)");
+  // The tower's stairs (photographed straight from the front).
   await lens('standard');
   await tp([0.5, 0.3, 33], 0, 0);
   await snap();
   await tp([0, 0.3, 8], 0, 0);
   await walkUntil(() => window.__silip.playerState.position.z < -18);
-  check(await objDone('main', 'cross'), `boracay: crossed the sandbar at low tide (${JSON.stringify(await pos())})`);
+  check(await objDone('main', 'cross'), `boracay: crossed the sandbar and the stone path at low tide (${JSON.stringify(await pos())})`);
   // Unmirrored, the stairs climb toward the wrong side...
   await tp([5, 0.0, -16], 0, 0);
   await selectByTag('stairs');
@@ -257,14 +279,43 @@ export async function boracay() {
   await tp([5, 0.0, -16], 0, 0);
   await selectByTag('stairs');
   await place();
-  await tp([-0.8, 0.0, -29], -Math.PI / 2, 0); // just before the bottom step (x≈0.5)
-  await walkUntil(() => window.__silip.playerState.position.x > 6.2); // up to the top step, beside the notch opening
+  await tp([-0.8, 0.0, -29], -Math.PI / 2, 0);
+  await walkUntil(() => window.__silip.playerState.position.x > 6.2);
   await look(0, 0);
   await walkUntil(() => window.__silip.playerState.position.z < -33, 3000);
-  const p = await pos();
+  p = await pos();
   check(p.y > 5.5 && (await objDone('main', 'climb')), `boracay: mirrored stairs lead up into the notch (${JSON.stringify(p)})`);
   await shot('boracay-islet');
-  await finish('boracay', [8, 6.5, -40.5]);
+  // The trail's old photo, kept up on the rock.
+  await tp([8, 6.4, -40.7], 0, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', "boracay: picked up the trail's old photo on Willy's Rock");
+  // Side: Lolo Ben's paraw.
+  await lens('standard');
+  await tpG(-36, 22, 0, -0.2);
+  await snap();
+  check(await objDone('paraw', 'kuha'), 'boracay: photographed a paraw (side)');
+  await selectByTag('paraw');
+  const ben = await S(() => window.__silip.currentLevel().npcs.find((n) => n.id === 'ben').pos);
+  await tp([ben[0] - 2.2, ben[1] + 0.3, ben[2]], -Math.PI / 2, -0.1);
+  await talkThrough();
+  check(await objDone('paraw', 'bigay'), 'boracay: showed Lolo Ben the paraw photo (side done)');
+  // Gap 3: the trail's gully bridge.
+  await selectByTag('trail');
+  await toGapView('trail');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:trail'), 'boracay: trail bridge restored (gap 3, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.y > 17.5, 20000);
+  p = await pos();
+  check(p.y > 17.5, `boracay: climbed the trail over the gully to the hilltop (${JSON.stringify(p)})`);
+  const vp = await S(() => window.__silip.currentLevel().missions[0].objectives.find((o) => o.id === 'view').zone.pos);
+  await tp([vp[0], vp[1] + 0.2, vp[2]], 0, 0, 1000);
+  check(await objDone('main', 'view'), 'boracay: reached the viewpoint');
+  const goal = await S(() => window.__silip.currentLevel().goal.pos);
+  await finish('boracay', [goal[0], goal[1] + 0.3, goal[2] + 0.5]);
 }
 
 export async function manila() {

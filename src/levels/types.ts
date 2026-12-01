@@ -75,10 +75,38 @@ export interface LevelDef {
   nuno?: { pos: [number, number, number] };
   /** A vehicle the player rides along a path (bangka, jeepney). */
   ride?: RideDef;
+  /** The location registry: every named place, landmark and establishment. */
+  places?: PlaceDef[];
+  /** Welcome card shown when entering (title, what this place is, the goal, first steps, landmark ids to preview). */
+  welcome?: { title: string; subtitle: string; about: string; goal: string; steps: string[]; landmarks: string[] };
   /** Runs when the level starts or restarts (set lighting, flags...). */
   onStart?: () => void;
   /** Runs when an objective is completed (open paths, change the tide...). */
   onObjective?: (objId: string, missionId: string) => void;
+}
+
+/** Icons for place labels. */
+export type PlaceIcon = 'church' | 'shop' | 'museum' | 'gate' | 'fort' | 'viewpoint' | 'climb' | 'photo' | 'house' | 'plaza' | 'water' | 'terminal' | 'tower' | 'school' | 'hall' | 'market' | 'portal' | 'slot' | 'npc' | 'nature' | 'boat' | 'star';
+
+/**
+ * A named place (the location registry): NPC dialogue, mission text, labels,
+ * the map and waypoints all use these names.
+ */
+export interface PlaceDef {
+  id: string;
+  /** Display name (Taglish OK). */
+  name: string;
+  icon: PlaceIcon;
+  /** Label anchor (above the place). */
+  pos: [number, number, number];
+  /** Short line shown when the player is near (e.g. "[E] Mamili ng skins at film"). */
+  desc?: string;
+  /** Minor places (stairs, small shops) only show their label when nearby. */
+  minor?: boolean;
+  /** Viewpoints can be fast-travel targets once visited (map, M). */
+  travel?: [number, number, number];
+  /** Camera position for its preview picture (Welcome card / Gabay); looks at `pos`. */
+  view?: [number, number, number];
 }
 
 export interface FluidDef {

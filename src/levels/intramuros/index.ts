@@ -13,7 +13,7 @@ import { buildAcacia } from '@/models/flora';
 import type { DecorDef } from '@/terrain/Decor';
 import type { SceneryDef } from '@/terrain/Scenery';
 import { stageDrawbridge, stageGarita } from '../stages';
-import type { LevelDef } from '../types';
+import type { LevelDef, PlaceDef } from '../types';
 import { buildIntramuros } from './city';
 import { INTRAMUROS_LIFE, INTRAMUROS_NPCS } from './life';
 import { MOAT_S, WATER_Y, iH, intramurosTerrain } from './terrain';
@@ -21,6 +21,47 @@ import { BASTION, FORT_H, WALL_H } from './city';
 
 /** The kalesa tour: Calle del Cabildo → past San Agustin → Casa Manila → Calle Real → back. */
 const KALESA_TOUR: [number, number][] = [[-36, 10], [44, 10], [46.5, 13], [46.5, 66], [43.5, 68.5], [1, 68.5], [-1.5, 66], [-1.5, 17], [-4, 14], [-36, 14]];
+
+/** The location registry: every name NPCs, missions, labels and the map use. */
+const places: PlaceDef[] = [
+  { id: 'bagumbayan', name: 'Bagumbayan', icon: 'nature', pos: [-30, 6, 122], desc: 'Ang malawak na bukid sa labas ng muralla' },
+  { id: 'poster_tulay', name: 'Lumang Larawan ng Tulay', icon: 'photo', pos: [8, iH(8, 105) + 4.2, 105], desc: '[E] Kunin ang lumang larawan ng drawbridge' },
+  { id: 'moat', name: 'Foso (Moat)', icon: 'water', pos: [45, 3, 95], minor: true },
+  { id: 'puerta_real', name: 'Puerta Real', icon: 'gate', pos: [0, 13, 88], desc: 'Ang pintuan ng Intramuros' , view: [0, 6, 124] },
+  { id: 'gate_tower', name: 'Torre ng Puerta Real', icon: 'tower', pos: [-10, 13.5, 76], desc: 'May 9 m na hagdan, kasing-taas ng Baluarte de Santa Barbara' },
+  { id: 'tower_stairs', name: 'Hagdan ng Torre', icon: 'climb', pos: [-10, 4, 64], minor: true, desc: 'Akyatan papuntang tore' },
+  { id: 'rampa_w', name: 'Akyatan papuntang Pader', icon: 'climb', pos: [-98, 4, 44], minor: true },
+  { id: 'rampa_e', name: 'Akyatan papuntang Pader', icon: 'climb', pos: [98, 4, -36], minor: true },
+  { id: 'rampa_s', name: 'Akyatan papuntang Pader', icon: 'climb', pos: [-54, 4, 77.5], minor: true },
+  { id: 'tanaw_muralla', name: 'Tanaw sa Muralla', icon: 'viewpoint', pos: [-80, 10.5, 84], desc: 'Tanaw ang Bagumbayan at ang Look ng Maynila', travel: [-80, WALL_H + 0.2, 82] },
+  { id: 'tanaw_pasig', name: 'Tanaw sa Ilog Pasig', icon: 'viewpoint', pos: [30, 10.5, -95], desc: 'Kita ang barko sa Ilog Pasig', travel: [30, WALL_H + 0.2, -94] },
+  { id: 'baluarte_sd', name: 'Baluarte de San Diego', icon: 'fort', pos: [-104, 12, 84], minor: true },
+  { id: 'baluarte_sa', name: 'Baluarte de San Andres', icon: 'fort', pos: [104, 12, 84], minor: true },
+  { id: 'baluarte_sg', name: 'Baluarte de San Gabriel', icon: 'fort', pos: [104, 12, -94], minor: true },
+  { id: 'poster_garita', name: 'Lumang Larawan ng Garita', icon: 'photo', pos: [-16, 4.6, -34], minor: true, desc: '[E] Kunin ang lumang larawan ng garita' },
+  { id: 'calle_real', name: 'Calle Real', icon: 'star', pos: [0, 4.5, 36], minor: true },
+  { id: 'botica', name: 'Botica de Santa Lucia', icon: 'shop', pos: [-8, 7.5, 31], minor: true },
+  { id: 'imprenta', name: 'Imprenta La Luz', icon: 'shop', pos: [-8, 7.5, 44], minor: true },
+  { id: 'kalesa', name: 'Paseo en Kalesa', icon: 'terminal', pos: [-38, 4.5, 9], desc: '[E] Sumakay sa kalesa at libutin ang Intramuros' },
+  { id: 'plaza_san_luis', name: 'Plaza San Luis', icon: 'plaza', pos: [25, 5.5, 30], desc: 'Nandito ang fuente na kapareho ng nawala' , view: [25, 6, 48] },
+  { id: 'casa_manila', name: 'Casa Manila (Museo)', icon: 'museum', pos: [25, 11, 62] , view: [25, 4, 80] },
+  { id: 'san_agustin', name: 'San Agustin Church', icon: 'church', pos: [68, 26, 30], desc: 'Ang pinakamatandang simbahang bato sa Maynila' , view: [30, 6, 30] },
+  { id: 'cloister', name: 'Claustro ng San Agustin', icon: 'nature', pos: [70, 8, 62], minor: true },
+  { id: 'plaza_de_roma', name: 'Plaza de Roma', icon: 'plaza', pos: [0, 6.5, -8], desc: 'Nawawala ang fuente sa gitna ng plaza!' },
+  { id: 'cathedral', name: 'Manila Cathedral', icon: 'church', pos: [0, 28, -45] , view: [0, 5, -8] },
+  { id: 'belfry', name: 'Kampanaryo', icon: 'tower', pos: [24, 27, -64], minor: true },
+  { id: 'palacio', name: 'Palacio del Gobernador', icon: 'hall', pos: [36, 19, -20] , view: [2, 5, -20] },
+  { id: 'ayuntamiento', name: 'Ayuntamiento', icon: 'hall', pos: [-45, 15, -20] },
+  { id: 'museo', name: 'Museo de Intramuros', icon: 'museum', pos: [75, iH(75, -53) + 22, -62] },
+  { id: 'colegio', name: 'Colegio', icon: 'school', pos: [-30, 15, -84], minor: true },
+  { id: 'fort_santiago', name: 'Fort Santiago', icon: 'fort', pos: [-55, 17, -128], desc: 'Fuerte de Santiago, kung saan ikinulong si Rizal' , view: [-66, 6, -86] },
+  { id: 'fort_gate', name: 'Fort Santiago Gate', icon: 'gate', pos: [-65, 15.5, -101] },
+  { id: 'rizal_shrine', name: 'Rizal Shrine', icon: 'museum', pos: [-60, 9, -126] },
+  { id: 'santa_barbara', name: 'Baluarte de Santa Barbara', icon: 'fort', pos: [-99, 13, -140], desc: '9 m ang taas; gumuho ang hagdan nito' , view: [-70, 14, -116] },
+  { id: 'pasig', name: 'Ilog Pasig', icon: 'water', pos: [-10, 4, -168] },
+  { id: 'barko', name: 'Barko sa Pasig', icon: 'boat', pos: [30, 9, -160], minor: true },
+  { id: 'bay', name: 'Look ng Maynila', icon: 'water', pos: [-150, 4, 0], desc: 'Dalampasigan sa kanluran' },
+];
 
 const decor: DecorDef[] = [
   { kind: 'tuft', density: 45, on: ['grass', 'grassDark', 'dryGrass'], maxSlope: 0.9, colors: [0xffffff, 0xe8f4c8] },
@@ -66,6 +107,15 @@ export const intramuros: LevelDef = {
   scenery,
   life: INTRAMUROS_LIFE,
   npcs: INTRAMUROS_NPCS,
+  places,
+  welcome: {
+    title: 'Intramuros',
+    subtitle: 'Ang Lungsod na Napapaderan · 1880s',
+    about: 'Ito ang lumang Maynila noong panahon ni José Rizal: isang lungsod sa loob ng makakapal na pader, may moat, mga simbahang bato, bahay na bato at mga kalesa. May mga nawawalang bahagi ng lungsod na kailangan mong ibalik gamit ang kamera ni Lola.',
+    goal: 'Ibalik ang nawawalang fuente ng Plaza de Roma at abutin ang Liwanag Portal sa Fort Santiago.',
+    steps: ['Tumawid sa moat: kunin ang lumang larawan ng tulay sa poster stand at ilagay ito.', 'Kausapin si Don Tomas sa Plaza de Roma.', 'Sundan ang ilaw (beacon) at ang arrow sa screen. H = Gabay, M = Mapa, T = hint.'],
+    landmarks: ['puerta_real', 'plaza_san_luis', 'cathedral', 'santa_barbara'],
+  },
   ambience: ['bells', 'town', 'birds', 'crowd', 'waves'],
   kalesa: { center: [0, -19], hx: 23, hz: 16 },
   // Paseo en kalesa: a tour around the old town (board by Mang Andoy's stand on Calle del Cabildo).
@@ -157,11 +207,11 @@ export const intramuros: LevelDef = {
       kind: 'main',
       desc: 'Ibalik ang mga nawawalang landmark ng lumang Maynila.',
       objectives: [
-        { id: 'enter', kind: 'reach', text: 'Tumawid sa moat at pumasok sa Puerta Real', zone: { pos: [0, 0.5, 70], radius: 6 } },
-        { id: 'tomas', kind: 'talk', text: 'Kausapin si Don Tomas sa Plaza de Roma', npc: 'tomas' },
-        { id: 'fountain', kind: 'placeInZone', text: 'Ibalik ang fuente sa pedestal ng Plaza de Roma', tag: 'fountain', zone: { pos: [0, 1.2, -20], radius: 3 } },
-        { id: 'bastion', kind: 'reach', text: 'Umakyat sa Baluarte de Santa Barbara', zone: { pos: [(BASTION.x0 + BASTION.x1) / 2, FORT_H + 0.6, -135], radius: 6 } },
-        { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal' },
+        { id: 'enter', kind: 'reach', text: 'Tumawid sa moat at pumasok sa Puerta Real', zone: { pos: [0, 0.5, 70], radius: 6 }, at: 'puerta_real', hints: ['Pumunta sa Puerta Real, ang malaking pintuan sa kabila ng moat.', 'Walang tulay! May lumang larawan ng drawbridge sa poster stand sa kanan ng daan (Lumang Larawan ng Tulay).', 'Pindutin ang E sa poster stand, tumayo sa gitna ng daan bago ang moat, humarap sa pintuan at mag-click para ilagay ang larawan.'] },
+        { id: 'tomas', kind: 'talk', text: 'Kausapin si Don Tomas sa Plaza de Roma', npc: 'tomas', hints: ['Diretso sa Calle Real hanggang Plaza de Roma (sa harap ng Manila Cathedral).', 'Si Don Tomas ang may tandang ! malapit sa walang-lamang pedestal.', 'Lumapit kay Don Tomas at pindutin ang E.'] },
+        { id: 'fountain', kind: 'placeInZone', text: 'Ibalik ang fuente sa pedestal ng Plaza de Roma (kunan ang fuente sa Plaza San Luis)', tag: 'fountain', zone: { pos: [0, 1.2, -20], radius: 3 }, from: 'plaza_san_luis', subject: 'Fuente', hints: ['Ang kaparehong fuente ay nasa Plaza San Luis, sa tapat ng San Agustin Church.', 'Kunan ng litrato ang fuente (Right Click para itaas ang kamera, Left Click para kumuha). Dapat buo ang fuente sa litrato.', 'Bumalik sa Plaza de Roma, humarap sa kumikinang na bilog sa pedestal at ilagay ang litrato.'] },
+        { id: 'bastion', kind: 'reach', text: 'Umakyat sa Baluarte de Santa Barbara sa Fort Santiago', zone: { pos: [(BASTION.x0 + BASTION.x1) / 2, FORT_H + 0.6, -135], radius: 6 }, at: 'santa_barbara', hints: ['Pumunta sa Baluarte de Santa Barbara sa loob ng Fort Santiago (hilagang-kanluran).', 'Gumuho ang hagdan nito. Ang Torre ng Puerta Real ay may hagdan na kasing-taas (9 m)!', 'Kunan nang diretso ang Hagdan ng Torre (sa likod ng Puerta Real), tapos sa Fort Santiago humarap sa baluarte at ilagay ito sa paanan.'] },
+        { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal sa ibabaw ng baluarte', hints: ['Nasa ibabaw ng Baluarte de Santa Barbara ang Liwanag Portal.', 'Sundan ang ilaw at lakarin papasok sa bilog.', 'Tumayo sa gitna ng portal.'] },
       ],
     },
     {
@@ -175,7 +225,7 @@ export const intramuros: LevelDef = {
         { id: 'gate', kind: 'photograph', text: 'Kunan ang pintuan ng Fuerte de Santiago', tag: 'fort_gate' },
         { id: 'cathedral', kind: 'photograph', text: 'Kunan ang Katedral ng Maynila', tag: 'cathedral' },
         { id: 'agustin', kind: 'photograph', text: 'Kunan ang Simbahan ng San Agustin', tag: 'san_agustin' },
-        { id: 'garita', kind: 'placeInZone', text: 'Ibalik ang gumuhong garita sa silangang muralla (lumang larawan sa Plaza de Roma)', tag: 'garita', zone: { pos: [106, WALL_H + 1, 10], radius: 3 } },
+        { id: 'garita', kind: 'placeInZone', text: 'Ibalik ang gumuhong garita sa silangang muralla (lumang larawan sa Plaza de Roma)', tag: 'garita', zone: { pos: [106, WALL_H + 1, 10], radius: 3 }, subject: 'Garita', from: 'poster_garita' },
       ],
     },
     { id: 'kabayo', title: 'Kabayo ng Kalesa', kind: 'challenge', objectives: [{ id: 'k', kind: 'photograph', text: 'Kunan ang kabayo ng kalesa', tag: 'horse' }] },

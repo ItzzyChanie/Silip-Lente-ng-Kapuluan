@@ -30,6 +30,9 @@ body {
   .btn-secondary {
     @apply bg-white text-ink;
   }
+  .btn-ghost {
+    @apply inline-flex items-center gap-1 rounded-xl px-2 py-1 font-display font-bold text-ink hover:bg-ink/10 transition-colors;
+  }
   .keycap {
     @apply inline-flex min-w-[2.2rem] justify-center rounded-lg border-2 border-ink/70 bg-white px-2 py-0.5 font-display text-sm font-bold shadow-[0_2px_0_0_rgba(42,31,26,0.6)];
   }

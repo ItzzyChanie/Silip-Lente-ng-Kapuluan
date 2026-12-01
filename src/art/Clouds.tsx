@@ -72,7 +72,7 @@ export function Clouds({ count, radius = 160, height = 55, tint = 0xffffff }: Pr
   });
 
   return (
-    <group>
+    <group userData={{ noMap: true }}>
       {variants.map((g, i) => (
         <instancedMesh
           key={i}

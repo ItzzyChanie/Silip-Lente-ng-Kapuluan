@@ -28,3 +28,8 @@ export function subjectTagsIn(frustum: THREE.Frustum, camPos: THREE.Vector3, far
   }
   return [...tags];
 }
+
+/** Active subjects (for guidance: "where is a horse?"). */
+export function activeSubjects() {
+  return [...subjects].filter((s) => s.active());
+}

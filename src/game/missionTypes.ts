@@ -1,7 +1,20 @@
 /** Data-driven mission & objective definitions (levels declare these). */
 export type Zone = { pos: [number, number, number]; radius: number };
 
-export type ObjectiveDef =
+/** Guidance shared by every objective kind. */
+export interface ObjectiveGuide {
+  /** Where the objective happens: a place id from the level's registry, or a position (for the waypoint). */
+  at?: string | [number, number, number];
+  /** Tiered hints Tarsi gives when the player is stuck: 1) where to go, 2) what to do there, 3) exactly how. */
+  hints?: string[];
+  /** Where to get what the objective needs first (e.g. the fountain to photograph). The waypoint points
+   *  there until a photo carrying the objective's tag is in the roll. */
+  from?: string;
+  /** Display name of the thing involved ("Fuente"), used in labels like "Ilagay dito ang litrato ng Fuente". */
+  subject?: string;
+}
+
+export type ObjectiveDef = ObjectiveGuide & (
   /** Walk into a zone. */
   | { id: string; kind: 'reach'; text: string; zone: Zone }
   /** Take photos containing something with this tag. */
@@ -27,7 +40,8 @@ export type ObjectiveDef =
   /** Done when a level-script flag is set (e.g. 'lowtide'). */
   | { id: string; kind: 'flag'; text: string; flag: string }
   /** End-of-level: done if this flag was never set (e.g. never angered the Nuno). */
-  | { id: string; kind: 'noFlag'; text: string; flag: string };
+  | { id: string; kind: 'noFlag'; text: string; flag: string }
+);
 
 export interface MissionDef {
   id: string;

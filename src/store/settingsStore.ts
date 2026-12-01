@@ -16,6 +16,18 @@ export interface SettingsState {
   hudScale: number;
   reduceMotion: boolean;
   showFps: boolean;
+  /** Floating place labels: always, only near the player, or hidden. */
+  labels: 'always' | 'nearby' | 'off';
+  /** Text size multiplier for labels and dialogue. */
+  textScale: number;
+  /** Colorblind-friendly markers (shapes + high-contrast colors). */
+  colorblind: boolean;
+  /** Welcome cards and tutorial steps. */
+  tutorials: boolean;
+  /** Time of day: auto cycle or locked; cycle length in minutes. */
+  timeMode: 'auto' | 'umaga' | 'tanghali' | 'hapon' | 'gabi';
+  cycleMinutes: number;
+  weather: 'auto' | 'clear' | 'fog' | 'rain';
   bindings: Bindings;
   set: (patch: Partial<Omit<SettingsState, 'set' | 'rebind' | 'resetBindings'>>) => void;
   rebind: (action: Action, codes: string[]) => void;
@@ -34,6 +46,13 @@ export const useSettings = create<SettingsState>()(
       hudScale: 1,
       reduceMotion: false,
       showFps: false,
+      labels: 'always',
+      textScale: 1,
+      colorblind: false,
+      tutorials: true,
+      timeMode: 'auto',
+      cycleMinutes: 20,
+      weather: 'auto',
       bindings: DEFAULT_BINDINGS,
       set: (patch) => set(patch),
       rebind: (action, codes) => set((s) => ({ bindings: { ...s.bindings, [action]: codes } })),
@@ -41,11 +60,15 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'silip-settings',
-      version: 1,
+      migrate: (s) => s as SettingsState,
+      version: 2,
       // Fill in bindings for actions added in newer versions.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<SettingsState>;
-        return { ...current, ...p, bindings: { ...DEFAULT_BINDINGS, ...(p.bindings ?? {}) } };
+        const b = { ...DEFAULT_BINDINGS, ...(p.bindings ?? {}) };
+        // v2: H opens the Gabay guide book; Tarsi's hint moved to T.
+        if (b.hint.length === 1 && b.hint[0] === 'KeyH') b.hint = ['KeyT'];
+        return { ...current, ...p, bindings: b };
       },
     },
   ),

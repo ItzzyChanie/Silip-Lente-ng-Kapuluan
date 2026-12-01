@@ -31,7 +31,7 @@ export function defaultMissions(level: LevelDef): MissionDef[] {
   return [{ id: 'main', title: 'Hanapin ang daan', kind: 'main', objectives: [{ id: 'portal', kind: 'portal', text: 'Abutin ang Liwanag Portal' }] }];
 }
 
-function objDef(missionId: string, objId: string): ObjectiveDef | undefined {
+export function objDef(missionId: string, objId: string): ObjectiveDef | undefined {
   return runtime.defs.find((m) => m.id === missionId)?.objectives.find((o) => o.id === objId);
 }
 

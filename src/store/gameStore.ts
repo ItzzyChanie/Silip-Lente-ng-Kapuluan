@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import type { LightPresetId } from '@/art/lightPresets';
 
 export type CameraMode = 'first' | 'third';
-export type Screen = 'title' | 'menu' | 'newGame' | 'load' | 'settings' | 'album' | 'credits' | 'loading' | 'game' | 'ending';
+export type Screen = 'title' | 'menu' | 'newGame' | 'load' | 'settings' | 'album' | 'credits' | 'howto' | 'loading' | 'game' | 'ending';
 
 export interface LevelResult {
   levelId: string;

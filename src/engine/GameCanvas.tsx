@@ -27,6 +27,9 @@ import { DialogueController } from '@/game/DialogueController';
 import { MissionSystem } from '@/game/MissionSystem';
 import { AchievementSystem } from '@/game/AchievementSystem';
 import { HiddenTarsi, TikbalangLoop, ZoneMarkers } from '@/game/LevelFeatures';
+import { WorldLabels } from '@/game/WorldLabels';
+import { ObjectiveBeacon } from '@/game/ObjectiveBeacon';
+import { MapCapture } from '@/game/MapCapture';
 import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
 import { NunoSystem } from '@/game/Nuno';
@@ -175,6 +178,9 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <AchievementSystem />
             <HiddenTarsi level={level} />
             <ZoneMarkers />
+            <WorldLabels level={level} />
+            <ObjectiveBeacon level={level} />
+            <MapCapture level={level} />
             <TikbalangLoop level={level} />
             <LevelHazards level={level} />
             <LightZones level={level} />

@@ -9,6 +9,8 @@ import { useHud } from '@/store/hudStore';
 import { useGame } from '@/store/gameStore';
 import { getLevel } from '@/levels/registry';
 import { formatTime } from '@/engine/levelClock';
+import { useEffect, useRef } from 'react';
+import { guideScreen } from '@/game/ObjectiveBeacon';
 
 function Objectives({ m, compact }: { m: MissionState; compact?: boolean }) {
   return (
@@ -31,6 +33,21 @@ function Objectives({ m, compact }: { m: MissionState; compact?: boolean }) {
   );
 }
 
+/** "📍 Plaza de Roma · 45 m" for the current objective (updated a few times a second). */
+function WhereLine() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const g = guideScreen;
+      if (!ref.current) return;
+      ref.current.style.display = g.active ? 'block' : 'none';
+      ref.current.textContent = `📍 ${g.name ? `${g.name} · ` : 'Sundan ang ilaw · '}${Math.round(g.dist)} m`;
+    }, 250);
+    return () => window.clearInterval(id);
+  }, []);
+  return <p ref={ref} className="mt-1 text-xs font-extrabold text-jeep-blue" style={{ display: 'none' }} />;
+}
+
 export function MissionTracker() {
   const missions = useMissions((s) => s.missions);
   const main = missions.find((m) => m.kind === 'main' && !m.done) ?? missions.find((m) => m.kind === 'main');
@@ -44,6 +61,7 @@ export function MissionTracker() {
           {main.done && <CheckCircle2 className="h-4 w-4 text-rice" />}
         </p>
         <Objectives m={main} compact />
+        <WhereLine />
         {timed && (
           <p className={`mt-1 flex items-center gap-1 font-display font-bold ${timed.timeLeft! < 15 ? 'animate-pulse text-jeep-red' : 'text-jeep-blue'}`}>
             <Clock className="h-4 w-4" /> {formatTime(Math.max(0, timed.timeLeft!))}

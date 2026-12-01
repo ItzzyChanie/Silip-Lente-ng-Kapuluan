@@ -30,6 +30,10 @@ interface HudState {
   /** Highlighted wheel sector (-1 = none). */
   wheelSel: number;
   missionLog: boolean;
+  /** Full-screen overlays that free the mouse without pausing: the map (M) and the Gabay guide book (H). */
+  overlay: null | 'map' | 'guide';
+  /** Big title banner when entering a place. */
+  banner: { title: string; sub: string; key: number } | null;
 }
 
 export const useHud = create<HudState>()(() => ({
@@ -40,6 +44,8 @@ export const useHud = create<HudState>()(() => ({
   emoteWheel: false,
   wheelSel: -1,
   missionLog: false,
+  overlay: null,
+  banner: null,
 }));
 
 let nextId = 1;

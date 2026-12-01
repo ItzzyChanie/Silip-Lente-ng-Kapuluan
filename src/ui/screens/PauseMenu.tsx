@@ -5,6 +5,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookImage, Bus, Home, MousePointerClick, Play, RotateCcw, Settings } from 'lucide-react';
 import { useLobby } from '@/store/lobbyStore';
+import { useHud } from '@/store/hudStore';
+import { useSettings } from '@/store/settingsStore';
+import { WelcomeContent } from '../hud/GuideBook';
 import { useMemo } from 'react';
 import { input } from '@/engine/input';
 import { levelClock, formatTime } from '@/engine/levelClock';
@@ -32,7 +35,9 @@ export function PauseMenu() {
   const tip = useMemo(() => STR.tips[Math.floor(Math.random() * STR.tips.length)], [started, locked]); // eslint-disable-line react-hooks/exhaustive-deps
   const panel = useLobby((s) => s.panel);
   const ride = useLobby((s) => s.ride);
-  const show = screen === 'game' && !locked && !result && !devPanel && !panel && !ride;
+  const overlay = useHud((s) => s.overlay);
+  const show = screen === 'game' && !locked && !result && !devPanel && !panel && !ride && !overlay;
+  const level = getLevel(levelId);
 
   return (
     <AnimatePresence>
@@ -48,9 +53,11 @@ export function PauseMenu() {
           }}
         >
           {!started ? (
-            <MenuCard title={getLevel(levelId).name} subtitle={STR.gameSubtitle} width="w-[min(94vw,480px)]">
+            <MenuCard title={level.welcome?.title ?? level.name} subtitle={level.welcome?.subtitle ?? STR.gameSubtitle} width={level.welcome && useSettings.getState().tutorials ? 'w-[min(96vw,860px)]' : 'w-[min(94vw,480px)]'}>
+              {level.welcome && useSettings.getState().tutorials && <WelcomeContent level={level} />}
               <MenuButton variant="primary" icon={<MousePointerClick className="h-6 w-6" />} label={STR.clickToPlay} onClick={resume} className="justify-center text-2xl" />
               {lockError && <p className="mt-2 text-center text-sm font-bold text-jeep-red">{lockError}</p>}
+              {!(level.welcome && useSettings.getState().tutorials) && (
               <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-left text-sm">
                 {STR.controlList.map(([k, label]) => (
                   <div key={k} className="flex items-center gap-2">
@@ -59,6 +66,7 @@ export function PauseMenu() {
                   </div>
                 ))}
               </div>
+              )}
               <p className="mt-4 rounded-2xl bg-jeep-yellow/30 px-3 py-2 text-sm italic">{tip}</p>
             </MenuCard>
           ) : (

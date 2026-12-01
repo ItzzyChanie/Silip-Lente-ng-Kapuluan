@@ -15,7 +15,7 @@ export const TUTORIALS = {
   hold: { title: 'Hawakan ang litrato', text: 'Pindutin ang 1 (o i-scroll) para hawakan ang litrato mo.', keys: ['1', 'Wheel'] },
   place: { title: 'I-align at ilagay', text: 'Itapat ang litrato sa mundo, tapos Left Click para maging totoo ito!', keys: ['Left Click'] },
   undo: { title: 'Nagkamali? Okay lang!', text: 'Pindutin ang R para ibalik ang huling inilagay mong litrato.', keys: ['R'] },
-  hint: { title: 'Si Tarsi ay tutulong', text: 'Na-stuck? Pindutin ang H para humingi ng hint kay Tarsi.', keys: ['H'] },
+  hint: { title: 'Si Tarsi ay tutulong', text: 'Na-stuck? Pindutin ang T para humingi ng hint kay Tarsi. H para sa Gabay (guide book), M para sa mapa.', keys: ['T', 'H', 'M'] },
   emote: { title: 'Pakitang-gilas', text: 'Hold G para sa emote wheel. Igalaw ang mouse at bitawan para pumili.', keys: ['G'] },
 } as const;
 

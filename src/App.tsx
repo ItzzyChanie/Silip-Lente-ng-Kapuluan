@@ -23,6 +23,7 @@ import { Toasts } from '@/ui/hud/Toasts';
 import { Wallet } from '@/ui/hud/Wallet';
 import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
 import { InteractPrompt } from '@/ui/hud/InteractPrompt';
+import { ObjectiveArrow } from '@/ui/hud/ObjectiveArrow';
 import { TitleScreen } from '@/ui/screens/TitleScreen';
 import { MainMenu } from '@/ui/screens/MainMenu';
 import { NewGame } from '@/ui/screens/NewGame';
@@ -30,12 +31,16 @@ import { LoadGame } from '@/ui/screens/LoadGame';
 import { SettingsScreen } from '@/ui/screens/SettingsScreen';
 import { AlbumScreen } from '@/ui/screens/AlbumScreen';
 import { Credits } from '@/ui/screens/Credits';
+import { HowToPlay } from '@/ui/screens/HowToPlay';
 import { EndingScreen } from '@/ui/screens/EndingScreen';
 import { LoadingScreen } from '@/ui/screens/LoadingScreen';
 import { PauseMenu } from '@/ui/screens/PauseMenu';
 import { LevelComplete } from '@/ui/screens/LevelComplete';
 import { STR } from '@/i18n/strings';
 import { useLobby } from '@/store/lobbyStore';
+import { useHud } from '@/store/hudStore';
+import { MapScreen } from '@/ui/hud/MapScreen';
+import { GuideBook, EntryBanner } from '@/ui/hud/GuideBook';
 import { LobbyPanels } from '@/ui/lobby/LobbyPanels';
 import { JeepneyRide } from '@/ui/lobby/JeepneyRide';
 import { getLevel, MENU_LEVEL } from '@/levels/registry';
@@ -56,7 +61,7 @@ function useGlobalWiring() {
         g.setPaused(false);
       } else if (g.screen === 'game' && g.started && !g.result) {
         const lobby = useLobby.getState();
-        if (!lobby.panel && !lobby.ride) g.setPaused(true);
+        if (!lobby.panel && !lobby.ride && !useHud.getState().overlay) g.setPaused(true);
       }
     });
     const unsubErr = input.onLockErr((msg) => useGame.getState().setLockError(msg));
@@ -81,6 +86,7 @@ function Hud() {
   const hudScale = useSettings((s) => s.hudScale);
   return (
     <div className="pointer-events-none absolute inset-0 origin-center" style={{ transform: hudScale !== 1 ? `scale(${hudScale})` : undefined }}>
+      <ObjectiveArrow />
       <Viewfinder />
       <HeldPhoto />
       <PlaceFx />
@@ -98,6 +104,9 @@ function Hud() {
       <EmoteWheel />
       <DialogueBox />
       <MissionLog />
+      <EntryBanner />
+      <MapScreen />
+      <GuideBook />
       <Toasts />
     </div>
   );
@@ -127,6 +136,7 @@ export default function App() {
         {screen === 'settings' && <SettingsScreen key="settings" />}
         {screen === 'album' && <AlbumScreen key="album" />}
         {screen === 'credits' && <Credits key="credits" />}
+        {screen === 'howto' && <HowToPlay key="howto" />}
         {screen === 'ending' && <EndingScreen key="ending" />}
         {screen === 'loading' && <LoadingScreen key="loading" />}
       </AnimatePresence>

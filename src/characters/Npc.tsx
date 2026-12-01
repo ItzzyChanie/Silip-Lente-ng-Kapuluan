@@ -14,6 +14,7 @@ import { BlockyRig } from './rig';
 import type { NpcDef } from './npcTypes';
 import { registerInteractable } from '@/engine/interact';
 import { registerPoi } from '@/engine/pois';
+import { npcLive } from '@/game/guidance';
 import { playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from '@/engine/playerState';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { sfx } from '@/audio/sfx';
@@ -49,6 +50,13 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
   const ipos = useMemo(() => new THREE.Vector3(...def.pos), [def]);
 
   useEffect(() => () => rig.dispose(), [rig]);
+  useEffect(() => {
+    const pos = st.current.pos;
+    npcLive.set(def.id, pos);
+    return () => {
+      if (npcLive.get(def.id) === pos) npcLive.delete(def.id);
+    };
+  }, [def]);
   useEffect(() => {
     if (!def.marker) return;
     return registerPoi({ id: `npc:${def.id}`, pos: ipos, kind: 'npc', label: def.name });

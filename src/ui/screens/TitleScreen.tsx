@@ -9,7 +9,8 @@ import { STR } from '@/i18n/strings';
 
 export function TitleScreen() {
   useEffect(() => {
-    const go = () => {
+    const go = (e?: Event) => {
+      if (e && (e.target as HTMLElement | null)?.closest?.('[data-howto]')) return;
       unlockAudio();
       sfx.shutter();
       useGame.getState().go('menu');
@@ -52,6 +53,17 @@ export function TitleScreen() {
       >
         {STR.pressAnyKey}
       </motion.p>
+      <button
+        data-howto
+        className="btn btn-primary absolute bottom-[4.5%] z-10 flex items-center gap-2 text-lg"
+        onClick={() => {
+          unlockAudio();
+          sfx.select();
+          useGame.getState().go('howto', 'title');
+        }}
+      >
+        📖 Paano Maglaro? (How to Play)
+      </button>
       <p className="absolute bottom-3 text-xs text-white/80 drop-shadow">{STR.titleFooter}</p>
     </motion.div>
   );

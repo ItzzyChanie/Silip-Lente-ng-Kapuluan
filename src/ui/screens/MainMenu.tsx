@@ -1,5 +1,5 @@
 /** Main menu: Continue, New Game, Load, Settings, Album, Credits, Quit to title. */
-import { BookImage, FolderOpen, Home, Info, Play, PlusCircle, Settings } from 'lucide-react';
+import { BookImage, FolderOpen, GraduationCap, Home, Info, Play, PlusCircle, Settings } from 'lucide-react';
 import { useGame } from '@/store/gameStore';
 import { useSave } from '@/store/saveStore';
 import { DIFFICULTIES } from '@/game/difficulty';
@@ -41,6 +41,7 @@ export function MainMenu() {
               />
             )}
             <MenuButton variant={cont ? 'secondary' : 'primary'} icon={<PlusCircle className="h-6 w-6" />} label={STR.menu.newGame} onClick={() => go('newGame')} />
+            <MenuButton icon={<GraduationCap className="h-6 w-6" />} label="Paano Maglaro (How to Play)" hint="Kuwento, kamera, misyon at gantimpala" onClick={() => go('howto', 'menu')} />
             <MenuButton icon={<FolderOpen className="h-6 w-6" />} label={STR.menu.load} disabled={!anySave} onClick={() => go('load')} />
             <MenuButton icon={<Settings className="h-6 w-6" />} label={STR.menu.settings} onClick={() => go('settings', 'menu')} />
             <MenuButton icon={<BookImage className="h-6 w-6" />} label={STR.menu.album} disabled={!cont} onClick={() => go('album', 'menu')} />

@@ -5,6 +5,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { input } from '@/engine/input';
+import { playerState } from '@/engine/playerState';
 import { useInteract } from '@/engine/interact';
 import { useGame } from '@/store/gameStore';
 import { useHud } from '@/store/hudStore';
@@ -18,6 +19,12 @@ export function HudController({ level }: { level: LevelDef }) {
     const g = useGame.getState();
     if (g.screen !== 'game' || !g.started) return;
     if (input.locked && input.pressed('missionLog')) useHud.setState((s) => ({ missionLog: !s.missionLog }));
+    if (input.locked && !playerState.frozen && (input.pressed('map') || input.pressed('guide'))) {
+      const which = input.pressed('map') ? 'map' : 'guide';
+      useHud.setState({ overlay: which, missionLog: false });
+      if (which === 'map') window.dispatchEvent(new Event('silip:map-open'));
+      input.exitLock();
+    }
     if (!input.locked) return;
     t.current.time += dt;
     const time = t.current.time;

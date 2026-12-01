@@ -7,6 +7,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { globalUniforms } from '@/art/materials';
 import { portalOpen } from './missions';
+import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 
 export function LiwanagPortal({ position }: { position: [number, number, number] }) {
   const group = useRef<THREE.Group>(null);
@@ -33,6 +34,8 @@ export function LiwanagPortal({ position }: { position: [number, number, number]
       }),
     [],
   );
+  const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.1, 1.8), toneMapped: false }), []);
+  const beamMat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.1, 0.5), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }), []);
   const sparks = useMemo(() => {
     const n = 24;
     const pos = new Float32Array(n * 3);
@@ -44,6 +47,9 @@ export function LiwanagPortal({ position }: { position: [number, number, number]
     const u = core.uniforms.uOpen;
     u.value += ((portalOpen() ? 1 : 0) - u.value) * Math.min(1, dt * 3);
     sparks.geo.setDrawRange(0, Math.round(sparks.n * u.value));
+    // Locked: a dim grey ring. Open: bright gold with a light beam.
+    ringMat.color.setRGB(0.45 + u.value * 1.75, 0.45 + u.value * 1.65, 0.5 + u.value * 1.3);
+    beamMat.opacity = u.value * (0.22 + Math.sin(t * 2) * 0.05);
     if (group.current) {
       group.current.rotation.y = t * 0.6;
       group.current.position.y = position[1] + 1.6 + Math.sin(t * 1.5) * 0.08;
@@ -59,10 +65,12 @@ export function LiwanagPortal({ position }: { position: [number, number, number]
 
   return (
     <group position={[position[0], position[1], position[2]]}>
+      <mesh material={beamMat} position={[0, 20, 0]} layers={LAYER_NO_PHOTO}>
+        <cylinderGeometry args={[0.9, 1.4, 40, 20, 1, true]} />
+      </mesh>
       <group ref={group}>
-        <mesh>
+        <mesh material={ringMat}>
           <torusGeometry args={[1.15, 0.12, 12, 48]} />
-          <meshBasicMaterial color={new THREE.Color(2.2, 2.1, 1.8)} toneMapped={false} />
         </mesh>
         <mesh material={core}>
           <circleGeometry args={[1.08, 48]} />

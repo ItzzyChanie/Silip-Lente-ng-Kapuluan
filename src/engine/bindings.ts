@@ -24,6 +24,9 @@ export const ACTIONS = [
   'toggleView',
   'photoMode',
   'hint',
+  'guide',
+  'map',
+  'dive',
   'lens',
   'pause',
 ] as const;
@@ -52,7 +55,10 @@ export const DEFAULT_BINDINGS: Bindings = {
   emote: ['KeyG'],
   toggleView: ['KeyV'],
   photoMode: ['KeyF'],
-  hint: ['KeyH'],
+  hint: ['KeyT'],
+  guide: ['KeyH'],
+  map: ['KeyM'],
+  dive: ['ControlLeft', 'KeyC'],
   lens: ['KeyC'],
   pause: ['Escape'],
 };

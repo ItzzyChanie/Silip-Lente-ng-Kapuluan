@@ -86,7 +86,7 @@ export function LevelHazards({ level }: { level: LevelDef }) {
   const epoch = useGame((s) => s.levelEpoch);
   const resetKey = useGame((s) => s.resetKey);
   const fluids = useMemo(() => level.fluids ?? [], [level]);
-  const meshes = useMemo(() => fluids.map(fluidMesh), [fluids]);
+  const meshes = useMemo(() => fluids.map((f) => { const m = fluidMesh(f); m.visible = !f.hidden; return m; }), [fluids]);
   const st = useRef({ cooldown: 0, checkpoint: -1 });
   useFlagsRerender();
 

@@ -1,0 +1,229 @@
+/**
+ * Intramuros (1880s) — the walled city: walls with a walkable top and ramps,
+ * bastions and garitas, the Puerta Real (moat crossing), Plaza de Roma with
+ * the cathedral and its belfry, the Ayuntamiento, a colegio, San Agustin and
+ * its cloister, a Casa Manila-style block with Plaza San Luis and its
+ * fountain, period shops and residences, Fort Santiago with the Rizal shrine,
+ * the brass footsteps and the Baluarte de Santa Barbara over the Pasig.
+ */
+import { Pattern } from '@/art/builder';
+import { rng } from '@/art/palette';
+import * as S from '@/art/shapes';
+import { LevelBuilder } from '../spawn';
+import { buildFountain } from '@/models/fountain';
+import { buildBench, buildPosterStand } from '@/models/props';
+import { buildCannon, buildParkedKalesa, buildPedestal } from '@/models/heritage';
+import { buildBahayNaBato } from '@/models/houses';
+import { buildGasLamp, buildMarketStall } from '@/models/streetProps';
+import { buildAcacia, buildBoulder, buildFlowerShrub, buildNarra } from '@/models/flora';
+import {
+  buildAyuntamiento,
+  buildBarko,
+  buildBarrels,
+  buildBelfry,
+  buildCart,
+  buildCityWall,
+  buildCloister,
+  buildColegio,
+  buildColonialShop,
+  buildFootprints,
+  buildFortGate,
+  buildGarita,
+  buildManilaCathedral,
+  buildPuerta,
+  buildRamp,
+  buildRizalShrine,
+  buildRuinedGarita,
+  buildSanAgustin,
+  buildStatue,
+  buildTrough,
+  buildWell,
+} from '@/models/colonial';
+import { MOAT_S, WATER_Y, iH } from './terrain';
+
+const FIXED = { flags: { anchored: true } };
+const NOPHOTO = { flags: { anchored: true, photographable: false } };
+type V3 = [number, number, number];
+const on = (x: number, z: number, dy = 0): V3 => [x, iH(x, z) + dy, z];
+
+export const WALL_H = 7;
+export const FORT_H = 9;
+/** Gate-tower stairs (the 9 m stairs players copy to reach the fort's bastion). */
+export const TOWER_STAIRS = { x: -10, z0: 61.6, steps: 26, rise: FORT_H };
+/** Baluarte de Santa Barbara (portal on top), its courtyard face at z = -128. */
+export const BASTION = { x0: -100, x1: -84, z0: -142, z1: -128 };
+
+function walls(L: LevelBuilder) {
+  // City walls (walkway at 7 m). Merlons face outward.
+  L.spawn('wall-s', (b) => buildCityWall(b, 93, 8, WALL_H), { pos: [100, 0, 84], rot: [0, Math.PI, 0] }, { ...FIXED, tags: ['muralla'] });
+  L.spawn('wall-s', (b) => buildCityWall(b, 93, 8, WALL_H), { pos: [-7, 0, 84], rot: [0, Math.PI, 0] }, { ...FIXED, tags: ['muralla'] });
+  L.spawn('wall-n', (b) => buildCityWall(b, 138, 8, WALL_H), { pos: [-30, 0, -94] }, { ...FIXED, tags: ['muralla'] });
+  L.spawn('wall-e', (b) => buildCityWall(b, 186, 8, WALL_H), { pos: [104, 0, -98], rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['muralla'] });
+  L.spawn('wall-w', (b) => buildCityWall(b, 186, 8, WALL_H), { pos: [-104, 0, 88], rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['muralla'] });
+  // Corner bastions (baluartes) with garitas and cannons.
+  for (const [x, z, a] of [[-104, 84, 1], [104, 84, 0], [104, -94, 3]] as const) {
+    L.spawn('baluarte', (b) => {
+      b.box(15, WALL_H, 15, { color: 0xc9b48e, pattern: Pattern.brick, r: 0.12 }, { pos: [0, WALL_H / 2, 0], rot: [0, Math.PI / 4, 0] });
+      b.box(14.6, 0.15, 14.6, { color: 0xb8a47e, pattern: Pattern.cobble, r: 0.02 }, { pos: [0, WALL_H + 0.07, 0], rot: [0, Math.PI / 4, 0] });
+      b.at({ pos: [0, WALL_H, 0] }, () => {
+        b.at({ pos: [Math.cos(a * Math.PI / 2 + Math.PI / 4) * 8.6, 0, Math.sin(a * Math.PI / 2 + Math.PI / 4) * 8.6] }, () => buildGarita(b));
+        for (const k of [-1, 1]) b.at({ pos: [Math.cos(a * Math.PI / 2 + Math.PI / 4 + k * 0.5) * 6, 0.07, Math.sin(a * Math.PI / 2 + Math.PI / 4 + k * 0.5) * 6], rot: [0, -(a * Math.PI / 2 + Math.PI / 4) + Math.PI / 2, 0] }, () => buildCannon(b));
+      });
+    }, { pos: [x, 0, z] }, { ...FIXED, tags: ['baluarte', 'cannon'] });
+  }
+  // Garitas along the walls + the ruined one on the east wall (side mission).
+  for (const [x, z] of [[-60, 86.6], [60, 86.6], [-104, -40], [106.6, -50], [40, -96.6]] as const) L.spawn('garita', (b) => buildGarita(b), { pos: [x, WALL_H, z] }, { ...FIXED, group: 'garitas', tags: ['garita'] });
+  L.spawn('garita-ruins', (b) => buildRuinedGarita(b), { pos: [106, WALL_H + 0.07, 10] }, { tags: ['garita_ruins'] });
+  // Cannons on the south wall facing Bagumbayan.
+  for (const x of [-80, -40, 30, 70]) L.spawn('cannon', (b) => buildCannon(b), { pos: [x, WALL_H + 0.07, 85.5], rot: [0, Math.PI, 0] }, { ...FIXED, group: 'cannons', tags: ['cannon'] });
+  // Ramps up to the wall walk (inside).
+  L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4), { pos: [-98, 0, 38] }, { ...FIXED, tags: ['rampa'] });
+  L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4), { pos: [98, 0, -42], rot: [0, 0, 0] }, { ...FIXED, tags: ['rampa'] });
+  L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4), { pos: [-60, 0, 77.5], rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['rampa'] });
+  // The Puerta Real (south gate; its drawbridge is gone) and its tower with the 9 m stairs.
+  L.spawn('puerta-real', (b) => buildPuerta(b, 14, 8, 9, 6), { pos: [0, 0, 84] }, { ...FIXED, tags: ['puerta', 'gate'] });
+  L.spawn('gate-tower', (b) => {
+    b.box(8, FORT_H, 8, { color: 0xc9b48e, pattern: Pattern.brick, r: 0.1 }, { pos: [0, FORT_H / 2, 0] });
+    b.box(8.4, 0.2, 8.4, { color: 0xb8a47e, pattern: Pattern.cobble, r: 0.03 }, { pos: [0, FORT_H + 0.1, 0] });
+    for (const [x, z, w, d] of [[4.1, 0, 0.3, 8.4], [-4.1, 0, 0.3, 8.4]] as const) b.box(w, 0.9, d, { color: 0xc9b48e, r: 0.04 }, { pos: [x, FORT_H + 0.55, z] });
+  }, { pos: [-10, 0, 76] }, { ...FIXED, tags: ['torre'] }); // open toward the stairs (north) and the wall walk (south)
+  L.spawn('gate-tower-stairs', (b) => b.stairs(3, TOWER_STAIRS.rise / TOWER_STAIRS.steps, 0.4, TOWER_STAIRS.steps, { color: 0xb8a47e, pattern: Pattern.cobble }), { pos: [TOWER_STAIRS.x, 0, TOWER_STAIRS.z0] }, { ...FIXED, tags: ['stairs', 'escalera'] });
+  // Moat revetments (stone faces) + the outer bank wall.
+  L.spawn('revetment', (b) => {
+    const face = (x: number, z: number, len: number, rotY: number) => b.box(len, 3.6, 0.6, { color: 0x9a8466, pattern: Pattern.brick, r: 0.04 }, { pos: [x, -1.7, z], rot: [0, rotY, 0] });
+    face(0, MOAT_S.z0 - 0.3, 240, 0);
+    face(0, MOAT_S.z1 + 0.3, 240, 0);
+    for (const s of [-1, 1]) {
+      face(s * 109.7, -9, 218, Math.PI / 2);
+      face(s * 120.3, -9, 218, Math.PI / 2);
+    }
+  }, {}, NOPHOTO);
+}
+
+function fortSantiago(L: LevelBuilder) {
+  // Fort walls are taller (9 m): you can't reach them from the city walls.
+  L.spawn('fort-wall', (b) => buildCityWall(b, 36, 6, FORT_H), { pos: [-108, 0, -101] }, { ...FIXED, tags: ['fuerte'] });
+  L.spawn('fort-wall', (b) => buildCityWall(b, 28, 6, FORT_H), { pos: [-58, 0, -101] }, { ...FIXED, tags: ['fuerte'] });
+  L.spawn('fort-wall', (b) => buildCityWall(b, 78, 8, FORT_H), { pos: [-108, 0, -146] }, { ...FIXED, tags: ['fuerte'] });
+  L.spawn('fort-wall', (b) => buildCityWall(b, 52, 8, FORT_H), { pos: [-104, 0, -98], rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['fuerte'] });
+  L.spawn('fort-wall', (b) => buildCityWall(b, 52, 8, FORT_H), { pos: [-34, 0, -150], rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['fuerte'] });
+  L.spawn('fort-gate', (b) => buildFortGate(b), { pos: [-65, 0, -101] }, { ...FIXED, tags: ['fort_gate', 'fort_santiago'] });
+  // Baluarte de Santa Barbara: the Liwanag Portal waits on top. Its stairs collapsed.
+  L.spawn('santa-barbara', (b) => {
+    const w = BASTION.x1 - BASTION.x0;
+    const d = BASTION.z1 - BASTION.z0;
+    b.box(w, FORT_H, d, { color: 0xc9b48e, pattern: Pattern.brick, r: 0.12 }, { pos: [0, FORT_H / 2, 0] });
+    b.box(w - 0.4, 0.15, d - 0.4, { color: 0xb8a47e, pattern: Pattern.cobble, r: 0.02 }, { pos: [0, FORT_H + 0.07, 0] });
+    for (let x = -w / 2 + 1; x < w / 2; x += 2.4) b.box(1.3, 1.1, 0.8, { color: 0xc9b48e, r: 0.06 }, { pos: [x, FORT_H + 0.55, -d / 2 + 0.4] });
+    b.at({ pos: [-w / 2 + 1.6, FORT_H, -d / 2 + 1.6] }, () => buildGarita(b));
+  }, { pos: [(BASTION.x0 + BASTION.x1) / 2, 0, (BASTION.z0 + BASTION.z1) / 2] }, { ...FIXED, tags: ['baluarte', 'santa_barbara', 'fort_santiago'] });
+  L.spawn('stair-rubble', (b) => {
+    for (let i = 0; i < 9; i++) b.add(S.blob(0.5 + (i % 3) * 0.25, 0, 0.2, i + 5), { color: i % 2 ? 0xc9b48e : 0x9a8466 }, { pos: [(i % 4) - 1.5, 0.3, (i % 3) * 0.8 - 0.8] });
+  }, { pos: [-92, 0, -126] }, { tags: ['rubble'] });
+  // The Rizal shrine, old trees, and the brass footprints out through the gate.
+  L.spawn('rizal-shrine', (b) => buildRizalShrine(b), { pos: [-60, 0, -126] }, { ...FIXED, tags: ['rizal_shrine', 'fort_santiago'] });
+  for (const [x, z, k] of [[-80, -112, 0], [-44, -112, 1], [-48, -135, 0], [-75, -136, 1]] as const) L.spawn('tree', (b) => (k ? buildNarra(b, Math.abs(x)) : buildAcacia(b, Math.abs(z), 0.8)), { pos: on(x, z) }, { ...FIXED, group: 'flora', tags: ['tree'] });
+  L.spawn('footprints', (b) => {
+    const trail: [number, number][] = [[-60, -119], [-65, -104], [-65, -60], [-40, -48], [-20, -36]];
+    for (let i = 0; i < trail.length - 1; i++) {
+      const [ax, az] = trail[i];
+      const [bx, bz] = trail[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      const yaw = Math.atan2(bx - ax, bz - az);
+      for (let d = 0; d < len; d += 1.6) b.at({ pos: [ax + Math.sin(yaw) * d, iH(ax + Math.sin(yaw) * d, az + Math.cos(yaw) * d) + 0.01, az + Math.cos(yaw) * d], rot: [0, yaw, 0] }, () => buildFootprints(b));
+    }
+  }, {}, { flags: { anchored: true, photographable: false }, tags: ['yapak'] });
+  // The barko moored on the Pasig + a few river boats (seen from the walls).
+  L.spawn('barko', (b) => buildBarko(b), { pos: [30, WATER_Y, -160], rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['barko', 'boat'] });
+}
+
+function plazaDeRoma(L: LevelBuilder, r: () => number) {
+  L.spawn('plaza-curb', (b) => {
+    for (const [x, z, w, d] of [[0, -5, 40.4, 0.4], [-20, -20.5, 0.4, 31], [20, -20.5, 0.4, 31]] as const) b.box(w, 0.7, d, { color: 0xb8a47e, r: 0.05 }, { pos: [x, 0.15, z] });
+    for (const [x, z] of [[0, -4.4], [-20.6, -20], [20.6, -20]] as const) b.box(x === 0 ? 6 : 0.9, 0.25, x === 0 ? 0.9 : 6, { color: 0xb8a47e, r: 0.04 }, { pos: [x, 0.12, z] });
+  }, {}, FIXED);
+  // The empty pedestal where the fountain belongs (main mission).
+  L.spawn('pedestal', (b) => buildPedestal(b, 2.4), { pos: [0, 0.5, -20] }, { ...FIXED, tags: ['pedestal'] });
+  for (const [x, z] of [[-12, -10], [12, -10], [-12, -30], [12, -30]] as const) L.spawn('tree', (b) => buildAcacia(b, Math.abs(x + z), 0.6), { pos: [x, 0.5, z] }, { ...FIXED, group: 'flora', tags: ['tree', 'acacia'] });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    L.spawn('bench', (b) => buildBench(b), { pos: [Math.sin(a) * 7, 0.5, -20 + Math.cos(a) * 7], rot: [0, a + Math.PI, 0] }, { group: 'plaza-props' });
+  }
+  for (const [x, z] of [[-18, -7], [18, -7], [-18, -33], [18, -33], [-8, -7], [8, -7]] as const) L.spawn('lamp', (b) => buildGasLamp(b), { pos: [x, 0.5, z] }, { group: 'lamps', tags: ['has_light'] });
+  // Cathedral + belfry on the north side; Ayuntamiento west; colegio east.
+  L.spawn('catedral', (b) => buildManilaCathedral(b), { pos: [0, 0, -42] }, { ...FIXED, tags: ['cathedral', 'church', 'simbahan'] });
+  L.spawn('belfry', (b) => buildBelfry(b, 22), { pos: [24, 0, -64] }, { ...FIXED, tags: ['belfry', 'church'] });
+  L.spawn('ayuntamiento', (b) => buildAyuntamiento(b), { pos: [-38, 0, -20], rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['ayuntamiento'] });
+  L.spawn('colegio', (b) => buildColegio(b, 30), { pos: [38, 0, -20], rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['colegio', 'school'] });
+  void r;
+}
+
+function quarters(L: LevelBuilder, r: () => number) {
+  // San Agustin (facing west onto the street) and its cloister.
+  L.spawn('san-agustin', (b) => buildSanAgustin(b), { pos: [55, 0, 30], rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['san_agustin', 'church', 'simbahan'] });
+  L.spawn('cloister', (b) => buildCloister(b, 22), { pos: [70, 0, 62], rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['cloister'] });
+  L.spawn('cloister-garden', (b) => {
+    buildWell(b);
+    for (const [x, z] of [[-5, -5], [5, -5], [-5, 5], [5, 5]] as const) b.at({ pos: [x, 0, z] }, () => buildFlowerShrub(b, 'bougainvillea', Math.abs(x * z), 0.8));
+  }, { pos: [70, 0, 62] }, { group: 'flora' });
+  // Plaza San Luis: an open garden with the fountain to copy.
+  L.spawn('fountain-san-luis', (b) => buildFountain(b, 2.6), { pos: on(25, 30, 0.1) }, { tags: ['fountain', 'has_water'] });
+  for (const [x, z] of [[16, 24], [34, 24], [16, 36], [34, 36]] as const) L.spawn('shrub', (b) => buildFlowerShrub(b, x > 20 ? 'gumamela' : 'sampaguita', Math.abs(x + z), 1), { pos: on(x, z) }, { group: 'flora', tags: ['flowers'] });
+  // Casa Manila-style block: bahay na bato around a courtyard (enter from Plaza San Luis).
+  L.spawn('casa-manila', (b) => {
+    b.at({ pos: [0, 0, 18], rot: [0, Math.PI, 0] }, () => buildBahayNaBato(b, 1, 12, 8));
+    b.at({ pos: [-10, 0, 8], rot: [0, Math.PI / 2, 0] }, () => buildBahayNaBato(b, 2, 12, 8));
+    b.at({ pos: [10, 0, 8], rot: [0, -Math.PI / 2, 0] }, () => buildBahayNaBato(b, 0, 12, 8));
+  }, { pos: [25, 0, 44] }, { ...FIXED, tags: ['casa_manila', 'bahay_na_bato'] });
+  L.spawn('casa-courtyard', (b) => {
+    b.at({ pos: [0, 0, 0] }, () => buildWell(b));
+    b.at({ pos: [-3, 0, 3] }, () => buildFlowerShrub(b, 'bougainvillea', 4, 1));
+    b.at({ pos: [3, 0, 3] }, () => buildFlowerShrub(b, 'gumamela', 5, 1));
+  }, { pos: [25, 0, 52] }, { group: 'flora' });
+  // Shops along Calle Real and the cross streets.
+  const shops: [number, number, number][] = [[-12, 26, Math.PI / 2], [-12, 46, Math.PI / 2], [12, 60, -Math.PI / 2], [-30, 60, 0], [-50, 26, Math.PI], [-80, 26, Math.PI], [-80, -2, 0], [72, -2, 0], [82, 26, Math.PI]];
+  shops.forEach(([x, z, yaw], i) => L.spawn('shop', (b) => buildColonialShop(b, i), { pos: [x, 0, z], rot: [0, yaw, 0] }, { ...FIXED, group: 'shops', tags: ['tindahan', i === 0 ? 'botica' : i === 1 ? 'imprenta' : 'tienda'] }));
+  // Residences (bahay na bato) filling the blocks.
+  const homes: [number, number, number][] = [[-30, 40, Math.PI], [-50, 52, 0], [-80, 52, 0], [-82, 40, Math.PI / 2], [-30, -66, 0], [-48, -78, Math.PI], [-80, -70, Math.PI / 2], [-82, -30, Math.PI / 2], [70, -70, -Math.PI / 2], [80, -30, Math.PI], [65, -80, 0], [-50, 0, 0]];
+  homes.forEach(([x, z, yaw], i) => L.spawn('home', (b) => buildBahayNaBato(b, i, 10, 8), { pos: [x, 0, z], rot: [0, yaw, 0] }, { ...FIXED, group: 'homes', tags: ['bahay_na_bato', 'house'] }));
+  // A colegio of the west quarter.
+  L.spawn('colegio-oeste', (b) => buildColegio(b, 26), { pos: [-30, 0, -78], rot: [0, 0, 0] }, { ...FIXED, tags: ['colegio', 'school'] });
+  // Street life: market stalls by the gate, carts, barrels, wells, troughs, statues, parked kalesas.
+  for (let i = 0; i < 4; i++) L.spawn('stall', (b) => buildMarketStall(b, (['fruit', 'veg', 'goods', 'fish'] as const)[i], i), { pos: [6, 0, 50 + i * 4.5], rot: [0, -Math.PI / 2, 0] }, { group: 'stalls', tags: ['market'] });
+  for (const [x, z, yaw] of [[9, 44, 0.4], [-60, 16, 1.2], [40, -45, 2]] as const) L.spawn('cart', (b) => buildCart(b), { pos: on(x, z), rot: [0, yaw, 0] }, { group: 'props', tags: ['cart'] });
+  for (const [x, z] of [[14, 66], [-24, 64], [52, 66], [-70, -44]] as const) L.spawn('barrels', (b) => buildBarrels(b, 3), { pos: on(x, z), rot: [0, r() * 3, 0] }, { group: 'props' });
+  for (const [x, z] of [[-65, 40], [48, -60]] as const) L.spawn('well', (b) => buildWell(b), { pos: on(x, z) }, { group: 'props', tags: ['balon'] });
+  for (const [x, z] of [[-26, -8], [6, 76]] as const) L.spawn('trough', (b) => buildTrough(b), { pos: on(x, z), rot: [0, Math.PI / 2, 0] }, { group: 'props' });
+  for (const [x, z] of [[-24, 12], [24, 12], [-65, -90]] as const) L.spawn('statue', (b) => buildStatue(b), { pos: on(x, z) }, { group: 'props', tags: ['statue'] });
+  for (const [x, z, yaw] of [[-27, -14, 0], [-27, -26, Math.PI], [-6, 70, Math.PI / 2]] as const) L.spawn('kalesa', (b) => buildParkedKalesa(b), { pos: on(x, z), rot: [0, yaw, 0] }, { group: 'kalesas', tags: ['kalesa'] });
+  for (const [x, z] of [[-40, 70], [40, 70], [-65, 70], [65, -62], [-20, -60], [20, 0]] as const) L.spawn('lamp', (b) => buildGasLamp(b), { pos: on(x, z) }, { group: 'lamps', tags: ['has_light'] });
+  for (const [x, z] of [[-90, 70], [90, 0], [-90, -70], [0, -86], [86, 70], [-20, 74]] as const) L.spawn('tree', (b) => buildAcacia(b, Math.abs(x - z), 0.75), { pos: on(x, z) }, { group: 'flora', tags: ['tree', 'acacia'] });
+  for (const [x, z] of [[-96, 0], [96, 40], [-96, -60], [60, 76]] as const) L.spawn('shrub', (b) => buildFlowerShrub(b, 'bougainvillea', Math.abs(z), 1.2), { pos: on(x, z) }, { group: 'flora', tags: ['flowers'] });
+}
+
+function outside(L: LevelBuilder, r: () => number) {
+  // Bagumbayan field south of the moat: the poster stand, trees, a fruit vendor.
+  L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(8, 105) }, FIXED);
+  for (let i = 0; i < 14; i++) {
+    const x = -140 + i * 21 + r() * 6;
+    const z = 120 + r() * 14;
+    if (Math.abs(x) < 10) continue;
+    L.spawn('tree', (b) => (i % 3 ? buildAcacia(b, i + 3, 0.9) : buildNarra(b, i + 3)), { pos: on(x, z) }, { group: 'flora', tags: ['tree'] });
+  }
+  for (const [x, z] of [[-30, 112], [36, 116], [-90, 108]] as const) L.spawn('boulder', (b) => buildBoulder(b, 1.1, Math.abs(x), false), { pos: on(x, z) }, { group: 'flora' });
+  L.spawn('bagumbayan-stall', (b) => buildMarketStall(b, 'fruit', 2), { pos: on(-14, 112), rot: [0, Math.PI / 2, 0] }, { tags: ['market'] });
+  // West beach: palms and a beached boat facing the bay.
+  for (let i = 0; i < 8; i++) L.spawn('palm', (b) => buildAcacia(b, i + 50, 0.5), { pos: on(-130 - r() * 5, -120 + i * 30) }, { group: 'flora', tags: ['tree'] });
+}
+
+export function buildIntramuros() {
+  const L = new LevelBuilder();
+  const r = rng(1887);
+  walls(L);
+  fortSantiago(L);
+  plazaDeRoma(L, r);
+  quarters(L, r);
+  outside(L, r);
+  return L.pieces;
+}
+

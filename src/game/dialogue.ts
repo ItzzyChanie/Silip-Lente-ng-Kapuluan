@@ -33,6 +33,15 @@ export interface DialogueScript {
 const C = { lola: '#8e6ad8', nena: '#ff7aa8', kanor: '#e23b3b', jun: '#2b2b30', tarsi: '#a7825f', bing: '#ff8a3d' };
 
 export const DIALOGUES: Record<string, DialogueScript> = {
+  tomas: {
+    id: 'tomas',
+    nodes: [
+      { id: 'a', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Buenos días, iho! Ako si Don Tomas, escribano ng Ayuntamiento. Aba, nakapasok ka sa Puerta Real kahit wala nang tulay!' },
+      { id: 'b', speaker: 'Don Tomas', color: '#8a5a3a', text: 'May problema tayo: nawala ang fuente sa gitna ng Plaza de Roma! May kapareho ito sa Plaza San Luis, sa tapat ng San Agustin. Kunan mo at ilagay dito sa pedestal.' },
+      { id: 'c', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Ang Liwanag Portal? Nasa ibabaw ng Baluarte de Santa Barbara, sa loob ng Fuerte de Santiago. Gumuho ang hagdan nito... pero kasing-taas nito ang hagdan ng tore sa tabi ng Puerta Real.' },
+      { id: 'd', speaker: 'Don Tomas', color: '#8a5a3a', text: 'At kung may oras ka, sundan mo ang mga yapak ni Rizal mula sa Fuerte. Bawat lugar na dinaanan niya ay may kuwento.' },
+    ],
+  },
   tess: {
     id: 'tess',
     nodes: [

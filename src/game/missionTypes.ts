@@ -32,7 +32,7 @@ export type ObjectiveDef =
 export interface MissionDef {
   id: string;
   title: string;
-  kind: 'main' | 'challenge';
+  kind: 'main' | 'challenge' | 'side';
   desc?: string;
   objectives: ObjectiveDef[];
   /** Seconds; only enforced on difficulties with timers. */

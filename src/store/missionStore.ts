@@ -12,7 +12,7 @@ export interface ObjectiveState {
 export interface MissionState {
   id: string;
   title: string;
-  kind: 'main' | 'challenge';
+  kind: 'main' | 'challenge' | 'side';
   desc?: string;
   objectives: ObjectiveState[];
   done: boolean;

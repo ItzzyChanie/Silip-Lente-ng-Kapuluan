@@ -1,7 +1,9 @@
+import { buildGarita } from '@/models/colonial';
 /**
  * Staged scenes for posters / postcards / Lola's old photos. Each stage is built
  * in its own coordinate space and only ever captured, never added to a level.
  */
+import { Pattern } from '@/art/builder';
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
 import { buildFootbridge, buildGround } from '@/models/structures';
@@ -46,4 +48,10 @@ export function stageOldBridge(L: LevelBuilder) {
   });
   L.spawn('old-bridge', (b) => buildStoneBridge(b, 14, 4), {}, { tags: ['old_bridge', 'has_bridge'] });
   L.spawn('lamp', (b) => b.box(0.3, 3, 0.3, { color: PAL.iron, r: 0.05 }, { pos: [2.4, 1.5, -0.5] }));
+}
+
+/** An old photograph of a garita (sentry box) on the wall walk, before it crumbled. */
+export function stageGarita(L: LevelBuilder) {
+  L.spawn('walkway', (b) => b.box(8, 0.3, 10, { color: 0xb8a47e, pattern: Pattern.cobble, r: 0.02 }, { pos: [0, -0.15, -3] }));
+  L.spawn('garita', (b) => buildGarita(b), { pos: [0, 0, -5] }, { tags: ['garita'] });
 }

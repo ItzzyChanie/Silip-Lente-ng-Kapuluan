@@ -5,7 +5,7 @@
  * water drips). Follows the SFX volume setting.
  */
 import { useEffect } from 'react';
-import { audio } from './sfx';
+import { audioIfRunning } from './sfx';
 import { useSettings } from '@/store/settingsStore';
 
 export type AmbienceId = 'birds' | 'insects' | 'waves' | 'wind' | 'river' | 'town' | 'traffic' | 'bells' | 'roosters' | 'cave' | 'jungle' | 'crowd' | 'lava';
@@ -135,13 +135,8 @@ export function Ambience({ ids }: { ids: AmbienceId[] }) {
     let started = false;
     const start = () => {
       if (started || !alive) return;
-      let a: ReturnType<typeof audio>;
-      try {
-        a = audio();
-      } catch {
-        return;
-      }
-      if (a.ctx.state !== 'running') return; // wait for a user gesture
+      const a = audioIfRunning(); // wait until a user gesture has started audio
+      if (!a) return;
       started = true;
       const out = a.ctx.createGain();
       out.gain.value = 0.9;

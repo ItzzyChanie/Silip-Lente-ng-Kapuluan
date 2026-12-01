@@ -3,7 +3,7 @@
  * counters, plus a timer for timed missions. Tab opens the full mission log.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Circle, Clock, Flag, Star, Trophy, X } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, Flag, Star, Trophy, X, Compass } from 'lucide-react';
 import { useMissions, type MissionState } from '@/store/missionStore';
 import { useHud } from '@/store/hudStore';
 import { useGame } from '@/store/gameStore';
@@ -78,7 +78,7 @@ export function MissionLog() {
               {missions.map((m) => (
                 <div key={m.id} className={`rounded-2xl border-2 p-2.5 ${m.kind === 'main' ? 'border-jeep-red/40 bg-white' : 'border-jeep-blue/30 bg-white/70'}`}>
                   <p className="flex items-center gap-1.5 font-display font-extrabold">
-                    {m.kind === 'main' ? <Flag className="h-4 w-4 text-jeep-red" /> : <Trophy className="h-4 w-4 text-jeep-blue" />}
+                    {m.kind === 'main' ? <Flag className="h-4 w-4 text-jeep-red" /> : m.kind === 'side' ? <Compass className="h-4 w-4 text-rice" /> : <Trophy className="h-4 w-4 text-jeep-blue" />}
                     {m.title}
                     {m.kind === 'challenge' && <Star className={`h-4 w-4 ${m.done ? 'text-jeep-yellow' : 'text-ink/20'}`} fill="currentColor" />}
                     {m.failed && <span className="rounded-full bg-jeep-red px-2 text-xs text-white">Bigo</span>}

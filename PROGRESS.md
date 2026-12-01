@@ -188,7 +188,20 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   carabao, ducks and egrets, a beach with bangkas, nets and a pier, a 12 m lookout tower on the hill.
   Edges: bamboo groves, treelines and the sea. Paskong Pinoy decorations in December.
   2 new achievements (Tanaw-Bayan, Kalabaw ng Bayan). Test: `npm run test:lobby`.
-- ⬜ Intramuros · ⬜ Vigan · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
+- ✅ **World 1: Intramuros (1880s)** — rebuilt from scratch (`src/levels/intramuros/`), about 2.5× bigger:
+  the full walled city on uneven old cobbles with a walkable 7 m wall-walk (ramps up), corner bastions
+  with garitas and cannons, a stone-lined moat (south/east/west), the Puerta Real with a 9 m gate tower,
+  the raised Plaza de Roma (cathedral, belfry, Ayuntamiento, colegio), San Agustin with its cloister,
+  Plaza San Luis + Casa Manila block, shops/homes/stalls/kalesas/gas lamps, Fort Santiago (gate,
+  courtyard, Rizal shrine with glowing footsteps, Baluarte de Santa Barbara over the Pasig), the Pasig
+  River with a barko, the Bagumbayan field and a beach into Manila Bay; Binondo + bay boats + ridges in
+  the distance. Life: guardias, a wall bantay, a fraile, señoras on a stroll, kutsero, vendor, impresor,
+  sipa kids; horses, pigeons, cats, lizards on the walls, chickens, an askal, moat fish.
+  New puzzle (verticality): photograph the gate tower's stairs and paste them against the bastion to climb
+  to the goal. Side mission *Mga Yapak ni Rizal* (₱150: photograph 4 landmarks + restore a ruined garita
+  on the east wall). New challenges: photograph a kalesa horse, photograph the barko on the Pasig (plus
+  the old 4-photo challenge).
+- ⬜ Vigan · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
 
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

@@ -36,6 +36,11 @@ export const tp = async (p, yaw, pitch = 0, wait = 700) => {
   }, [p, yaw, pitch]);
   await sleep(wait);
 };
+/** Teleport onto the ground (terrain-aware): dy = height above the ground. */
+export const tpG = async (x, z, yaw, pitch = 0, dy = 0.3, wait = 800) => {
+  const y = (await S(([x, z]) => window.__silip.groundAt(x, z), [x, z])) + dy;
+  await tp([x, y, z], yaw, pitch, wait);
+};
 export const lens = (l, zoom = 1) => S(([l, z]) => window.__silip.photoUI.setState({ lens: l, zoom: z }), [l, zoom]);
 export const idle = () => page.waitForFunction(() => !window.__silip.photoUI.getState().busy, null, { timeout: 30000 });
 export const snap = async () => {

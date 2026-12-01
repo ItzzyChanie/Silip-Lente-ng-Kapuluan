@@ -1,0 +1,67 @@
+/**
+ * Visual tour of a rebuilt level: screenshots from key spots + FPS + errors.
+ * Usage: npm run dev, then: node scripts/level-tour.mjs <levelId>
+ * Spots: [name, x, z, yaw, pitch, camera, extraHeight]
+ */
+import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+
+const SPOTS = {
+  lobby: [
+    ['spawn', 0, 30, 0, -0.05, 'third'],
+    ['church-stairs', 0, -26, 0, 0.12, 'first'],
+    ['lookout-deck', 80, -80.5, Math.PI * 0.8, -0.22, 'first', 12.3],
+    ['beach', 20, 100, Math.PI, 0, 'first'],
+    ['paddies', -90, -40, Math.PI / 2, -0.1, 'first'],
+    ['palengke', -25, 58, Math.PI, -0.05, 'first'],
+  ],
+  intramuros: [
+    ['spawn', 0, 130, 0, 0.02, 'first'],
+    ['puerta-real', 0, 106, 0, 0.05, 'first'],
+    ['calle-real', 0, 74, 0, 0.02, 'first'],
+    ['plaza-de-roma', 0, -4, 0, 0.12, 'first'],
+    ['san-agustin', 40, 30, -Math.PI / 2, 0.15, 'first'],
+    ['plaza-san-luis', 25, 40, 0, -0.2, 'first'],
+    ['wall-walk', -50, 83, Math.PI * 0.9, -0.12, 'first', 7.1],
+    ['gate-tower', -10, 76, Math.PI * 1.1, -0.15, 'first', 9.2],
+    ['fort-santiago', -65, -96, 0, 0.1, 'first'],
+    ['fort-courtyard', -65, -112, Math.PI * 0.9 + Math.PI, 0.05, 'first'],
+    ['north-wall-pasig', 30, -95, 0, -0.12, 'first', 7.1],
+    ['west-beach', -132, 20, Math.PI / 2, 0, 'first'],
+  ],
+};
+
+const level = process.argv[2] ?? 'lobby';
+const spots = SPOTS[level];
+mkdirSync('test-shots', { recursive: true });
+const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('pageerror', (e) => errors.push(String(e)));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const S = (fn, a) => page.evaluate(fn, a);
+
+await page.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded', timeout: 180000 });
+await page.waitForFunction(() => window.__silip && window.__silip.perf.frames > 30, null, { timeout: 180000 });
+const t1 = Date.now();
+await S((l) => window.__silip.quickStart(l, 'normal'), level);
+await page.waitForFunction((l) => window.__silip.game.getState().screen === 'game' && window.__silip.game.getState().levelId === l, level, { timeout: 90000 });
+console.log(`${level} load ${(Date.now() - t1) / 1000}s, pieces ${await S(() => window.__silip.world.pieces.length)}`);
+await sleep(2500);
+await S(() => window.__silip.input.forceLocked(true));
+for (const [name, x, z, yaw, pitch, cam, dy = 0] of spots) {
+  await S(([x, z, yaw, pitch, cam, dy]) => {
+    const g = window.__silip;
+    g.teleportPlayer({ x, y: g.groundAt(x, z) + dy + 0.4, z }, yaw);
+    g.playerState.pitch = pitch;
+    g.game.getState().setCameraMode(cam);
+  }, [x, z, yaw, pitch, cam, dy]);
+  await sleep(2200);
+  const fps = await S(() => window.__silip.perf.fps ?? 0);
+  console.log(`${name}: pos ${await S(() => JSON.stringify(Object.values(window.__silip.playerState.position).map((v) => +v.toFixed(1))))} fps ${fps.toFixed(0)}`);
+  await page.screenshot({ path: `test-shots/tour-${level}-${name}.png` });
+}
+console.log(`errors ${errors.length}`);
+errors.slice(0, 8).forEach((e) => console.log('  ERR', e.slice(0, 300)));
+await browser.close();

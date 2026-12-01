@@ -91,7 +91,7 @@ function complete(missionId: string, objId: string, progress?: number) {
   }));
   if (!reached) return;
   sfx.pickup();
-  toast('info', m.kind === 'main' ? 'Objective complete!' : 'Kuha Challenge progress!', o.text);
+  toast('info', m.kind === 'main' ? 'Objective complete!' : m.kind === 'side' ? `${m.title}` : 'Kuha Challenge progress!', o.text);
   checkMissionDone(missionId);
   emit({ type: 'objective', missionId, objId });
 }
@@ -106,6 +106,7 @@ function checkMissionDone(missionId: string) {
       useSave.getState().update((s) => ({ piso: s.piso + (def.reward!.piso ?? 0), liwanag: s.liwanag + (def.reward!.liwanag ?? 0) }));
     }
     if (m.kind === 'challenge') toast('reward', `Kuha Challenge: ${m.title}`, 'Nagawa mo!');
+    if (m.kind === 'side') toast('reward', `Side mission: ${m.title}`, def?.reward?.piso ? `Tapos na! +₱${def.reward.piso}` : 'Tapos na!');
   }
 }
 
@@ -216,7 +217,7 @@ export function activeZones(): { id: string; zone: Zone }[] {
     if (m.done || m.failed) continue;
     for (const o of m.objectives) {
       const d = objDef(m.id, o.id);
-      if (!o.done && d?.kind === 'placeInZone' && m.kind === 'main') out.push({ id: `${m.id}:${o.id}`, zone: d.zone });
+      if (!o.done && d?.kind === 'placeInZone' && m.kind !== 'challenge') out.push({ id: `${m.id}:${o.id}`, zone: d.zone });
     }
   }
   return out;

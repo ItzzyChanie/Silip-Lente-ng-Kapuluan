@@ -92,6 +92,8 @@ export interface FluidDef {
   lowFlag?: string;
   /** Deep water / lava send the player back to the last checkpoint. */
   hazard: boolean;
+  /** Hazard only, not drawn (e.g. under a scenery sea plane at the same level). */
+  hidden?: boolean;
 }
 
 export interface RideStop {

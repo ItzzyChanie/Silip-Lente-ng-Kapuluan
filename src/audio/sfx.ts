@@ -23,6 +23,13 @@ export function audio() {
   return { ctx, out: master! };
 }
 
+/** The audio context, only if it already exists and is running (never creates one). */
+export function audioIfRunning() {
+  if (!ctx || ctx.state !== 'running') return null;
+  master!.gain.value = useSettings.getState().sfxVolume;
+  return { ctx, out: master! };
+}
+
 /** Call from any user gesture so audio is allowed to start. */
 export function unlockAudio() {
   try {

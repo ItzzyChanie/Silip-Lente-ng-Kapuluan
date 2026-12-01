@@ -27,45 +27,81 @@ import {
   waitFor,
   trySnap,
   look,
+  tpG,
 } from '../lib/worldHarness.mjs';
 
 export async function intramuros() {
   await start('intramuros');
   await shot('intramuros-start');
-  await tp([-27, 0.3, -33.5], 0, -0.2);
+  // Hidden Tarsi on the west beach.
+  await tpG(-133, 41.8, 0, -0.2);
   await tap('KeyE');
   await sleep(600);
-  check(await S(() => { const s = window.__silip.save.getState(); const sv = s.slots[s.active]; return !!sv?.levels?.intramuros?.tarsiFound; }), 'intramuros: found the hidden Tarsi (+₱50, saved)');
-  await tp([8, 0.3, 18.3], 0, -0.05);
+  check(await S(() => { const s = window.__silip.save.getState(); const sv = s.slots[s.active]; return !!sv?.levels?.intramuros?.tarsiFound; }), 'intramuros: found the hidden Tarsi on the west beach');
+  // 1. The moat: place the old drawbridge photo at the Puerta Real.
+  await tpG(8, 106.8, 0, -0.05);
   await tap('KeyE');
-  await sleep(800);
-  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'intramuros: picked up the drawbridge poster');
-  await tp([0, 0.3, 15.2], 0, -0.3);
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'intramuros: picked up the old drawbridge photo');
+  await tpG(0, 103.2, 0, -0.3);
   await place();
   await shot('intramuros-drawbridge');
   await S(() => (window.__silip.playerState.pitch = 0));
-  await walk(3800);
-  check(await objDone('main', 'enter'), `intramuros: walked over the drawbridge into the city (${JSON.stringify(await pos())})`);
-  await tp([18, 0.3, -14], 0, -0.15);
+  await walkUntil(() => window.__silip.playerState.position.z < 68, 12000);
+  check(await objDone('main', 'enter'), `intramuros: walked over the drawbridge through the Puerta Real (${JSON.stringify(await pos())})`);
+  // Ramp up to the wall walk (a viewpoint).
+  await tpG(-98, 36, Math.PI, 0);
+  await walkUntil(() => window.__silip.playerState.position.y > 6.8, 9000);
+  await S(() => (window.__silip.playerState.yaw = Math.PI / 2));
+  await walkUntil(() => window.__silip.playerState.position.x < -102, 2000);
+  let p = await pos();
+  check(p.y > 6.8, `intramuros: walked up the rampa onto the city wall (${JSON.stringify(p)})`);
+  // 2. Don Tomas + the fountain.
+  await tpG(-6, -9.6, 0, 0, 0.6);
+  await talkThrough();
+  check(await objDone('main', 'tomas'), 'intramuros: talked to Don Tomas');
+  await tpG(25, 40, 0, -0.3);
   await snap();
-  await tp([0, 0.3, -6], 0, -0.15);
+  await tpG(0, -10, 0, -0.3, 0.6);
   await selectByTag('fountain');
   await place();
-  check(await objDone('main', 'fountain'), 'intramuros: fountain restored on the pedestal');
+  check(await objDone('main', 'fountain'), 'intramuros: the Plaza San Luis fountain now stands on the Plaza de Roma pedestal');
   await shot('intramuros-fountain');
-  await tp([5, 0.3, -7.6], 0, 0);
-  await talkThrough();
-  check(await objDone('main', 'tess'), 'intramuros: talked to Ate Tess');
-  await tp([-24, 0.3, -8], 0, 0);
+  // 3. Copy the 9 m gate-tower stairs onto the Baluarte de Santa Barbara.
+  await tpG(-10, 54, Math.PI, 0.05);
   await snap();
-  await tp([6, 0.3, -18.55], 0, 0);
+  await tpG(-92, -110, 0, 0.05);
   await selectByTag('stairs');
   await place();
-  await walk(5500);
-  const p = await pos();
-  check(p.y > 5.8, `intramuros: climbed the copied staircase onto the bastion (y=${p.y})`);
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < -131, 8000);
+  p = await pos();
+  check(p.y > 8.6 && (await objDone('main', 'bastion')), `intramuros: climbed the copied stairs onto the bastion (${JSON.stringify(p)})`);
   await shot('intramuros-bastion');
-  await finish('intramuros', [0, 6.6, -41.5]);
+  // Side mission: Mga Yapak ni Rizal.
+  await tpG(-60, -110, 0, 0.05);
+  await snap();
+  await tpG(-65, -84, 0, 0.12);
+  await snap();
+  await tpG(0, -14, 0, 0.18, 0.6);
+  await snap();
+  await tpG(36, 30, -Math.PI / 2, 0.12);
+  await snap();
+  check((await objDone('yapak', 'shrine')) && (await objDone('yapak', 'gate')) && (await objDone('yapak', 'cathedral')) && (await objDone('yapak', 'agustin')), "intramuros: photographed the four places on Rizal's footsteps");
+  await tpG(-16, -32.2, 0, -0.05, 0.6);
+  await tap('KeyE');
+  await sleep(900);
+  await tpG(106, 15, 0, -0.15, 7.4);
+  await place();
+  check(await objDone('yapak', 'garita'), 'intramuros: restored the crumbled garita with the old photo (side mission done)');
+  // Challenges: the kalesa horse + the barko on the Pasig.
+  await tpG(-20, -20, Math.PI / 2, -0.05);
+  await snap();
+  await tpG(30, -95, 0, -0.08, 7.4);
+  await snap();
+  check(await objDone('kabayo', 'k'), 'intramuros: photographed a kalesa horse');
+  check(await objDone('barko', 'b'), 'intramuros: photographed the barko on the Pasig from the wall');
+  await finish('intramuros', [-92, 9.6, -136.5]);
 }
 
 export async function banaue() {
@@ -143,7 +179,7 @@ export async function bohol() {
   await selectLast();
   await place();
   check(await objDone('main', 'boulder'), 'bohol: boulder carved away');
-  await walk(3500);
+  await walkUntil(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'main')?.objectives.find((o) => o.id === 't2')?.done, 8000);
   check(await objDone('main', 't2'), `bohol: reached the cave tarsier (${JSON.stringify(await pos())})`);
   await shot('bohol-cave');
   await tp([20, 0.3, 37.5], 0, 0);

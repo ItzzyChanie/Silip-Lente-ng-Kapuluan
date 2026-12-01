@@ -69,6 +69,22 @@ function build() {
 export const mayon: LevelDef = {
   id: 'mayon',
   name: 'Bulkang Mayon',
+  places: [
+    { id: 'baryo', name: 'Baryo', icon: 'house', pos: [0, 6, 34], view: [0, 4, 50] },
+    { id: 'lava', name: 'Daloy ng Lava', icon: 'star', pos: [2, 4, 9], desc: 'Mainit! Huwag tumapak.', view: [2, 6, 26] },
+    { id: 'kamalig', name: 'Kamalig', icon: 'house', pos: [-20, 8.5, -13] },
+    { id: 'punso', name: 'Punso ng Nuno', icon: 'nature', pos: [-14, 3.2, -6.5], desc: 'Magsabi ng Tabi-tabi po (E) bago kunan!' },
+    { id: 'mataas', name: 'Mataas na Lupa', icon: 'viewpoint', pos: [29, 8, -14], travel: [29, 3.4, -10] },
+    { id: 'evac', name: 'Evacuation Center', icon: 'hall', pos: [30, 11, -22], desc: 'Ligtas na lugar para sa lahat', view: [14, 6, -2] },
+  ],
+  welcome: {
+    title: 'Bulkang Mayon',
+    subtitle: 'Ang Perpektong Bulkan · Albay',
+    about: 'Ang Bulkang Mayon sa Albay ay kilala sa halos perpektong hugis nito. Pumuputok ito! Kailangang makarating ang lahat sa Evacuation Center.',
+    goal: 'Gumawa ng ligtas na daan sa ibabaw ng lava at makarating sa Evacuation Center.',
+    steps: ['Kausapin si Kapitan Celso.', 'Gamitin ang mga litrato para tumawid sa lava; huwag tumapak dito.', 'Igalang ang Nuno sa punso: Tabi-tabi po muna (E) bago kumuha ng litrato.'],
+    landmarks: ['baryo', 'lava', 'punso', 'evac'],
+  },
   lighting: 'sunset',
   spawn: { pos: [0, 0.4, 40], yaw: 0 },
   build,

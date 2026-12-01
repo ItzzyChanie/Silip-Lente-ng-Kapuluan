@@ -113,6 +113,22 @@ const KAPRE = { ...NPC_OUTFITS.kutsero, skin: 0x5a3a28, hair: 0x1a1a1a, shirt: 0
 export const underground: LevelDef = {
   id: 'underground',
   name: 'Underground River',
+  places: [
+    { id: 'sabang', name: 'Sabang Beach', icon: 'water', pos: [0, 4, 45], view: [0, 3, 54] },
+    { id: 'daungan', name: 'Daungan ng Bangka', icon: 'boat', pos: [0, 5, 28], desc: '[E] Sumakay sa bangka ni Mang Islaw', view: [6, 3, 40] },
+    { id: 'bunganga', name: 'Bunganga ng Kweba', icon: 'fort', pos: [0, 16, 12], view: [0, 4, 34] },
+    { id: 'kuweba', name: 'Malaking Kuweba', icon: 'fort', pos: [-12, 12, -80], desc: 'Madilim! Gamitin ang Flash lens.' },
+    { id: 'lawa', name: 'Lawa sa Kweba', icon: 'water', pos: [-29, 3, -86], minor: true },
+    { id: 'balete', name: 'Puno ng Balete', icon: 'nature', pos: [13, 15, -98], desc: 'Dito nakatira ang Kapre', view: [0, 3, -80] },
+  ],
+  welcome: {
+    title: 'Underground River',
+    subtitle: 'Puerto Princesa · Palawan',
+    about: 'Ang Underground River sa Palawan ay isang mahabang ilog sa loob ng kweba ng apog. Madilim sa loob, kaya kailangan mo ng liwanag. May Kapre na nagbabantay sa dulo!',
+    goal: 'Sumakay sa bangka papasok sa kweba, dalhin ang liwanag sa dilim, at kausapin ang Kapre ng Balete.',
+    steps: ['Sumakay sa bangka ni Mang Islaw sa Daungan (E).', 'Kumuha ng litrato sa liwanag ng araw gamit ang Flash lens at ilagay ito sa madilim na kweba.', 'Hanapin ang Puno ng Balete at kausapin ang Kapre.'],
+    landmarks: ['daungan', 'bunganga', 'kuweba', 'balete'],
+  },
   lighting: 'cave',
   spawn: { pos: [0, 0.4, 50], yaw: 0 },
   build,

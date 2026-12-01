@@ -64,6 +64,21 @@ function build() {
 export const boracay: LevelDef = {
   id: 'boracay',
   name: 'Boracay Sunset',
+  places: [
+    { id: 'white_beach', name: 'White Beach', icon: 'water', pos: [0, 4, 36], view: [0, 4, 52] },
+    { id: 'tindahan', name: 'Tindahan ni Ate Joy', icon: 'shop', pos: [-22, 6.5, 36] },
+    { id: 'postcard', name: 'Postcard Stand', icon: 'photo', pos: [-14, 4.2, 30], desc: '[E] Kunin ang postcard ng paglubog ng araw' },
+    { id: 'sandbar', name: 'Sandbar', icon: 'nature', pos: [0, 3, -2], desc: 'Lumilitaw kapag mababa ang tubig (low tide)' },
+    { id: 'isla', name: "Willy's Rock", icon: 'viewpoint', pos: [8, 15, -38], desc: 'Nandito ang Liwanag Portal', view: [0, 5, 14] },
+  ],
+  welcome: {
+    title: 'Boracay',
+    subtitle: 'White Beach · Aklan',
+    about: 'Ang Boracay ay sikat sa puting buhangin at magandang paglubog ng araw. Mataas ang tubig ngayon, kaya hindi ka makatawid papunta sa batong isla!',
+    goal: "Pababain ang tubig gamit ang postcard ng paglubog ng araw at umakyat sa Willy's Rock.",
+    steps: ['Kunin ang postcard ng paglubog ng araw sa Postcard Stand (E).', 'Ilagay ang postcard: magiging hapon at bababa ang tubig (low tide).', "Lakarin ang sandbar papunta sa Willy's Rock at umakyat sa portal."],
+    landmarks: ['white_beach', 'postcard', 'sandbar', 'isla'],
+  },
   lighting: 'noon',
   spawn: { pos: [0, 0.4, 50], yaw: 0 },
   build,

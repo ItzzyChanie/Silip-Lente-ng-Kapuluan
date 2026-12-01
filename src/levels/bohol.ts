@@ -71,6 +71,22 @@ function build() {
 export const bohol: LevelDef = {
   id: 'bohol',
   name: 'Chocolate Hills',
+  places: [
+    { id: 'lawa', name: 'Lawa', icon: 'water', pos: [0, 3, -17], minor: true },
+    { id: 'isla', name: 'Isla ng Tarsier', icon: 'nature', pos: [0, 5, -16], desc: 'May batang tarsier na naiwan dito', view: [0, 4, 8] },
+    { id: 'laruan', name: 'Laruang Tulay', icon: 'photo', pos: [0, 4, 22], desc: 'Kunan gamit ang Zoom lens, tapos ilagay nang malaki!', view: [0, 3, 32] },
+    { id: 'kubo', name: 'Kubo ni Ranger Liza', icon: 'house', pos: [20, 7.5, 30], view: [8, 3, 40] },
+    { id: 'kweba', name: 'Kweba', icon: 'fort', pos: [-30, 9, -11], desc: 'Nakaharang ang malaking bato', view: [-20, 4, 6] },
+    { id: 'bato', name: 'Mataas na Bato', icon: 'climb', pos: [24, 6, 2], minor: true },
+  ],
+  welcome: {
+    title: 'Chocolate Hills',
+    subtitle: 'Tahanan ni Tarsi · Bohol',
+    about: 'Ang Chocolate Hills ng Bohol ay daan-daang burol na kulay tsokolate kapag tag-araw. Dito nakatira ang mga tarsier, at tatlong batang tarsier ang naiwan sa mahirap na lugar!',
+    goal: 'Iligtas ang tatlong batang tarsier gamit ang Zoom lens, tapos pumasok sa Liwanag Portal.',
+    steps: ['Kausapin si Ranger Liza sa kubo niya.', 'Kunan ang laruang tulay gamit ang Zoom (scroll) at ilagay ito nang malaki papunta sa isla.', 'Alisin ang bato sa kweba at gumawa ng hagdan papunta sa mataas na bato.'],
+    landmarks: ['laruan', 'isla', 'kweba', 'kubo'],
+  },
   lighting: 'morning',
   spawn: { pos: [0, 0.4, 40], yaw: 0 },
   build,

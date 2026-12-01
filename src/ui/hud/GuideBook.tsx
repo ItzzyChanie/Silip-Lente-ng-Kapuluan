@@ -64,7 +64,7 @@ export function EntryBanner() {
   return (
     <AnimatePresence>
       {banner && (
-        <motion.div key={banner.key} className="pointer-events-none absolute inset-x-0 top-[18%] z-20 flex flex-col items-center" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+        <motion.div key={banner.key} className="pointer-events-none absolute inset-x-0 top-[30%] z-20 flex flex-col items-center" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
           <p className="font-display text-5xl font-extrabold text-white drop-shadow-[0_3px_0_rgba(43,33,24,0.9)]" style={{ WebkitTextStroke: '2px #2b2118' }}>
             {banner.title}
           </p>

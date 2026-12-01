@@ -78,6 +78,23 @@ function build() {
 export const manila: LevelDef = {
   id: 'manila',
   name: 'Manila: Jeepney Rush',
+  places: [
+    { id: 'sakayan', name: 'Sakayan ng Jeep', icon: 'terminal', pos: [4, 6, 60], desc: '[E] Sumakay sa jeep ni Mang Kanor', view: [10, 3, 72] },
+    { id: 'pasig', name: 'Ilog Pasig', icon: 'water', pos: [0, 3, -2], desc: 'Walang tulay! Gumawa ng daan.', view: [0, 5, 22] },
+    { id: 'arko', name: 'Arko ng Alaala', icon: 'gate', pos: [0, 10, -14] },
+    { id: 'harang', name: 'Harang sa Daan', icon: 'star', pos: [0, 5, -66], minor: true },
+    { id: 'plaza', name: 'Plaza ng Pasko', icon: 'plaza', pos: [0, 7, -120], desc: 'Nandito si Lola Remy at ang Liwanag Portal', view: [0, 4, -96] },
+    { id: 'parol', name: 'Higanteng Parol', icon: 'star', pos: [-14, 13, -112] },
+    { id: 'poster', name: 'Lumang Larawan ng Arko', icon: 'photo', pos: [6, 4.2, -106], minor: true, desc: '[E] Kunin ang litrato ni Lola (1965)' },
+  ],
+  welcome: {
+    title: 'Maynila',
+    subtitle: 'Jeepney Rush · Ang Huling Biyahe',
+    about: 'Ito ang huling biyahe: ang Maynila, puno ng jeep, gusali at ilaw ng Pasko. Hinihintay ka ni Lola Remy sa Plaza ng Pasko para tapusin ang album.',
+    goal: 'Sumakay sa jeep ni Mang Kanor, gumawa ng daan sa ibabaw ng Ilog Pasig at sa mga harang, at makarating kay Lola Remy.',
+    steps: ['Sumakay sa jeep sa Sakayan (E). Puwede kang kumuha at maglagay ng litrato habang umaandar!', 'Kapag huminto ang jeep, gumawa ng daan: tulay sa ilog, alisin ang harang.', 'Kausapin si Lola Remy sa Plaza ng Pasko at pumasok sa portal.'],
+    landmarks: ['sakayan', 'pasig', 'arko', 'plaza'],
+  },
   lighting: 'sunset',
   spawn: { pos: [0, 0.4, 64], yaw: 0 },
   build,

@@ -10,14 +10,39 @@ import { buildPalm } from '@/models/nature';
 import { buildConcreteHouse } from '@/models/houses';
 import type { DecorDef } from '@/terrain/Decor';
 import type { SceneryDef } from '@/terrain/Scenery';
-import type { LevelDef } from '../types';
+import type { LevelDef, PlaceDef } from '../types';
 import { buildLobby } from './town';
 import { LOBBY_LIFE, LOBBY_TRAFFIC } from './life';
-import { LOOKOUT, PADDIES, RIVER_X, SEA_Y, lobbyH, lobbyTerrain, riverWaterY } from './terrain';
+import { LOOKOUT, LOOKOUT_TOP, PADDIES, RIVER_X, SEA_Y, lobbyH, lobbyTerrain, riverWaterY } from './terrain';
 
 export { LOBBY_SPOTS } from './spots';
 
 const inPlaza = (x: number, z: number) => Math.abs(x) < 29 && Math.abs(z) < 27;
+
+const g = (x: number, z: number, h: number): [number, number, number] => [x, lobbyH(x, z) + h, z];
+
+/** Lobby location registry (labels, map, Gabay). */
+const places: PlaceDef[] = [
+  { id: 'terminal', name: 'Jeepney Terminal', icon: 'terminal', pos: g(0, 38, 6.5), desc: '[E] Kausapin si Mang Kanor: sumakay papunta sa ibang lugar', view: g(0, 14, 3) },
+  { id: 'store', name: 'Sari-sari Store (Shop)', icon: 'shop', pos: g(32, -14, 6), desc: '[E] Mamili ng skins, damit at film' },
+  { id: 'studio', name: 'Photo Studio (Customize)', icon: 'photo', pos: g(30, 16, 7), desc: '[E] Ayusin ang itsura mo at ng kamera' },
+  { id: 'church', name: 'Simbahan (Save & Story)', icon: 'church', pos: g(0, -54, 20), desc: '[E] Mag-save at basahin ang album ni Lola', view: g(0, -14, 4) },
+  { id: 'board', name: 'Bulletin Board (Daily Missions)', icon: 'star', pos: g(-12, 12, 4.5), desc: '[E] Tingnan ang mga gawain ngayong araw' },
+  { id: 'gallery', name: 'Album Gallery', icon: 'museum', pos: g(-30, 16, 7), desc: '[E] Tingnan ang mga litrato mo' },
+  { id: 'workshop', name: "Lola's Workshop (Upgrades)", icon: 'hall', pos: g(-30, -22, 7), desc: '[E] I-upgrade ang kamera gamit ang Liwanag' },
+  { id: 'plaza', name: 'Plaza Silip', icon: 'plaza', pos: g(0, 0, 6), desc: 'Ang gitna ng bayan', view: g(0, 30, 6) },
+  { id: 'court', name: 'Basketball Court', icon: 'star', pos: g(-46, -2, 5), minor: true },
+  { id: 'palengke', name: 'Palengke', icon: 'market', pos: g(-25, 62, 5.5), desc: 'Palengke ng bayan' },
+  { id: 'carinderia', name: 'Carinderia & Videoke', icon: 'shop', pos: g(-48, 70, 5.5), minor: true },
+  { id: 'school', name: 'Paaralan', icon: 'school', pos: g(100, 14, 11) },
+  { id: 'barangay', name: 'Barangay Hall', icon: 'hall', pos: g(84, -28, 7.5) },
+  { id: 'gas', name: 'Gasolinahan', icon: 'shop', pos: g(112, 60, 7), minor: true },
+  { id: 'lookout', name: 'Lookout Tower', icon: 'viewpoint', pos: [LOOKOUT.x, LOOKOUT_TOP + 7, LOOKOUT.z], desc: 'Akyatin para matanaw ang buong bayan', travel: [LOOKOUT.x, LOOKOUT_TOP + 3.2, LOOKOUT.z - 2.5], view: g(40, -40, 8) },
+  { id: 'river', name: 'Ilog', icon: 'water', pos: g(RIVER_X, 0, 4), desc: 'May tulay na bato at agos' },
+  { id: 'bridge', name: 'Tulay na Bato', icon: 'climb', pos: [RIVER_X, lobbyH(RIVER_X - 14, 46) + 5, 46], minor: true },
+  { id: 'paddies', name: 'Palayan', icon: 'nature', pos: g(-110, -40, 6), desc: 'Hagdan-hagdang palayan at kalabaw' },
+  { id: 'coast', name: 'Dalampasigan', icon: 'water', pos: g(20, 100, 5), desc: 'Mga bangka, lambat at pier', view: g(20, 80, 4) },
+];
 
 const decor: DecorDef[] = [
   { kind: 'tuft', density: 55, on: ['grass', 'grassDark', 'dryGrass'], maxSlope: 0.9, colors: [0xffffff, 0xe8f4c8, 0xd8e8b0] },
@@ -84,6 +109,15 @@ export const lobby: LevelDef = {
   spawn: { pos: [0, 0.4, 30], yaw: 0 },
   camera: 'third',
   hub: true,
+  places,
+  welcome: {
+    title: 'Nasa LOBBY ka: Plaza Silip',
+    subtitle: 'Ang bayan ni Lola Remy',
+    about: 'Ito ang Plaza Silip, ang bayan kung saan ka magsisimula at babalik pagkatapos ng bawat paglalakbay. Dito ka mamimili, mag-a-upgrade ng kamera, at sasakay ng jeep papunta sa iba\'t ibang lugar ng Pilipinas.',
+    goal: 'Pumunta sa Jeepney Terminal at sumakay papuntang Intramuros!',
+    steps: ['Maglakad gamit ang WASD, tumingin gamit ang mouse.', 'Kausapin si Lola Remy sa harap ng Simbahan (E).', 'Sundan ang mga pangalan sa ibabaw ng gusali papunta sa Jeepney Terminal. H = Gabay, M = Mapa.'],
+    landmarks: ['terminal', 'church', 'plaza', 'lookout'],
+  },
   build: buildLobby,
   terrain: lobbyTerrain,
   decor,

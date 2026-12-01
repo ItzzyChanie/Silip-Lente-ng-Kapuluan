@@ -42,6 +42,24 @@ export const DIALOGUES: Record<string, DialogueScript> = {
       { id: 'd', speaker: 'Don Tomas', color: '#8a5a3a', text: 'At kung may oras ka, sundan mo ang mga yapak ni Rizal mula sa Fuerte. Bawat lugar na dinaanan niya ay may kuwento.' },
     ],
   },
+  'tomas-fuente': {
+    id: 'tomas-fuente',
+    nodes: [
+      { id: 'a', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Ang fuente, iho! Nasa Plaza San Luis ang kapareho, sa tapat ng San Agustin Church. Sundan mo lang ang ilaw.' },
+      { id: 'b', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Kunan mo nang buo, tapos humarap ka sa kumikinang na bilog sa pedestal at ilagay ang litrato.' },
+    ],
+  },
+  'tomas-salamat': {
+    id: 'tomas-salamat',
+    nodes: [
+      { id: 'a', speaker: 'Don Tomas', color: '#8a5a3a', text: '¡Magnífico! Bumalik ang fuente ng Plaza de Roma! Ang galing mo, iho. Salamat sa litrato!' },
+      { id: 'b', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Ngayon, ang Liwanag Portal: nasa ibabaw ng Baluarte de Santa Barbara sa Fort Santiago. Tandaan: kasing-taas nito ang Torre ng Puerta Real.' },
+    ],
+  },
+  'tomas-tapos': {
+    id: 'tomas-tapos',
+    nodes: [{ id: 'a', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Buhay na ulit ang Intramuros dahil sa iyo. Bumalik ka kahit kailan, iho. ¡Hasta luego!' }],
+  },
   tess: {
     id: 'tess',
     nodes: [

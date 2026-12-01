@@ -15,6 +15,8 @@ import type { NpcDef } from './npcTypes';
 import { registerInteractable } from '@/engine/interact';
 import { registerPoi } from '@/engine/pois';
 import { npcLive } from '@/game/guidance';
+import { claimTalkReward, npcMarker, talkState } from '@/game/talkStates';
+import { useMissions } from '@/store/missionStore';
 import { playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from '@/engine/playerState';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { sfx } from '@/audio/sfx';
@@ -57,10 +59,13 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
       if (npcLive.get(def.id) === pos) npcLive.delete(def.id);
     };
   }, [def]);
+  // Marker follows the mission state ("!" → nothing / "✓" once their task is done).
+  const missions = useMissions((m) => m.missions);
+  const marker = useMemo(() => npcMarker(def), [def, missions]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!def.marker) return;
+    if (!marker || marker === '✓') return;
     return registerPoi({ id: `npc:${def.id}`, pos: ipos, kind: 'npc', label: def.name });
-  }, [def, ipos]);
+  }, [def, ipos, marker]);
 
   // Interaction (E): face the player, say the line, trigger the action.
   useEffect(() => {
@@ -75,19 +80,23 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
         rig.playEmote('wave');
         sfx.select();
         const it = def.interact!;
+        // Condition-based talk: what they say depends on what's done.
+        const ts = talkState(def);
         emit({ type: 'talk', npcId: def.id });
         const ui = usePhotoUI.getState();
         if (ui.selected !== null) {
           const held = session.photos.get(ui.slots[ui.selected]?.id ?? '');
           if (held) emit({ type: 'deliver', npcId: def.id, tags: held.tags });
         }
-        if (it.dialogue && onAction) {
-          useDialogue.getState().start(resolveDialogue(it.dialogue), (action) => onAction(action, def));
+        if (ts) claimTalkReward(def, ts);
+        const dialogue = ts ? ts.dialogue : it.dialogue;
+        if (dialogue) {
+          useDialogue.getState().start(resolveDialogue(dialogue), (action) => onAction?.(action, def));
           return;
         }
         s.speaking = true;
         s.bubbleT = 3.5;
-        setBubble(it.line);
+        setBubble(ts?.line ?? it.line);
         if (it.action) onAction?.(it.action, def);
       },
     });
@@ -183,8 +192,8 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
                 <div className="absolute -bottom-[9px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-ink/80 bg-white" />
               </div>
             )}
-            {def.marker && !bubble && (
-              <div className="animate-bounce font-display text-3xl font-extrabold text-jeep-yellow [-webkit-text-stroke:2px_#2a1f1a]">{def.marker}</div>
+            {marker && !bubble && (
+              <div className="animate-bounce font-display text-3xl font-extrabold text-jeep-yellow [-webkit-text-stroke:2px_#2a1f1a]">{marker}</div>
             )}
             {def.nameTag && (
               <div className="whitespace-nowrap rounded-full border-2 border-ink/70 bg-ink/70 px-2 py-0.5 font-display text-xs font-bold text-white">{def.name}</div>

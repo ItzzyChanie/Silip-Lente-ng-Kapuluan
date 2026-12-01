@@ -11,6 +11,22 @@ export type NpcRoutine =
   /** Run around a circle (kids playing). */
   | { kind: 'circle'; center: [number, number]; radius: number; speed: number };
 
+/** One condition-based talk state (see game/talkStates). */
+export interface NpcTalkState {
+  /** Id for one-time rewards. */
+  id?: string;
+  /** All of these ("mission:objective" or "mission") must be done... */
+  done?: string[];
+  /** ...and none of these. */
+  notDone?: string[];
+  /** Dialogue script to play, or a single line. */
+  dialogue?: string;
+  line?: string;
+  /** Marker above the NPC in this state (undefined = default). */
+  marker?: '!' | '?' | '✓' | null;
+  reward?: { piso?: number };
+}
+
 export interface NpcDef {
   id: string;
   name: string;
@@ -28,4 +44,6 @@ export interface NpcDef {
   nameTag?: boolean;
   /** Size multiplier (the Kapre is a giant). */
   scale?: number;
+  /** Condition-based talk (first matching state wins). */
+  talk?: NpcTalkState[];
 }

@@ -26,6 +26,11 @@ export const INTRAMUROS_NPCS: NpcDef[] = [
     nameTag: true,
     chatter: ['Buenos días! Nawala ang fuente ng plaza...', 'Ang Fuerte de Santiago, puntahan mo!'],
     interact: { prompt: 'Kausapin si Don Tomas', line: 'Buenos días, iho!', dialogue: 'tomas' },
+    talk: [
+      { id: 'done', done: ['main:bastion'], dialogue: 'tomas-tapos', marker: '✓' },
+      { id: 'salamat', done: ['main:fountain'], dialogue: 'tomas-salamat', marker: null, reward: { piso: 50 } },
+      { id: 'fuente', done: ['main:tomas'], dialogue: 'tomas-fuente', marker: null },
+    ],
   },
   { id: 'guardia-1', name: 'Guardia Civil', outfit: GUARDIA, pos: [4.5, iH(4.5, 74), 74], yaw: Math.PI, routine: { kind: 'idle' }, nameTag: true, chatter: ['Alto! ...Ah, ikaw pala. Pasok.', 'Bantay ako ng Puerta Real.'] },
   { id: 'guardia-2', name: 'Guardia Civil', outfit: GUARDIA, pos: [-59, iH(-59, -95), -95], yaw: 0, routine: { kind: 'idle' }, nameTag: true, chatter: ['Ito ang Fuerte de Santiago.', 'Dito ikinulong si Dr. José Rizal bago siya binaril sa Bagumbayan.'] },

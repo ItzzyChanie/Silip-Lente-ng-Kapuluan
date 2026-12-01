@@ -24,6 +24,7 @@ import { equippedNow } from '@/game/cosmetics';
 import { applyFrame } from './frames';
 import { withoutRemoved } from '@/game/levelScript';
 import { nunoBlocksSnap, nunoState } from '@/game/Nuno';
+import { captureWhole, pickSlot } from './slots';
 import { worldFrustum } from './frustum';
 import { inDaylight } from '@/game/LightSystems';
 import { subjectTagsIn } from '@/life/subjects';
@@ -125,6 +126,8 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   // Geometry is captured in the background while the print animation plays.
   // Animals / people in frame (not world pieces) still tag the photo.
   const subjectTags = subjectTagsIn(worldFrustum(params, camWorld), new THREE.Vector3().setFromMatrixPosition(camWorld), lens.range);
+  // Missing Object Slots: remember whole objects they need (unclipped).
+  photo.whole = captureWhole(camWorld, params);
   photo.ready = capturePieces(world.pieces, camWorld, params, lastStats.capture).then((pieces) => {
     photo.pieces = pieces;
     const tags = new Set<string>(subjectTags);
@@ -239,6 +242,13 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
   camera.updateMatrixWorld();
   const camWorld = camera.matrixWorld.clone();
   lastStats.placeCam = camWorld.toArray();
+  // Facing a Missing Object Slot with its object in the photo: place only that object.
+  const slotPick = double ? null : pickSlot(placing, camWorld);
+  if (slotPick && 'incomplete' in slotPick) {
+    sfx.error();
+    toast('warning', `Hindi buo ang ${slotPick.incomplete} sa litrato.`, 'Subukan ulit: dapat kita ang buong bagay sa litrato.');
+    return false;
+  }
   const player = { pos: playerState.position.clone(), yaw: playerState.yaw, pitch: playerState.pitch };
   const mirror = ui.lens === 'mirror';
   const epoch = session.epoch;
@@ -254,7 +264,7 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
     try {
       await placing.ready;
       const current = world.pieces;
-      const res = await placePhoto(placing, camWorld, current, mirror, lastStats.place);
+      const res = slotPick ? { pieces: [...current, ...slotPick.pieces], added: slotPick.pieces } : await placePhoto(placing, camWorld, current, mirror, lastStats.place);
       if (session.epoch !== epoch) return; // level changed meanwhile
       session.push({ pieces: current, player, photo: placing, slot });
       session.trackPieces(res.pieces);

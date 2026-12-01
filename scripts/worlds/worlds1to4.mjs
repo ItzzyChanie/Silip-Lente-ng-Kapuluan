@@ -66,6 +66,15 @@ export async function intramuros() {
   await selectByTag('fountain');
   await place();
   check(await objDone('main', 'fountain'), 'intramuros: the Plaza San Luis fountain now stands on the Plaza de Roma pedestal');
+  const slotInfo = await S(() => {
+    const ps = window.__silip.world.pieces.filter((x) => x.name.startsWith('slot:'));
+    if (!ps.length) return { n: 0 };
+    ps.forEach((x) => x.geometry.computeBoundingBox());
+    const b = ps[0].geometry.boundingBox.clone();
+    ps.forEach((x) => b.union(x.geometry.boundingBox));
+    return { n: ps.length, only: ps.every((x) => x.tags.includes('fountain')), cx: +((b.min.x + b.max.x) / 2).toFixed(2), cz: +((b.min.z + b.max.z) / 2).toFixed(2), y0: +b.min.y.toFixed(2) };
+  });
+  check(slotInfo.n >= 1 && slotInfo.only && Math.abs(slotInfo.cx) < 0.2 && Math.abs(slotInfo.cz + 20) < 0.2 && Math.abs(slotInfo.y0 - 1.28) < 0.05, `intramuros: slot placement put ONLY the whole fountain on the pedestal (${JSON.stringify(slotInfo)})`);
   await shot('intramuros-fountain');
   // 3. Copy the 9 m gate-tower stairs onto the Baluarte de Santa Barbara.
   await tpG(-10, 54, Math.PI, 0.05);

@@ -38,6 +38,21 @@ export interface Photo {
   title?: string;
   /** Flash lens in daylight: placing it brings a light along. */
   flash?: boolean;
+  /** Whole objects wanted by open Missing Object Slots (see photo/slots). */
+  whole?: WholeObject[];
+}
+
+/** A whole (unclipped) object seen in a photo, kept for Missing Object Slots. World space. */
+export interface WholeObject {
+  name: string;
+  tags: string[];
+  geometry: THREE.BufferGeometry;
+  mat: MatKey;
+  collide: boolean;
+  castShadow: boolean;
+  /** Share of the object inside the photo (0..1), over `count` sampled vertices. */
+  visible: number;
+  count: number;
 }
 
 /** Lightweight photo info for UI stores. */

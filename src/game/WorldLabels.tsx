@@ -10,6 +10,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { playerState } from '@/engine/playerState';
 import { useMissions } from '@/store/missionStore';
+import { usePhotoUI } from '@/store/photoStore';
 import { useSettings } from '@/store/settingsStore';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import type { LevelDef, PlaceIcon } from '@/levels/types';
@@ -123,6 +124,7 @@ function portalNeeds() {
 
 export function WorldLabels({ level }: { level: LevelDef }) {
   const missions = useMissions((s) => s.missions);
+  const roll = usePhotoUI((s) => s.slots);
   const mode = useSettings((s) => s.labels);
   const colorblind = useSettings((s) => s.colorblind);
   const open = portalOpen();
@@ -135,6 +137,11 @@ export function WorldLabels({ level }: { level: LevelDef }) {
     }
     for (const o of openObjectives()) {
       const d = o.def;
+      // Where to get it: the source place becomes a 📷 target until the photo is in the roll.
+      if (d.from && 'tag' in d && d.tag && !usePhotoUI.getState().slots.some((m) => m.tags.includes(d.tag!))) {
+        const i = out.findIndex((x) => x.key.startsWith(`place:${d.from}:`));
+        if (i >= 0) out[i] = { ...out[i], key: `from:${o.missionId}:${d.id}`, icon: ICON.photo, name: `Kunan ang ${d.subject ?? d.tag} dito`, accent: ACCENT.photo, minor: false };
+      }
       if (d.kind === 'placeInZone') {
         const what = d.subject ?? (d.tag ? (placeById(level, d.tag)?.name ?? d.tag) : 'litrato');
         out.push({ key: `slot:${o.missionId}:${d.id}`, icon: colorblind ? '⬇️' : ICON.slot, name: `Ilagay dito ang litrato ng ${what}`, pos: new THREE.Vector3(d.zone.pos[0], d.zone.pos[1] + 2.6, d.zone.pos[2]), accent: ACCENT.slot });
@@ -151,7 +158,7 @@ export function WorldLabels({ level }: { level: LevelDef }) {
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, missions, open, colorblind]);
+  }, [level, missions, open, colorblind, roll]);
 
   const group = useMemo(() => new THREE.Group(), []);
   const labels = useMemo(() => specs.map((s) => new Label(s)), [specs]);

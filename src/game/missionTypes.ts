@@ -20,7 +20,17 @@ export type ObjectiveDef = ObjectiveGuide & (
   /** Take photos containing something with this tag. */
   | { id: string; kind: 'photograph'; text: string; tag: string; count?: number; lens?: string }
   /** Place a photo (optionally containing a tag) whose content lands in a zone. */
-  | { id: string; kind: 'placeInZone'; text: string; zone: Zone; tag?: string; allTags?: string[]; lens?: string }
+  | {
+      id: string;
+      kind: 'placeInZone';
+      text: string;
+      zone: Zone;
+      tag?: string;
+      allTags?: string[];
+      lens?: string;
+      /** Missing Object Slot: only the tagged object is placed, whole, set on the slot (zone.pos; base at y). */
+      slot?: { y?: number; yaw?: number; range?: number; minVisible?: number };
+    }
   /** Talk to an NPC while holding a photo with this tag. */
   | { id: string; kind: 'deliver'; text: string; npc: string; tag: string }
   /** Collect coins / orbs. */

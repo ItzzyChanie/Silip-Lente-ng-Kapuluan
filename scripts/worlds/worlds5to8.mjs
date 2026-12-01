@@ -9,6 +9,7 @@ import {
   check,
   tap,
   tp,
+  tpG,
   lens,
   idle,
   snap,
@@ -29,43 +30,99 @@ import {
   look,
 } from '../lib/worldHarness.mjs';
 
+/** Stand at a gap's viewpoint (slightly off, so the snap assist has work to do) holding its photo. */
+async function toGapView(id, dx = 0.3, dyaw = 0.04) {
+  await S(([id, dx, dyaw]) => {
+    const g = window.__silip;
+    const v = g.currentLevel().gaps.find((x) => x.id === id).view;
+    g.teleportPlayer({ x: v.pos[0] + dx, y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: v.pos[2] }, v.yaw + dyaw);
+    g.playerState.pitch = v.pitch;
+  }, [id, dx, dyaw]);
+  await sleep(900);
+}
+const pickPoster = async (id, label) => {
+  const [x, , z] = await S((id) => window.__silip.currentLevel().posters.find((q) => q.id === id).position, id);
+  await tpG(x - 1.6, z, -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', `${label}`);
+};
+
 export async function mayon() {
   await start('mayon');
   await shot('mayon-start');
-  await tp([0, 0.3, 9], 0, 0, 1500);
-  check((await pos()).z > 30, `mayon: stepping into lava sends you back (z=${(await pos()).z})`);
-  await tp([0, 0.3, 24], Math.PI, -0.2);
-  await snap();
-  await tp([0, 0.3, 17], 0, -0.2); // a few steps back from the edge: the photo's ground starts ~2 m ahead
-  await selectLast();
+  // The lahar sweeps you back to safe ground.
+  await tp([12, -2.6, 80], 0, 0, 1800);
+  let p = await pos();
+  check(p.y > -1, `mayon: wading into the lahar sends you back to safe ground (${JSON.stringify(p)})`);
+  // Gap 1: the bridge over the lahar channel.
+  await pickPoster('mayon-tulay', 'mayon: picked up the old photo of the bridge');
+  await toGapView('tulay');
   await place();
+  await sleep(600);
+  check(await flagOn('gap:tulay'), 'mayon: lahar bridge restored (gap 1, snap)');
   await S(() => (window.__silip.playerState.pitch = 0));
-  await walk(4200);
-  check(await objDone('main', 'lava1'), `mayon: walked over the copied road across the first lava flow (${JSON.stringify(await pos())})`);
-  await shot('mayon-lava1');
-  // Snapping the Nuno's mound without asking fogs the lens.
-  await tp([0.5, 0.3, -13], Math.PI / 2, -0.15);
+  await walkUntil(() => window.__silip.playerState.position.z < 64, 14000);
+  p = await pos();
+  check(p.z < 66 && p.y > -0.5, `mayon: crossed the lahar channel on the bridge (${JSON.stringify(p)})`);
+  // Gap 2: the road the lava buried.
+  await pickPoster('mayon-kalsada', 'mayon: picked up the postcard of the road');
+  await toGapView('kalsada');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:kalsada'), 'mayon: road over the lava restored (gap 2, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < 8, 14000);
+  p = await pos();
+  check(p.z < 10 && p.y > -0.5, `mayon: walked the road across the lava (${JSON.stringify(p)})`);
+  await shot('mayon-road');
+  // Cagsawa: snapping the belfry without asking fogs the lens (the punso is in frame).
+  await tpG(4, -2, -0.98, 0.1);
   const film0 = await S(() => window.__silip.photoUI.getState().film);
   await trySnap();
   const fog = await S(() => window.__silip.photoUI.getState().fogUntil - performance.now());
   check(fog > 25000 && (await S(() => window.__silip.photoUI.getState().film)) === film0 && (await flagOn('nuno_angry')), `mayon: the Nuno got angry: lens fogged ${Math.round(fog / 1000)}s, no film used`);
-  await shot('mayon-fog');
-  await S(() => window.__silip.photoUI.setState({ fogUntil: 0 })); // skip the 30 s wait in the test
-  await tp([-14, 0.3, -3.5], 0, 0);
+  await S(() => window.__silip.photoUI.setState({ fogUntil: 0 }));
+  const punso = await S(() => window.__silip.currentLevel().nuno.pos);
+  await tpG(punso[0] - 2.4, punso[2], -Math.PI / 2, 0);
   await tap('KeyE');
   await sleep(600);
   check(await objDone('main', 'nuno'), 'mayon: "Tabi-tabi po!" (the Nuno gave permission)');
-  await tp([2.8, 0.3, -13], Math.PI / 2, -0.15);
+  await tpG(4, -2, -0.98, 0.1);
   await snap();
-  await tp([5.2, 0.3, -13], -Math.PI / 2, -0.15);
-  await selectByTag('stairs');
+  check(await objDone('main', 'cagsawa'), 'mayon: photographed the Cagsawa belfry');
+  await shot('mayon-cagsawa');
+  // Side: Nonoy's dog at the ruins.
+  await tpG(40, -15, 0, 0);
+  await sleep(600);
+  check(await objDone('aso', 'hanap'), 'mayon: found Bantay at the ruins (side)');
+  // Gap 3: the church stairway.
+  await pickPoster('mayon-hagdan', 'mayon: picked up the old photo of the stairway');
+  await toGapView('hagdan', 0, 0.02);
   await place();
-  await S(() => (window.__silip.playerState.pitch = 0));
-  await walk(5000);
-  const p = await pos();
-  check(p.y > 3 && (await objDone('main', 'evac')), `mayon: crossed the second lava flow and climbed the kamalig stairs to the evacuation center (${JSON.stringify(p)})`);
-  await shot('mayon-evac');
-  await finish('mayon', [30, 3.6, -5.5]);
+  await sleep(600);
+  check(await flagOn('gap:hagdan'), 'mayon: church stairway restored (gap 3, snap)');
+  await S(() => { const g = window.__silip; const v = g.currentLevel().gaps.find((x) => x.id === 'hagdan').view; g.teleportPlayer({ x: 0, y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: v.pos[2] }, 0); g.playerState.pitch = 0; });
+  await sleep(600);
+  await walkUntil(() => window.__silip.playerState.position.y > 17.6, 30000);
+  p = await pos();
+  check(p.y > 17.6, `mayon: climbed the stairway to the church (${JSON.stringify(p)})`);
+  // Lola Iska gets the photo; Nonoy hears about Bantay.
+  const npc = (id) => S((id) => { const n = window.__silip.currentLevel().npcs.find((x) => x.id === id); return n.pos; }, id);
+  for (const [id, label] of [['iska', 'main'], ['nonoy', 'aso']]) {
+    const q = await npc(id);
+    await S(([x, y, z]) => { const g = window.__silip; g.teleportPlayer({ x, y: y + 0.3, z: z + 2.2 }, 0); g.playerState.pitch = -0.1; }, q);
+    await sleep(800);
+    if (label === 'main') await selectByTag('cagsawa_ruins');
+    await talkThrough();
+    await sleep(400);
+    if (label === 'aso') { await talkThrough(); await sleep(400); }
+  }
+  check(await objDone('main', 'lola'), 'mayon: gave Lola Iska the photo of Cagsawa');
+  check(await objDone('aso', 'balita'), 'mayon: told Nonoy that Bantay is safe (side done)');
+  await shot('mayon-church');
+  const goal = await S(() => window.__silip.currentLevel().goal.pos);
+  await finish('mayon', [goal[0], goal[1] + 0.3, goal[2] + 0.5]);
 }
 
 export async function underground() {

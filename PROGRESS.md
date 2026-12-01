@@ -230,7 +230,14 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   2 gaps — the boardwalk section over the ravine (old photo) and the collapsed middle of the hill stairway
   (postcard) — with a baby tarsier to rescue after each, and the portal on the deck. Side mission: Ang Kweba
   (swap the boulder for a photo of empty ground). Challenges: Higante, Maliit, Ang Burol, Matipid.
-- ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
+- ✅ **World 5: Bulkang Mayon** — rebuilt (`src/levels/mayon/`): the erupting volcano towers over the land
+  (smoke + glow), a barangay at the start, a deep lahar channel (new flowing-mud `lahar` fluid: sends you back
+  to safe ground), a lava flow across the road, the Cagsawa ruins (roofless belfry, church walls) with the Nuno's
+  mound in front of the belfry, and the church on the hill as the evacuation center. Timed main progression
+  through 3 gaps: the bridge the lahar swept away, the road to Cagsawa the lava buried, the collapsed middle of
+  the church stairway — plus "Tabi-tabi po" before photographing the belfry for Lola Iska (delivered at the
+  church). Side mission: Si Bantay (Nonoy's dog). Challenges: Magalang, Matipid, Kidlat sa Bulkan.
+- ⬜ Underground River · ⬜ Boracay · ⬜ Manila
 
 ## Fix & Polish round 1 (playtest feedback) 🔄
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
@@ -250,7 +257,7 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Lobby: river as one continuous ribbon (rapids foam), thin volcano smoke + crater glow, establishment labels
 - ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
 - ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
-- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol · ⬜ Mayon, Underground, Boracay, Manila
+- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol, Mayon · ⬜, Underground, Boracay, Manila
   (planned with each world's rebuild in the enhancement pass)
 
 ## Phase 9: Extras ⬜

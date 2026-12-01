@@ -177,9 +177,10 @@ export const DIALOGUES: Record<string, DialogueScript> = {
   celso: {
     id: 'celso',
     nodes: [
-      { id: 'a', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Iho! Pumutok ang Mayon! Hinarangan ng lava ang daan papunta sa evacuation center sa talampas." },
-      { id: 'b', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Ang kamera mo... gumagawa ng lupa? Kung gano'n, gumawa ka ng ligtas na daan sa ibabaw ng lava!" },
-      { id: 'c', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "At tandaan: may Nuno sa punso malapit sa kamalig. Magpaalam ka muna — \"Tabi-tabi po!\" — bago mo siya kunan." },
+      { id: 'a', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Iho! Pumutok ang Mayon! Lahat kami ay papunta sa simbahan sa burol, ang evacuation center." },
+      { id: 'b', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Pero tinangay ng lahar ang tulay, at tinabunan ng lava ang kalsada papuntang Cagsawa. May mga lumang litrato ng mga ito, sa mga stand sa tabi ng daan." },
+      { id: 'c', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Ang kamera mo... kaya nitong ibalik ang nawala? Tumayo ka kung saan kinunan ang litrato at ilagay mo!" },
+      { id: 'd', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "At sa Cagsawa, may Nuno sa punso sa harap ng kampanaryo. Magpaalam ka muna (\"Tabi-tabi po!\") bago ka kumuha ng litrato doon." },
     ],
   },
   islaw: {

@@ -116,7 +116,7 @@ export interface PlaceDef {
 }
 
 export interface FluidDef {
-  kind: 'lava' | 'water';
+  kind: 'lava' | 'water' | 'lahar';
   /** XZ rectangle. */
   min: [number, number];
   max: [number, number];

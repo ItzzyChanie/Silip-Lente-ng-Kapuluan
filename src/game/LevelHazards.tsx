@@ -52,12 +52,48 @@ function lavaMaterial() {
   return lavaMat;
 }
 
+let laharMat: THREE.ShaderMaterial | null = null;
+/** Lahar: a fast brown mudflow (volcanic debris) streaming along +X/−X. */
+function laharMaterial() {
+  if (laharMat) return laharMat;
+  laharMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: globalUniforms.uTime },
+    vertexShader: /* glsl */ `
+      varying vec3 vWP;
+      uniform float uTime;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        wp.y += sin(wp.x * 0.9 - uTime * 2.2) * 0.05 + cos(wp.z * 1.3 + uTime) * 0.03;
+        vWP = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec3 vWP;
+      uniform float uTime;
+      float h(vec2 p){ p = fract(p*vec2(234.34,435.345)); p += dot(p,p+34.23); return fract(p.x*p.y); }
+      float n(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+        return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y); }
+      void main() {
+        vec2 uv = vWP.xz * vec2(0.25, 0.6);
+        float a = n(uv + vec2(uTime * 0.9, 0.0));
+        float b = n(uv * 2.7 + vec2(uTime * 1.4, uTime * 0.1));
+        vec3 mud = mix(vec3(0.36, 0.26, 0.17), vec3(0.55, 0.43, 0.30), a);
+        float foam = smoothstep(0.72, 0.8, b);
+        float rock = smoothstep(0.86, 0.9, n(uv * 5.0 + vec2(uTime * 0.7, 3.0)));
+        vec3 col = mix(mud, vec3(0.72, 0.64, 0.52), foam * 0.6);
+        col = mix(col, vec3(0.22, 0.2, 0.2), rock);
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  return laharMat;
+}
+
 function fluidMesh(f: FluidDef) {
   const w = f.max[0] - f.min[0];
   const d = f.max[1] - f.min[1];
   let mesh: THREE.Mesh;
-  if (f.kind === 'lava') {
-    mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d, Math.ceil(w / 2), Math.ceil(d / 2)).rotateX(-Math.PI / 2), lavaMaterial());
+  if (f.kind === 'lava' || f.kind === 'lahar') {
+    mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d, Math.ceil(w / 2), Math.ceil(d / 2)).rotateX(-Math.PI / 2), f.kind === 'lava' ? lavaMaterial() : laharMaterial());
   } else {
     const b = new ModelBuilder(1);
     b.add(S.slab(w, 0.1, d, Math.ceil(w / 3), Math.ceil(d / 3)), { color: 0x5fd3e6, mat: 'water', collide: false, swayFn: () => 0 });
@@ -79,7 +115,7 @@ function hazardAt(fluids: FluidDef[], p: THREE.Vector3) {
     if (!f.hazard || p.x < f.min[0] || p.x > f.max[0] || p.z < f.min[1] || p.z > f.max[1]) continue;
     if (f.kind === 'water' && f.swim !== false) continue; // swimmable: the player swims instead
     const y = surfaceY(f);
-    if (f.kind === 'lava' ? p.y < y + 0.12 : p.y < y - 0.35) return f;
+    if (f.kind === 'water' ? p.y < y - 0.35 : p.y < y + 0.12) return f;
   }
   return null;
 }
@@ -130,7 +166,9 @@ export function LevelHazards({ level }: { level: LevelDef }) {
       s.cooldown = 1.2;
       sfx.error();
       playerState.shake = 1;
-      toast('warning', f.kind === 'lava' ? 'Aray, mainit!' : 'Malakas ang agos dito!', f.kind === 'lava' ? 'Huwag tumapak sa lava. Gumawa ng ligtas na daan gamit ang litrato.' : 'Hindi ligtas lumangoy dito. Gumawa ng daan gamit ang litrato.');
+      if (f.kind === 'lava') toast('warning', 'Aray, mainit!', 'Huwag tumapak sa lava. Gumawa ng ligtas na daan gamit ang litrato.');
+      else if (f.kind === 'lahar') toast('warning', 'Lahar!', 'Malakas ang agos ng putik at bato. Gumawa ng daan gamit ang litrato.');
+      else toast('warning', 'Malakas ang agos dito!', 'Hindi ligtas lumangoy dito. Gumawa ng daan gamit ang litrato.');
       if (f.kind === 'lava') teleportPlayer(playerState.spawn, playerState.spawnYaw);
       else respawnSafe();
     }

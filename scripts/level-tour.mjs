@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Visual tour of a rebuilt level: screenshots from key spots + FPS + errors.
  * Usage: npm run dev, then: node scripts/level-tour.mjs <levelId>
  * Spots: [name, x, z, yaw, pitch, camera, extraHeight]
@@ -66,6 +66,14 @@ SPOTS.banaue = [
   ['gorge', -40, 118, 0, -0.4, 'first'],
 ];
 
+SPOTS.mayon = [
+  ['spawn', 0, 140, 0, 0.05, 'first'],
+  ['lahar-gap', 0, 97.5, 0, -0.1, 'first'],
+  ['lava-gap', 0, 38, 0, -0.12, 'first'],
+  ['cagsawa', 4, -2, -0.98, 0.1, 'first'],
+  ['hill-foot', 0, -62, 0, 0.3, 'first'],
+  ['hilltop', 6, -98, Math.PI, -0.1, 'first', 0.1],
+];
 SPOTS.bohol = [
   ['spawn', 20, 120, 0, 0.05, 'first'],
   ['table', 20, 65.4, 0, -0.22, 'first'],

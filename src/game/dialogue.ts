@@ -53,7 +53,8 @@ export const DIALOGUES: Record<string, DialogueScript> = {
     id: 'tomas-salamat',
     nodes: [
       { id: 'a', speaker: 'Don Tomas', color: '#8a5a3a', text: '¡Magnífico! Bumalik ang fuente ng Plaza de Roma! Ang galing mo, iho. Salamat sa litrato!' },
-      { id: 'b', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Ngayon, ang Liwanag Portal: nasa ibabaw ng Baluarte de Santa Barbara sa Fort Santiago. Tandaan: kasing-taas nito ang Torre ng Puerta Real.' },
+      { id: 'b', speaker: 'Don Tomas', color: '#8a5a3a', text: 'Ngayon, ang Liwanag Portal: nasa ibabaw ng Baluarte de Santa Barbara sa Fort Santiago. Pero nawawala ang tulay papasok sa Fuerte! May lumang larawan nito sa dulo ng Calle de Santiago.' },
+      { id: 'c', speaker: 'Don Tomas', color: '#8a5a3a', text: 'At tandaan: gumuho ang hagdan ng baluarte, pero kasing-taas nito ang Torre ng Puerta Real.' },
     ],
   },
   'tomas-tapos': {

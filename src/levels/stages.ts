@@ -55,3 +55,8 @@ export function stageGarita(L: LevelBuilder) {
   L.spawn('walkway', (b) => b.box(8, 0.3, 10, { color: 0xb8a47e, pattern: Pattern.cobble, r: 0.02 }, { pos: [0, -0.15, -3] }));
   L.spawn('garita', (b) => buildGarita(b), { pos: [0, 0, -5] }, { tags: ['garita'] });
 }
+
+/** "Ang Tulay ng Fuerte": the drawbridge over Fort Santiago's moat (staged where it stood). */
+export function stageFortBridge(L: LevelBuilder) {
+  L.spawn('fort-bridge', (b) => buildDrawbridge(b, 9.6, 3.4), { pos: [-65, 0, -89.4] }, { tags: ['drawbridge', 'has_bridge', 'bridge'] });
+}

@@ -38,6 +38,8 @@ export interface Photo {
   title?: string;
   /** Flash lens in daylight: placing it brings a light along. */
   flash?: boolean;
+  /** Which poster / pre-made photo this is (gaps match on it). */
+  posterId?: string;
   /** Whole objects wanted by open Missing Object Slots (see photo/slots). */
   whole?: WholeObject[];
 }

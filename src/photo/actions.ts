@@ -25,6 +25,7 @@ import { applyFrame } from './frames';
 import { withoutRemoved } from '@/game/levelScript';
 import { nunoBlocksSnap, nunoState } from '@/game/Nuno';
 import { captureWhole, pickSlot } from './slots';
+import { alignment, gapAssist } from '@/game/gaps';
 import { worldFrustum } from './frustum';
 import { inDaylight } from '@/game/LightSystems';
 import { subjectTagsIn } from '@/life/subjects';
@@ -240,7 +241,12 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
   const placing = photo;
 
   camera.updateMatrixWorld();
-  const camWorld = camera.matrixWorld.clone();
+  let camWorld = camera.matrixWorld.clone();
+  // Gap alignment assist: close enough to the photo's viewpoint → snap to it exactly.
+  if (gapAssist.ready && gapAssist.gap && placing.posterId === gapAssist.gap.poster.id) {
+    camWorld = alignment(gapAssist.gap, camWorld).view;
+    toast('reward', 'Tugma!', 'Naka-align ang litrato.');
+  }
   lastStats.placeCam = camWorld.toArray();
   // Facing a Missing Object Slot with its object in the photo: place only that object.
   const slotPick = double ? null : pickSlot(placing, camWorld);

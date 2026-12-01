@@ -12,6 +12,8 @@ import { groundY } from '@/terrain/terrainCache';
 export const WATER_Y = -1.2;
 /** South moat: z∈[90,100] (the poster's drawbridge spans exactly this). */
 export const MOAT_S = { z0: 90, z1: 100 };
+/** Fort Santiago moat (in front of the fort gate). */
+export const MOAT_F = { x0: -76, x1: -54, z0: -97.5, z1: -90.5 };
 
 function land(x: number, z: number) {
   let h = fbm(x * 0.04, z * 0.04, 3, 41) * 0.22; // uneven old cobbles
@@ -25,6 +27,8 @@ const features: Feature[] = [
   { kind: 'flat', shape: { rect: [-120, MOAT_S.z0, 120, MOAT_S.z1] }, h: -3.5, blend: 0.7, mat: 'mud' },
   { kind: 'flat', shape: { rect: [110, -118, 120, 100] }, h: -3.5, blend: 0.7, mat: 'mud' },
   { kind: 'flat', shape: { rect: [-120, -98, -110, 100] }, h: -3.5, blend: 0.7, mat: 'mud' },
+  // Fort Santiago's own moat in front of its gate (its bridge is missing: a gap).
+  { kind: 'flat', shape: { rect: [-76, -97.5, -54, -90.5] }, h: -3.5, blend: 0.6, mat: 'mud' },
   // The Pasig River along the north.
   { kind: 'flat', shape: { rect: [-178, -182, 168, -154] }, h: -4.5, blend: 3, mat: 'riverbed' },
   // Plaza de Roma (raised half a meter) + the cathedral's atrio.
@@ -32,7 +36,7 @@ const features: Feature[] = [
   // Streets.
   { kind: 'path', line: [[0, 88], [0, -5]], width: 8, blend: 1, mat: 'adoquin', h: [0, 0] },
   { kind: 'path', line: [[-100, 12], [100, 12]], width: 7, blend: 1, mat: 'adoquin', h: [0, 0] },
-  { kind: 'path', line: [[-65, -98], [-65, 80]], width: 6, blend: 1, mat: 'adoquin', h: [0, 0] },
+  { kind: 'path', line: [[-65, -89], [-65, 80]], width: 6, blend: 1, mat: 'adoquin', h: [0, 0] },
   { kind: 'path', line: [[48, -98], [48, 80]], width: 6, blend: 1, mat: 'adoquin', h: [0, 0] },
   { kind: 'path', line: [[-100, -48], [100, -48]], width: 6, blend: 1, mat: 'adoquin', h: [0, 0] },
   { kind: 'path', line: [[-100, 70], [100, 70]], width: 5, blend: 1, mat: 'adoquin', h: [0, 0] },

@@ -8,9 +8,40 @@
  *  - PrintFx:   the freshly printed photo developing and flying to the inventory.
  */
 import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { gapAssist } from '@/game/gaps';
 import { usePhotoUI } from '@/store/photoStore';
 import { useSettings } from '@/store/settingsStore';
 import { frameStyle } from './Viewfinder';
+
+/** Gap assist: the frame turns green when the held photo lines up with its missing piece. */
+function AlignRing() {
+  const ring = useRef<HTMLDivElement>(null);
+  const tag = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      const on = !!gapAssist.gap;
+      if (ring.current) {
+        ring.current.style.display = on ? 'block' : 'none';
+        ring.current.style.boxShadow = gapAssist.ready ? 'inset 0 0 0 6px #3ad16a, 0 0 24px #3ad16a' : 'inset 0 0 0 3px rgba(255,201,60,0.9)';
+      }
+      if (tag.current) {
+        tag.current.style.display = on ? 'block' : 'none';
+        tag.current.textContent = gapAssist.ready ? 'Tugma! I-click para ilagay' : `Lapitan ang tamang puwesto · ${gapAssist.dist.toFixed(1)} m · ${Math.round(gapAssist.angle)}°`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <>
+      <div ref={ring} className="absolute inset-0 rounded-sm" style={{ display: 'none' }} />
+      <div ref={tag} className="absolute inset-x-0 top-2 text-center font-display text-sm font-extrabold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]" style={{ display: 'none' }} />
+    </>
+  );
+}
 
 export function HeldPhoto() {
   const mode = usePhotoUI((s) => s.mode);
@@ -32,6 +63,7 @@ export function HeldPhoto() {
         >
           <img src={meta.thumb} className="h-full w-full object-fill opacity-[0.58]" draggable={false} />
           <div className="absolute inset-0 rounded-sm ring-2 ring-white/70" />
+          <AlignRing />
           <div className="absolute inset-x-0 bottom-2 text-center font-display text-sm font-bold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.7)]">
             Left Click: ilagay · Q: itago · R: undo
           </div>

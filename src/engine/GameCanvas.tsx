@@ -30,6 +30,8 @@ import { HiddenTarsi, TikbalangLoop, ZoneMarkers } from '@/game/LevelFeatures';
 import { WorldLabels } from '@/game/WorldLabels';
 import { ObjectiveBeacon } from '@/game/ObjectiveBeacon';
 import { MapCapture } from '@/game/MapCapture';
+import { TimeWeatherSystem } from '@/game/TimeWeatherSystem';
+import { GapSystem } from '@/game/GapSystem';
 import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
 import { NunoSystem } from '@/game/Nuno';
@@ -181,6 +183,8 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <WorldLabels level={level} />
             <ObjectiveBeacon level={level} />
             <MapCapture level={level} />
+            <TimeWeatherSystem level={level} />
+            <GapSystem level={level} />
             <TikbalangLoop level={level} />
             <LevelHazards level={level} />
             <LightZones level={level} />

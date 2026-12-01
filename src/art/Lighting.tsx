@@ -5,6 +5,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { weatherFx } from '@/game/timeWeather';
+
+const _grey = new THREE.Color(0xb8c0c8);
 import { LIGHT_PRESETS, type LightPresetId } from './lightPresets';
 import { globalUniforms, worldMaterials } from './materials';
 import { skyUniforms } from './SkyDome';
@@ -78,7 +81,8 @@ export function Lighting({ preset, graphics }: Props) {
       cur[key].lerp(target[key], k);
     }
     for (let i = 0; i < cur.nums.length; i++) cur.nums[i] += (target.nums[i] - cur.nums[i]) * k;
-    const [sunI, hemiI, fogNear, fogFar, stars, rimS, exposure, glow] = cur.nums;
+    const [sunI0, hemiI, fogNear, fogFar, stars, rimS, exposure, glow] = cur.nums;
+    const sunI = sunI0 * (1 - 0.45 * weatherFx.rain - 0.3 * weatherFx.fog);
 
     const l = sun.current;
     if (l) {
@@ -99,8 +103,10 @@ export function Lighting({ preset, graphics }: Props) {
       hemi.current.intensity = hemiI;
     }
     fog.color.copy(cur.fog);
-    fog.near = fogNear;
-    fog.far = Math.min(fogFar, gfx.drawDistance);
+    // Weather: fog pulls the distance in, rain greys it a little.
+    fog.near = fogNear * (1 - 0.75 * weatherFx.fog);
+    fog.far = Math.min(fogFar, gfx.drawDistance) * (1 - 0.6 * weatherFx.fog - 0.3 * weatherFx.rain);
+    if (weatherFx.fog + weatherFx.rain > 0.01) fog.color.lerp(_grey, 0.5 * Math.max(weatherFx.fog, weatherFx.rain));
     gl.toneMappingExposure = exposure;
 
     skyUniforms.uTop.value.copy(cur.top);

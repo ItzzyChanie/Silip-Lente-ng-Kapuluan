@@ -76,7 +76,21 @@ export async function intramuros() {
   });
   check(slotInfo.n >= 1 && slotInfo.only && Math.abs(slotInfo.cx) < 0.2 && Math.abs(slotInfo.cz + 20) < 0.2 && Math.abs(slotInfo.y0 - 1.28) < 0.05, `intramuros: slot placement put ONLY the whole fountain on the pedestal (${JSON.stringify(slotInfo)})`);
   await shot('intramuros-fountain');
-  // 3. Copy the 9 m gate-tower stairs onto the Baluarte de Santa Barbara.
+  // 3. Fort Santiago's missing bridge (a gap): old photo from the poster stand, placed with the alignment snap.
+  await tpG(-63.6, -78, -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'intramuros: picked up the fort bridge photo');
+  await tpG(-65.4, -84.6, 0.08, -0.22);
+  await sleep(500);
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:fuerte'), 'intramuros: restored the Fort Santiago bridge gap (snap assist)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < -101, 8000);
+  p = await pos();
+  check(p.z < -100 && p.y > -0.5, `intramuros: walked over the restored bridge into Fort Santiago (${JSON.stringify(p)})`);
+  // 4. Copy the 9 m gate-tower stairs onto the Baluarte de Santa Barbara.
   await tpG(-10, 54, Math.PI, 0.05);
   await snap();
   await tpG(-92, -110, 0, 0.05);

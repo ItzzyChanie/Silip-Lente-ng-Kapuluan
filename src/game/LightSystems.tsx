@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
+import { PERIOD_PRESET, setPeriod, useTime } from './timeWeather';
 import { create } from 'zustand';
 import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
@@ -54,6 +55,7 @@ export function LightZones({ level }: { level: LevelDef }) {
     return subscribe((e) => {
       if (e.type === 'photoPlaced' && e.timeOfDay === 'sunset' && !hasFlag('lowtide')) {
         setFlag('lowtide');
+        setPeriod('hapon');
         useGame.getState().setLightPreset('sunset');
         toast('unlock', 'Lumubog ang araw...', 'Bumaba ang tubig! Lumitaw ang sandbar papunta sa isla.');
       }
@@ -67,7 +69,8 @@ export function LightZones({ level }: { level: LevelDef }) {
     t.current = 0.2;
     const p = playerState.position;
     const z = zones.find((b) => p.x >= b.min[0] && p.x <= b.max[0] && p.y >= b.min[1] && p.y <= b.max[1] && p.z >= b.min[2] && p.z <= b.max[2]);
-    const preset = z?.preset ?? level.lighting;
+    const tw = useTime.getState();
+    const preset = z?.preset ?? (tw.fixed ? level.lighting : PERIOD_PRESET[tw.period]);
     if (useGame.getState().lightPreset !== preset) useGame.getState().setLightPreset(preset);
   });
   return (

@@ -36,6 +36,7 @@ const SPOTS = {
     ['kalesa-stand', -46, 11, -Math.PI / 2, 0, 'first'],
     ['rooftops', -100, 30, -Math.PI / 2 - 0.4, -0.25, 'first', 7.1],
     ['cathedral-front', 0, -24, 0, 0.3, 'first'],
+    ['fort-moat-gap', -65, -80, 0, -0.12, 'first'],
   ],
 };
 

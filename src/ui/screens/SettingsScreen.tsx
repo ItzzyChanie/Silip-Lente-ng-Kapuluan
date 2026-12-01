@@ -3,7 +3,9 @@
  * key bindings (rebindable) and difficulty (can only be lowered mid-game).
  */
 import { useEffect, useState } from 'react';
-import { Gamepad2, Keyboard, Monitor, Volume2, Accessibility } from 'lucide-react';
+import { Gamepad2, Keyboard, Monitor, Volume2, Accessibility, Compass } from 'lucide-react';
+import { resetTutorials } from '@/game/tutorials';
+import { toast } from '@/store/hudStore';
 import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
 import { activeSave, useSave } from '@/store/saveStore';
@@ -14,7 +16,7 @@ import { sfx } from '@/audio/sfx';
 import { Backdrop, MenuCard, Slider, Toggle } from '../kit';
 import { STR } from '@/i18n/strings';
 
-type Tab = 'graphics' | 'controls' | 'audio' | 'access' | 'keys';
+type Tab = 'graphics' | 'controls' | 'audio' | 'guide' | 'access' | 'keys';
 
 export function SettingsScreen() {
   const { go, returnTo } = useGame();
@@ -24,6 +26,7 @@ export function SettingsScreen() {
     ['graphics', STR.settings.graphics, <Monitor key="g" className="h-4 w-4" />],
     ['controls', STR.settings.controls, <Gamepad2 key="c" className="h-4 w-4" />],
     ['audio', STR.settings.audio, <Volume2 key="a" className="h-4 w-4" />],
+    ['guide', 'Gabay & Oras', <Compass key="o" className="h-4 w-4" />],
     ['access', STR.settings.access, <Accessibility key="h" className="h-4 w-4" />],
     ['keys', STR.settings.keys, <Keyboard key="k" className="h-4 w-4" />],
   ];
@@ -50,6 +53,7 @@ export function SettingsScreen() {
           {tab === 'graphics' && <GraphicsTab />}
           {tab === 'controls' && <ControlsTab />}
           {tab === 'audio' && <AudioTab />}
+          {tab === 'guide' && <GuideTab />}
           {tab === 'access' && <AccessTab />}
           {tab === 'keys' && <KeysTab />}
         </div>
@@ -147,6 +151,58 @@ function AudioTab() {
         }}
         format={(v) => `${Math.round(v * 100)}%`}
       />
+    </div>
+  );
+}
+
+function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+      <span className="font-display font-bold">{label}</span>
+      <div className="flex flex-wrap gap-1">
+        {options.map(([v, l]) => (
+          <button
+            key={String(v)}
+            data-nav
+            onClick={() => {
+              sfx.click();
+              onChange(v);
+            }}
+            className={`rounded-xl border-2 px-2.5 py-0.5 text-sm font-bold ${value === v ? 'border-ink bg-jeep-yellow' : 'border-ink/30 bg-white'}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Guidance (labels, tutorials, colors) and time & weather. */
+function GuideTab() {
+  const s = useSettings();
+  return (
+    <div className="space-y-1">
+      <Choice label="Mga pangalan sa lugar (labels)" value={s.labels} options={[['always', 'Laging kita'], ['nearby', 'Malapit lang'], ['off', 'Wala']]} onChange={(v) => s.set({ labels: v })} />
+      <Slider label="Laki ng teksto (labels & dialogue)" value={s.textScale} min={0.75} max={1.6} step={0.05} onChange={(v) => s.set({ textScale: v })} format={(v) => `${Math.round(v * 100)}%`} />
+      <Toggle label="Colorblind-friendly markers" value={s.colorblind} onChange={(v) => s.set({ colorblind: v })} />
+      <Toggle label="Ipakita ang tutorials at welcome card" value={s.tutorials} onChange={(v) => s.set({ tutorials: v })} />
+      <div className="flex justify-end">
+        <button
+          data-nav
+          className="rounded-xl border-2 border-ink/40 bg-white px-3 py-1 text-sm font-bold"
+          onClick={() => {
+            resetTutorials();
+            toast('info', 'Na-reset ang tutorials', 'Lalabas ulit ang mga paliwanag.');
+          }}
+        >
+          Reset tutorials
+        </button>
+      </div>
+      <Choice label="Oras" value={s.timeMode} options={[['auto', 'Auto'], ['umaga', 'Umaga'], ['tanghali', 'Tanghali'], ['hapon', 'Hapon'], ['gabi', 'Gabi']]} onChange={(v) => s.set({ timeMode: v })} />
+      {s.timeMode === 'auto' && <Choice label="Haba ng isang araw" value={s.cycleMinutes} options={[[10, '10 min'], [20, '20 min'], [40, '40 min']]} onChange={(v) => s.set({ cycleMinutes: v })} />}
+      <Choice label="Panahon" value={s.weather} options={[['auto', 'Auto'], ['clear', 'Maaraw'], ['fog', 'Maulap'], ['rain', 'Umuulan']]} onChange={(v) => s.set({ weather: v })} />
+      <p className="text-xs opacity-70">Tip: may Orasan ni Lola sa ilang lugar — pindutin ang E para palipasin ang oras.</p>
     </div>
   );
 }

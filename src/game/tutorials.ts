@@ -4,6 +4,7 @@
  */
 import { useHud } from '@/store/hudStore';
 import { activeSave, useSave } from '@/store/saveStore';
+import { useSettings } from '@/store/settingsStore';
 import { sfx } from '@/audio/sfx';
 
 export const TUTORIALS = {
@@ -24,8 +25,15 @@ export type TutorialId = keyof typeof TUTORIALS;
 const seenThisSession = new Set<string>();
 let hideTimer = 0;
 
+/** Show every tutorial again (Settings → Reset tutorials). */
+export function resetTutorials() {
+  seenThisSession.clear();
+  useSave.getState().update(() => ({ tutorialsSeen: [] }));
+}
+
 /** Show a tutorial if this save hasn't seen it yet. */
 export function tutorial(id: TutorialId) {
+  if (!useSettings.getState().tutorials) return;
   const save = activeSave();
   if (seenThisSession.has(id) || save?.tutorialsSeen.includes(id)) return;
   seenThisSession.add(id);

@@ -39,7 +39,7 @@ import {
   buildTrough,
   buildWell,
 } from '@/models/colonial';
-import { MOAT_S, WATER_Y, iH } from './terrain';
+import { MOAT_F, MOAT_S, WATER_Y, iH } from './terrain';
 
 const FIXED = { flags: { anchored: true } };
 const NOPHOTO = { flags: { anchored: true, photographable: false } };
@@ -97,9 +97,14 @@ function walls(L: LevelBuilder) {
       face(s * 109.7, -9, 218, Math.PI / 2);
       face(s * 120.3, -9, 218, Math.PI / 2);
     }
+    // Fort Santiago's moat.
+    face(-65, MOAT_F.z1 + 0.3, 22.6, 0);
+    face(-65, MOAT_F.z0 - 0.3, 22.6, 0);
+    face(MOAT_F.x0 - 0.3, (MOAT_F.z0 + MOAT_F.z1) / 2, 7.6, Math.PI / 2);
+    face(MOAT_F.x1 + 0.3, (MOAT_F.z0 + MOAT_F.z1) / 2, 7.6, Math.PI / 2);
   }, {}, NOPHOTO);
   // Swimmers' exits: stone steps down into the moat on the OUTER banks only (you can't swim into the city).
-  for (const [x, z, yaw] of [[36, 99.2, Math.PI / 2], [-36, 99.2, Math.PI / 2], [119, 20, Math.PI], [-119, -20, 0]] as const) {
+  for (const [x, z, yaw] of [[36, 99.2, Math.PI / 2], [-36, 99.2, Math.PI / 2], [119, 20, Math.PI], [-119, -20, 0], [-75, MOAT_F.z1 - 0.8, Math.PI / 2]] as const) {
     L.spawn('moat-steps', (b) => {
       b.box(1.4, 2.1, 4, { color: 0x9a8466, pattern: Pattern.brick, r: 0.04 }, { pos: [0, -1.05, 2] }); // foundation down to the moat floor
       b.stairs(1.4, 0.2, 0.5, 8, { color: 0x9a8466, pattern: Pattern.brick });
@@ -248,7 +253,7 @@ function quarters(L: LevelBuilder, r: () => number) {
   for (const [x, z] of [[12, 74.6], [52, 66], [-70.8, -47.5]] as const) L.spawn('barrels', (b) => buildBarrels(b, 3), { pos: on(x, z), rot: [0, r() * 3, 0] }, { group: 'props' });
   for (const [x, z] of [[-65, 40], [48, -60]] as const) L.spawn('well', (b) => buildWell(b), { pos: on(x, z) }, { group: 'props', tags: ['balon'] });
   for (const [x, z] of [[-26, -8], [6, 76]] as const) L.spawn('trough', (b) => buildTrough(b), { pos: on(x, z), rot: [0, Math.PI / 2, 0] }, { group: 'props' });
-  for (const [x, z] of [[-9, -1], [9, -1], [-65, -90]] as const) L.spawn('statue', (b) => buildStatue(b), { pos: on(x, z) }, { group: 'props', tags: ['statue'] });
+  for (const [x, z] of [[-9, -1], [9, -1], [-71, -87]] as const) L.spawn('statue', (b) => buildStatue(b), { pos: on(x, z) }, { group: 'props', tags: ['statue'] });
   for (const [x, z, yaw] of [[-27, -14, 0], [-27, -26, Math.PI], [-6, 70, Math.PI / 2]] as const) L.spawn('kalesa', (b) => buildParkedKalesa(b), { pos: on(x, z), rot: [0, yaw, 0] }, { group: 'kalesas', tags: ['kalesa'] });
   for (const [x, z] of [[-40, 70], [40, 70], [-65, 70], [64, -50], [-20, -51.5], [16, 2]] as const) L.spawn('lamp', (b) => buildGasLamp(b), { pos: on(x, z) }, { group: 'lamps', tags: ['has_light'] });
   for (const [x, z] of [[-90, 70], [0, -86], [86, 70], [-20, 74]] as const) L.spawn('tree', (b) => buildAcacia(b, Math.abs(x - z), 0.75), { pos: on(x, z) }, { group: 'flora', tags: ['tree', 'acacia'] });
@@ -258,6 +263,8 @@ function quarters(L: LevelBuilder, r: () => number) {
 function outside(L: LevelBuilder, r: () => number) {
   // Bagumbayan field south of the moat: the poster stand, trees, a fruit vendor.
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(8, 105) }, FIXED);
+  // The fort bridge's old photo, at the end of Calle de Santiago.
+  L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(-61.5, -78), rot: [0, -Math.PI / 2, 0] }, FIXED);
   for (let i = 0; i < 14; i++) {
     const x = -140 + i * 21 + r() * 6;
     const z = 120 + r() * 14;

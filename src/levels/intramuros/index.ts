@@ -12,11 +12,13 @@ import { buildBelfry } from '@/models/colonial';
 import { buildAcacia } from '@/models/flora';
 import type { DecorDef } from '@/terrain/Decor';
 import type { SceneryDef } from '@/terrain/Scenery';
-import { stageDrawbridge, stageGarita } from '../stages';
+import { stageDrawbridge, stageFortBridge, stageGarita } from '../stages';
+import type { PosterDef } from '@/photo/posters';
+import type { GapDef } from '@/game/gaps';
 import type { LevelDef, PlaceDef } from '../types';
 import { buildIntramuros } from './city';
 import { INTRAMUROS_LIFE, INTRAMUROS_NPCS } from './life';
-import { MOAT_S, WATER_Y, iH, intramurosTerrain } from './terrain';
+import { MOAT_F, MOAT_S, WATER_Y, iH, intramurosTerrain } from './terrain';
 import { BASTION, FORT_H, WALL_H } from './city';
 
 /** The kalesa tour: Calle del Cabildo → past San Agustin → Casa Manila → Calle Real → back. */
@@ -55,12 +57,40 @@ const places: PlaceDef[] = [
   { id: 'museo', name: 'Museo de Intramuros', icon: 'museum', pos: [75, iH(75, -53) + 22, -62] },
   { id: 'colegio', name: 'Colegio', icon: 'school', pos: [-30, 15, -84], minor: true },
   { id: 'fort_santiago', name: 'Fort Santiago', icon: 'fort', pos: [-55, 17, -128], desc: 'Fuerte de Santiago, kung saan ikinulong si Rizal' , view: [-66, 6, -86] },
+  { id: 'poster_fuerte', name: 'Lumang Larawan ng Tulay ng Fuerte', icon: 'photo', pos: [-61.5, iH(-61.5, -78) + 4.2, -78], desc: '[E] Kunin ang lumang larawan ng tulay' },
+  { id: 'fort_moat', name: 'Puwang: Tulay ng Fort Santiago', icon: 'slot', pos: [-65, 3, -94], desc: 'Nawawala ang tulay! Hanapin ang lumang larawan nito.' },
   { id: 'fort_gate', name: 'Fort Santiago Gate', icon: 'gate', pos: [-65, 15.5, -101] },
   { id: 'rizal_shrine', name: 'Rizal Shrine', icon: 'museum', pos: [-60, 9, -126] },
   { id: 'santa_barbara', name: 'Baluarte de Santa Barbara', icon: 'fort', pos: [-99, 13, -140], desc: '9 m ang taas; gumuho ang hagdan nito' , view: [-70, 14, -116] },
   { id: 'pasig', name: 'Ilog Pasig', icon: 'water', pos: [-10, 4, -168] },
   { id: 'barko', name: 'Barko sa Pasig', icon: 'boat', pos: [30, 9, -160], minor: true },
   { id: 'bay', name: 'Look ng Maynila', icon: 'water', pos: [-150, 4, 0], desc: 'Dalampasigan sa kanluran' },
+];
+
+/** The old photos that restore the two missing bridges (gaps). */
+const POSTER_TULAY: PosterDef = {
+  id: 'lumang-tulay',
+  title: 'Lumang Larawan: Ang Tulay ng Puerta Real',
+  position: [8, iH(8, 105) + 1.85, 105.07],
+  yaw: 0,
+  stage: stageDrawbridge,
+  shot: { pos: [0, 1.55, 1.2], yaw: 0, pitch: -0.3 },
+  range: 20,
+};
+const FORT_VIEW = { pos: [-65, iH(-65, -84) + 1.55, -84] as [number, number, number], yaw: 0, pitch: -0.25 };
+const POSTER_FUERTE: PosterDef = {
+  id: 'lumang-tulay-fuerte',
+  title: 'Lumang Larawan: Ang Tulay ng Fuerte',
+  position: [-61.57, iH(-61.5, -78) + 1.85, -78],
+  yaw: -Math.PI / 2,
+  stage: stageFortBridge,
+  shot: FORT_VIEW,
+  range: 22,
+};
+
+const gaps: GapDef[] = [
+  { id: 'tulay', title: 'Tulay ng Puerta Real', box: { min: [-2.4, -1.6, MOAT_S.z0], max: [2.4, 0.6, MOAT_S.z1] }, poster: POSTER_TULAY, view: { pos: [0, iH(0, 103.2) + 1.55, 103.2], yaw: 0, pitch: -0.3 } },
+  { id: 'fuerte', title: 'Tulay ng Fort Santiago', box: { min: [-66.8, -1.6, MOAT_F.z0], max: [-63.2, 0.6, MOAT_F.z1] }, poster: POSTER_FUERTE, view: FORT_VIEW },
 ];
 
 const decor: DecorDef[] = [
@@ -108,6 +138,7 @@ export const intramuros: LevelDef = {
   life: INTRAMUROS_LIFE,
   npcs: INTRAMUROS_NPCS,
   places,
+  gaps,
   welcome: {
     title: 'Intramuros',
     subtitle: 'Ang Lungsod na Napapaderan · 1880s',
@@ -134,6 +165,7 @@ export const intramuros: LevelDef = {
     { kind: 'water', min: [-120, MOAT_S.z0], max: [120, MOAT_S.z1], y: WATER_Y, hazard: true, hidden: true },
     { kind: 'water', min: [110, -118], max: [120, 100], y: WATER_Y, hazard: true, hidden: true },
     { kind: 'water', min: [-120, -98], max: [-110, 100], y: WATER_Y, hazard: true, hidden: true },
+    { kind: 'water', min: [MOAT_F.x0, MOAT_F.z0], max: [MOAT_F.x1, MOAT_F.z1], y: WATER_Y, hazard: true, hidden: true },
     { kind: 'water', min: [-180, -184], max: [170, -152], y: WATER_Y, hazard: true, hidden: true },
     { kind: 'water', min: [-200, -184], max: [-126, 144], y: WATER_Y, hazard: true, hidden: true },
   ],
@@ -148,15 +180,8 @@ export const intramuros: LevelDef = {
     { min: [-190, -20, -190], max: [-180, 60, 150] },
   ],
   posters: [
-    {
-      id: 'lumang-tulay',
-      title: 'Lumang Larawan: Ang Tulay ng Puerta Real',
-      position: [8, iH(8, 105) + 1.85, 105.07],
-      yaw: 0,
-      stage: stageDrawbridge,
-      shot: { pos: [0, 1.55, 1.2], yaw: 0, pitch: -0.3 },
-      range: 20,
-    },
+    POSTER_TULAY,
+    POSTER_FUERTE,
     {
       id: 'lumang-garita',
       title: 'Lumang Larawan: Ang Garita sa Muralla',
@@ -210,6 +235,7 @@ export const intramuros: LevelDef = {
         { id: 'enter', kind: 'reach', text: 'Tumawid sa moat at pumasok sa Puerta Real', zone: { pos: [0, 0.5, 70], radius: 6 }, at: 'puerta_real', hints: ['Pumunta sa Puerta Real, ang malaking pintuan sa kabila ng moat.', 'Walang tulay! May lumang larawan ng drawbridge sa poster stand sa kanan ng daan (Lumang Larawan ng Tulay).', 'Pindutin ang E sa poster stand, tumayo sa gitna ng daan bago ang moat, humarap sa pintuan at mag-click para ilagay ang larawan.'] },
         { id: 'tomas', kind: 'talk', text: 'Kausapin si Don Tomas sa Plaza de Roma', npc: 'tomas', hints: ['Diretso sa Calle Real hanggang Plaza de Roma (sa harap ng Manila Cathedral).', 'Si Don Tomas ang may tandang ! malapit sa walang-lamang pedestal.', 'Lumapit kay Don Tomas at pindutin ang E.'] },
         { id: 'fountain', kind: 'placeInZone', text: 'Ibalik ang fuente sa pedestal ng Plaza de Roma (kunan ang fuente sa Plaza San Luis)', tag: 'fountain', zone: { pos: [0, 1.2, -20], radius: 3 }, slot: { y: 1.28 }, from: 'plaza_san_luis', subject: 'Fuente', hints: ['Ang kaparehong fuente ay nasa Plaza San Luis, sa tapat ng San Agustin Church.', 'Kunan ng litrato ang fuente (Right Click para itaas ang kamera, Left Click para kumuha). Dapat buo ang fuente sa litrato.', 'Bumalik sa Plaza de Roma, humarap sa kumikinang na bilog sa pedestal at ilagay ang litrato.'] },
+        { id: 'fuerte', kind: 'flag', text: 'Ibalik ang nawawalang Tulay ng Fort Santiago (lumang larawan sa dulo ng Calle de Santiago)', flag: 'gap:fuerte', at: 'fort_moat', from: 'poster_fuerte', subject: 'Tulay', hints: ['Pumunta sa harap ng Fort Santiago Gate: nawawala ang tulay sa ibabaw ng moat.', 'May lumang larawan ng tulay sa poster stand malapit (sa dulo ng Calle de Santiago). Pindutin ang E para kunin.', 'Hawak ang larawan, tumayo sa kumikinang na bilog sa harap ng moat, humarap sa gate. Kapag naging berde ang frame, mag-click.'] },
         { id: 'bastion', kind: 'reach', text: 'Umakyat sa Baluarte de Santa Barbara sa Fort Santiago', zone: { pos: [(BASTION.x0 + BASTION.x1) / 2, FORT_H + 0.6, -135], radius: 6 }, at: 'santa_barbara', hints: ['Pumunta sa Baluarte de Santa Barbara sa loob ng Fort Santiago (hilagang-kanluran).', 'Gumuho ang hagdan nito. Ang Torre ng Puerta Real ay may hagdan na kasing-taas (9 m)!', 'Kunan nang diretso ang Hagdan ng Torre (sa likod ng Puerta Real), tapos sa Fort Santiago humarap sa baluarte at ilagay ito sa paanan.'] },
         { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal sa ibabaw ng baluarte', hints: ['Nasa ibabaw ng Baluarte de Santa Barbara ang Liwanag Portal.', 'Sundan ang ilaw at lakarin papasok sa bilog.', 'Tumayo sa gitna ng portal.'] },
       ],

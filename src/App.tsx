@@ -25,6 +25,7 @@ import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
 import { InteractPrompt } from '@/ui/hud/InteractPrompt';
 import { ObjectiveArrow } from '@/ui/hud/ObjectiveArrow';
 import { UnderwaterTint } from '@/ui/hud/UnderwaterTint';
+import { ClockHud } from '@/ui/hud/ClockHud';
 import { TitleScreen } from '@/ui/screens/TitleScreen';
 import { MainMenu } from '@/ui/screens/MainMenu';
 import { NewGame } from '@/ui/screens/NewGame';
@@ -99,6 +100,7 @@ function Hud() {
       <FlashFx />
       <Compass />
       <Wallet />
+      <ClockHud />
       <LevelTimer />
       <MissionTracker />
       <TutorialPrompt />

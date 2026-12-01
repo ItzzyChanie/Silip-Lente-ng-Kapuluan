@@ -14,6 +14,7 @@ import { buildPosterStand } from '@/models/props';
 import { buildSariSari } from '@/models/buildings';
 import { buildLifeguardTower } from '@/models/worldProps';
 import { useGame } from '@/store/gameStore';
+import { setPeriod } from '@/game/timeWeather';
 import type { LevelDef } from './types';
 
 const ROCK = { flags: { anchored: true } };
@@ -89,7 +90,10 @@ export const boracay: LevelDef = {
   sunsetTide: true,
   fluids: [{ kind: 'water', min: [-60, -80], max: [60, 10], y: 0.35, yLow: -1.0, lowFlag: 'lowtide', hazard: true, swim: false }],
   checkpoints: [{ pos: [2, -0.1, -18], radius: 4, yaw: 0 }],
-  onStart: () => useGame.getState().setLightPreset('noon'),
+  onStart: () => {
+    setPeriod('tanghali');
+    useGame.getState().setLightPreset('noon');
+  },
   posters: [
     {
       id: 'postcard-sunset',

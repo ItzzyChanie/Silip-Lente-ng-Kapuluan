@@ -84,6 +84,7 @@ export function captureStaged(gl: THREE.WebGLRenderer, def: PosterDef): Photo {
     tags: [],
     source,
     title: def.title,
+    posterId: def.id,
   };
   photo.ready = piecesPromise.then((pieces) => {
     photo.pieces = pieces;

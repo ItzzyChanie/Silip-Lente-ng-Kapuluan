@@ -33,7 +33,7 @@ export const INTRAMUROS_NPCS: NpcDef[] = [
     ],
   },
   { id: 'guardia-1', name: 'Guardia Civil', outfit: GUARDIA, pos: [4.5, iH(4.5, 74), 74], yaw: Math.PI, routine: { kind: 'idle' }, nameTag: true, chatter: ['Alto! ...Ah, ikaw pala. Pasok.', 'Bantay ako ng Puerta Real.'] },
-  { id: 'guardia-2', name: 'Guardia Civil', outfit: GUARDIA, pos: [-59, iH(-59, -95), -95], yaw: 0, routine: { kind: 'idle' }, nameTag: true, chatter: ['Ito ang Fuerte de Santiago.', 'Dito ikinulong si Dr. José Rizal bago siya binaril sa Bagumbayan.'] },
+  { id: 'guardia-2', name: 'Guardia Civil', outfit: GUARDIA, pos: [-59, iH(-59, -88), -88], yaw: 0, routine: { kind: 'idle' }, nameTag: true, chatter: ['Ito ang Fuerte de Santiago.', 'Dito ikinulong si Dr. José Rizal bago siya binaril sa Bagumbayan.'] },
   { id: 'guardia-wall', name: 'Bantay', outfit: GUARDIA, pos: [-80, WALL_H + 0.1, 84], yaw: Math.PI, routine: { kind: 'idle', emote: 'think' }, nameTag: true, chatter: ['Kita ko ang buong Bagumbayan mula rito.', 'Ang ganda ng tanaw sa Look ng Maynila!'] },
   { id: 'fraile', name: 'Padre Anselmo', outfit: FRAILE, pos: [49, iH(49, 26), 26], yaw: -Math.PI / 2, routine: { kind: 'idle', emote: 'think' }, nameTag: true, chatter: ['Pax tecum, anak.', 'Ang San Agustin ang pinakamatandang simbahang bato sa Maynila.'] },
   {

@@ -75,6 +75,10 @@ export interface LevelDef {
   nuno?: { pos: [number, number, number] };
   /** A vehicle the player rides along a path (bangka, jeepney). */
   ride?: RideDef;
+  /** Lola's Orasan (an old clock): [E] skips to the next part of the day. */
+  orasan?: [number, number, number];
+  /** Gaps (missing parts) restored with pre-made photos. */
+  gaps?: import('@/game/gaps').GapDef[];
   /** The location registry: every named place, landmark and establishment. */
   places?: PlaceDef[];
   /** Welcome card shown when entering (title, what this place is, the goal, first steps, landmark ids to preview). */

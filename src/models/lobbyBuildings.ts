@@ -6,6 +6,7 @@
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { FESTIVE, PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 import { buildBench } from './props';
 
 /** Capiz window: grid of translucent shell panes in a narra frame (on the XY plane). */
@@ -99,7 +100,7 @@ export function buildGallery(b: ModelBuilder) {
     b.box(0.85, 0.3, 0.85, { color: PAL.offWhite, r: 0.05 }, { pos: [x, 4.85, D / 2 + 0.9] });
   }
   b.box(W + 0.6, 0.6, D + 2.4, { color: PAL.offWhite, r: 0.08 }, { pos: [0, 5.3, 0.6] });
-  b.add(S.gableRoof(W + 0.8, D + 2.6, 1.8, 0.5), { color: PAL.stone }, { pos: [0, 5.6, 0.6] });
+  closedGable(b, W + 0.8, D + 2.6, 1.8, { color: PAL.stone }, PAL.offWhite, { pos: [0, 5.6, 0.6] }, { thick: 0.5, fascia: PAL.offWhite });
   // Big framed photo above the door + hanging banners.
   b.box(3.2, 2.2, 0.15, { color: PAL.narraDark, r: 0.05 }, { pos: [0, 3.3, D / 2 - 0.85] });
   b.box(2.8, 1.8, 0.05, { color: PAL.skyBlue, r: 0.02 }, { pos: [0, 3.3, D / 2 - 0.76] });
@@ -144,7 +145,7 @@ export function buildBulletinBoard(b: ModelBuilder) {
   for (const s of [-1, 1]) b.box(0.18, 2.8, 0.18, { color: PAL.narraDark, r: 0.04 }, { pos: [s * 1.6, 1.4, 0] });
   b.box(3.2, 1.9, 0.14, { color: PAL.narra, pattern: Pattern.planks, r: 0.05 }, { pos: [0, 1.9, 0] });
   b.box(2.9, 1.6, 0.04, { color: 0xc9a27a, r: 0.02 }, { pos: [0, 1.9, 0.08] });
-  b.add(S.gableRoof(3.8, 0.8, 0.6, 0.12), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 2.85, 0] });
+  b.add(S.prism(3.8, 0.6, 0.8), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 2.85, 0] });
   const notes = [
     [-1.0, 2.3, 0.6, 0.5, PAL.jeepYellow],
     [-0.2, 2.25, 0.55, 0.6, PAL.offWhite],

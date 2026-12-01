@@ -29,7 +29,7 @@ function build() {
   const L = new LevelBuilder();
   // Sunny lagoon outside.
   L.spawn('beach', (b) => b.box(60, 2, 34, { color: PAL.sand, pattern: Pattern.grass, r: 0, outline: false }, { pos: [0, -1, 43] }), {}, FLOOR);
-  L.spawn('dock', (b) => buildDock(b, 4, 3), { pos: [0, 0, 28] }, FLOOR);
+  L.spawn('dock', (b) => buildDock(b, 4, 3), { pos: [0, 0, 28] }, { ...FLOOR, tags: ['floats'] });
   for (const [x, z, h] of [[-20, 40, 7], [18, 44, 6], [-12, 54, 7], [24, 30, 6]] as const) L.spawn('palm', (b) => buildPalm(b, h, Math.abs(x + z)), { pos: [x, 0, z] }, { tags: ['tree', 'palm'] });
   L.spawn('riverbed', (b) => b.box(80, 1, 110, { color: 0x2a3a3a, r: 0 }, { pos: [0, -3.5, -30] }), {}, ROCK);
 

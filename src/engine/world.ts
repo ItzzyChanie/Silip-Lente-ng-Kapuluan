@@ -131,9 +131,10 @@ export class World {
   }
 
   /** Height of the first solid surface below (x, fromY, z), or null. */
-  surfaceBelow(x: number, fromY: number, z: number, maxDist = 8): number | null {
+  surfaceBelow(x: number, fromY: number, z: number, maxDist = 8, excludePiece?: number): number | null {
     if (!this.physics || !this.rapier) return null;
-    const hit = this.physics.castRay(new this.rapier.Ray({ x, y: fromY, z }, { x: 0, y: -1, z: 0 }), maxDist, true);
+    const ex = excludePiece !== undefined ? this.live.get(excludePiece)?.collider ?? undefined : undefined;
+    const hit = this.physics.castRay(new this.rapier.Ray({ x, y: fromY, z }, { x: 0, y: -1, z: 0 }), maxDist, true, undefined, undefined, ex);
     return hit ? fromY - hit.timeOfImpact : null;
   }
 

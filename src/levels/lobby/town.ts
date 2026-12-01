@@ -85,7 +85,7 @@ function plaza(L: LevelBuilder) {
   L.spawn('gallery', (b) => buildGallery(b), { pos: [LOBBY_SPOTS.gallery.x, 0, LOBBY_SPOTS.gallery.z], rot: [0, Math.PI * 0.7, 0] }, { tags: ['gallery'] });
   L.spawn('bulletin', (b) => buildBulletinBoard(b), { pos: [LOBBY_SPOTS.board.x, 0.12, LOBBY_SPOTS.board.z], rot: [0, Math.PI * 0.75, 0] });
   L.spawn('terminal', (b) => buildTerminal(b), { pos: [LOBBY_SPOTS.terminal.x, 0, LOBBY_SPOTS.terminal.z], rot: [0, Math.PI, 0] }, { tags: ['terminal'] });
-  L.spawn('jeepney-red', (b) => buildJeepney(b, JEEP_RED), { pos: [-8, 0.1, 40], rot: [0, Math.PI / 2, 0] }, { tags: ['jeepney'] });
+  L.spawn('jeepney-red', (b) => buildJeepney(b, JEEP_RED), { pos: [-8, 0, 40], rot: [0, Math.PI / 2, 0] }, { tags: ['jeepney'] });
   L.spawn('gazebo', (b) => buildGazebo(b, 3.4), { pos: [-16, 0.12, -10], rot: [0, Math.PI / 4, 0] }, { tags: ['gazebo'] });
   L.spawn('court', (b) => buildCourt(b, 12, 18), { pos: [-46, 0.07, -2] }, FIXED);
   L.spawn('hoop-a', (b) => buildBasketballHoop(b), { pos: [-46, 0.1, -12.2] });
@@ -186,9 +186,9 @@ function barangay(L: LevelBuilder, r: () => number) {
   }
   for (const [x, z] of [[24, 30], [-24, 30], [52, 50], [-52, 50], [-22, 64], [26, 64]] as const) L.spawn('bin', (b) => buildTrashBin(b), { pos: on(x, z) }, { group: 'yard' });
   // Food carts around the plaza edge.
-  L.spawn('fishball', (b) => buildFoodCart(b, 'fishball'), { pos: [8, 0.12, 28.5], rot: [0, Math.PI, 0] }, { tags: ['street_food'] });
+  L.spawn('fishball', (b) => buildFoodCart(b, 'fishball'), { pos: [8, 0, 28.5], rot: [0, Math.PI, 0] }, { tags: ['street_food'] });
   L.spawn('sorbetes', (b) => buildFoodCart(b, 'sorbetes'), { pos: [-18, 0.12, -18], rot: [0, 0.6, 0] }, { tags: ['street_food'] });
-  L.spawn('balut', (b) => buildFoodCart(b, 'balut'), { pos: on(-20, 97.5) });
+  L.spawn('balut', (b) => buildFoodCart(b, 'balut'), { pos: on(-20, 97.5, -0.42) });
   // Electric posts with tangled wires along the main road and streets.
   const posts: V3[] = [];
   for (let x = -92; x <= 132; x += 22) posts.push(on(x, 51.5));

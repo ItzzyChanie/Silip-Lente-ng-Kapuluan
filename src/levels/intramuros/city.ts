@@ -100,7 +100,10 @@ function walls(L: LevelBuilder) {
   }, {}, NOPHOTO);
   // Swimmers' exits: stone steps down into the moat on the OUTER banks only (you can't swim into the city).
   for (const [x, z, yaw] of [[36, 99.2, Math.PI / 2], [-36, 99.2, Math.PI / 2], [119, 20, Math.PI], [-119, -20, 0]] as const) {
-    L.spawn('moat-steps', (b) => b.stairs(1.4, 0.2, 0.5, 8, { color: 0x9a8466, pattern: Pattern.brick }), { pos: [x, -1.5, z], rot: [0, yaw, 0] }, { ...FIXED, group: 'moat-steps', tags: ['stairs', 'escalera'] });
+    L.spawn('moat-steps', (b) => {
+      b.box(1.4, 2.1, 4, { color: 0x9a8466, pattern: Pattern.brick, r: 0.04 }, { pos: [0, -1.05, 2] }); // foundation down to the moat floor
+      b.stairs(1.4, 0.2, 0.5, 8, { color: 0x9a8466, pattern: Pattern.brick });
+    }, { pos: [x, -1.5, z], rot: [0, yaw, 0] }, { ...FIXED, group: 'moat-steps', tags: ['stairs', 'escalera'] });
   }
 }
 

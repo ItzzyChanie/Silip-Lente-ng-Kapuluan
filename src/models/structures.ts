@@ -90,7 +90,7 @@ export function buildGate(b: ModelBuilder, w = 6, h = 5, thick = 1.2) {
     b.add(S.sphere(0.35, 10, 8), { color: PAL.stone }, { pos: [s * (w / 2 + 0.2), h + 1.55, 0] });
   }
   // Pediment with a little seal.
-  b.add(S.gableRoof(w * 0.6, thick + 0.2, 1.0, 0.5), { color: PAL.stone }, { pos: [0, h + 0.4, 0] });
+  b.add(S.prism(w * 0.6, 1.0, thick + 0.2), { color: PAL.stone }, { pos: [0, h + 0.4, 0] });
   b.add(S.roundedCylinder(0.35, 0.12, 0.04, 16), { color: PAL.jeepYellow }, { pos: [0, h + 0.75, thick / 2 + 0.12], rot: [Math.PI / 2, 0, 0] });
 }
 

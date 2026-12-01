@@ -11,8 +11,18 @@ import { installDebugHooks } from './engine/debugHooks';
 
 if (import.meta.env.DEV) installDebugHooks();
 
+// Dev Model Viewer: ?viewer (inspect every model on a turntable).
+const viewer = import.meta.env.DEV && new URLSearchParams(location.search).has('viewer');
+const ModelViewer = React.lazy(() => import('./dev/ModelViewer').then((m) => ({ default: m.ModelViewer })));
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {viewer ? (
+      <React.Suspense fallback={null}>
+        <ModelViewer />
+      </React.Suspense>
+    ) : (
+      <App />
+    )}
   </React.StrictMode>,
 );

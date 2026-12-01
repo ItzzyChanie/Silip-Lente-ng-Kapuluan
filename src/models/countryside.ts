@@ -6,6 +6,7 @@
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL, rng } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 
 /** One rice terrace: stone-faced wall (front at z = +d/2) with a flooded paddy and rice rows on top. */
 export function buildTerrace(b: ModelBuilder, w: number, d: number, h: number, seed = 1) {
@@ -85,7 +86,7 @@ export function buildRangerHut(b: ModelBuilder) {
   b.box(6, 0.2, 5, { color: PAL.narra, pattern: Pattern.planks, r: 0.04 }, { pos: [0, 1.9, 0] });
   b.box(5.4, 2.6, 4.2, { color: PAL.jeepGreen, pattern: Pattern.planks, r: 0.06 }, { pos: [0, 3.3, -0.3] });
   b.box(1.2, 2, 0.1, { color: PAL.narraDark, r: 0.03 }, { pos: [0, 3.0, 1.82] });
-  b.add(S.gableRoof(6.6, 5.6, 2, 0.2), { color: PAL.thatch, pattern: Pattern.thatch }, { pos: [0, 4.6, -0.3] });
+  closedGable(b, 6.6, 5.6, 2, { color: PAL.thatch, pattern: Pattern.thatch }, PAL.jeepGreen, { pos: [0, 4.6, -0.3] }, { thick: 0.25 });
   b.stairs(1.6, 0.45, 0.5, 4, { color: PAL.narra }, { pos: [0, 0, 4.5], rot: [0, Math.PI, 0] });
   b.box(1.6, 0.2, 0.8, { color: PAL.narra, r: 0.04 }, { pos: [0, 1.8, 2.7] });
 }

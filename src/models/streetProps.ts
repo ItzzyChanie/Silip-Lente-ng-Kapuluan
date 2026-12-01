@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 
 export function buildElectricPost(b: ModelBuilder, h = 8) {
   b.cyl(0.14, h, { color: 0x9a9488, bevel: 0.03, radial: 8 }, { pos: [0, h / 2, 0] });
@@ -184,7 +185,7 @@ export function buildBelen(b: ModelBuilder, big = false) {
   const k = big ? 1.6 : 1;
   b.box(3 * k, 0.2, 2 * k, { color: PAL.thatch, pattern: Pattern.thatch, r: 0.04 }, { pos: [0, 0.1, 0] });
   for (const [x, z] of [[-1.3, -0.8], [1.3, -0.8], [-1.3, 0.8], [1.3, 0.8]] as const) b.cyl(0.06, 2 * k, { color: PAL.bamboo, bevel: 0.01, radial: 6 }, { pos: [x * k, k, z * k] });
-  b.add(S.gableRoof(3.4 * k, 2.4 * k, 0.9 * k, 0.08), { color: PAL.thatch, pattern: Pattern.thatch }, { pos: [0, 2 * k, 0] });
+  closedGable(b, 3.4 * k, 2.4 * k, 0.9 * k, { color: PAL.thatch, pattern: Pattern.thatch }, PAL.bamboo, { pos: [0, 2 * k, 0] }, { thick: 0.12 });
   for (const [x, c] of [[-0.5, 0x3a6ad8], [0.5, 0x8a5a3a]] as const) b.add(S.capsule(0.15 * k, 0.4 * k, 3, 8), { color: c }, { pos: [x * k, 0.55 * k, 0] });
   b.box(0.5 * k, 0.25 * k, 0.3 * k, { color: PAL.bamboo, r: 0.03 }, { pos: [0, 0.32 * k, 0.1 * k] });
   b.add(S.sphere(0.25 * k, 8, 6), { color: PAL.glowParol, mat: 'glow', collide: false, jitter: 0 }, { pos: [0, 2.6 * k, 0] });

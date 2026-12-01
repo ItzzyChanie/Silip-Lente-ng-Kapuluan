@@ -44,7 +44,7 @@ function build() {
       b.box(10, 1.2, 2, { color: PAL.stone, r: 0.06 }, { pos: [0, -0.5, z] });
       for (const x of [-5, 5]) b.box(0.3, 1.2, 2, { color: PAL.stoneDark, r: 0.05 }, { pos: [x, 0.6, z] });
     }
-  }, {}, FIXED);
+  }, {}, { ...FIXED, tags: ['floats'] });
 
   // Buildings: north bank set far back (|x| ≥ 24), south bank along the avenue (|x| ≥ 12, ≤ 14 m tall).
   let seed = 1;

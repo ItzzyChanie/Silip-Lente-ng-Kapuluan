@@ -26,7 +26,7 @@ function build() {
   L.spawn('creek', (b) => {
     b.box(18, 1, 16, { color: PAL.sand, r: 0.02 }, { pos: [45, -3.5, 18] });
     b.add(S.slab(18, 0.1, 16, 18, 16), { color: PAL.water, mat: 'water', swayFn: (x, _y, z) => Math.max(1 - Math.min(9 - Math.abs(x), 8 - Math.abs(z)) / 1.5, 0) }, { pos: [45, -0.8, 18] });
-  });
+  }, {}, { tags: ['floats'] });
   L.spawn('gorge-river', (b) => {
     b.box(180, 1, 16, { color: PAL.rockDark, r: 0.02 }, { pos: [0, -8.5, -20] });
     b.add(S.slab(180, 0.1, 16, 60, 16), { color: PAL.water, mat: 'water', swayFn: (_x, _y, z) => Math.max(1 - (8 - Math.abs(z)) / 2, 0) }, { pos: [0, -7.8, -20] });
@@ -40,7 +40,7 @@ function build() {
   L.spawn('stairs-2', (b) => b.stairs(2.4, 2 / 6, 0.45, 6, { color: PAL.rock }, { rot: [0, Math.PI, 0] }), { pos: [0, 2, 10.7] }, { tags: ['stairs'] });
   L.spawn('landslide', (b) => {
     for (let i = 0; i < 7; i++) b.add(S.blob(0.5 + (i % 3) * 0.2, 1, 0.3, i), { color: i % 2 ? PAL.soil : PAL.rockDark }, { pos: [-1.5 + (i % 4), 4.3, -0.4 + (i % 2) * 0.8] });
-  });
+  }, {}, { tags: ['floats'] });
 
   // Irrigation: channel along T2 with a 3 m gap; a spare section lies on T1.
   L.spawn('channel-a', (b) => buildChannel(b, 14.5), { pos: [-17.75, 4, 5] }, { tags: ['channel'] });

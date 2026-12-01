@@ -69,7 +69,44 @@ export function validateLevel(level: LevelDef): PathIssue[] {
   return issues;
 }
 
+/**
+ * Pieces hovering above whatever is under them (> 0.1 m gap under the center of
+ * their footprint). Zone-merged groups (huge footprints) and terrain are skipped.
+ */
+const FLOAT_OK = new Set(['ground', 'boat', 'bridge', 'has_bridge', 'floats', 'ruins', 'channel', 'fireflies']);
+
+export function floatingPieces() {
+  const out: { name: string; at: [number, number, number]; gap: number }[] = [];
+  for (const p of world.pieces) {
+    if (!p.collide || p.mat !== 'toon' || p.name.startsWith('slot:') || p.name.startsWith('ground')) continue;
+    // Ground, and things meant to hang over water/gaps (boats, bridges, docks).
+    if (p.tags.some((t) => FLOAT_OK.has(t))) continue;
+    p.geometry.computeBoundingBox();
+    const b = p.geometry.boundingBox!;
+    if ((b.max.x - b.min.x) * (b.max.z - b.min.z) > 600) continue;
+    const cx = (b.min.x + b.max.x) / 2;
+    const cz = (b.min.z + b.max.z) / 2;
+    // Sample the footprint center and four inner points; the object rests if any touches.
+    let gap = Infinity;
+    for (const [fx, fz] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+      const x = b.min.x + (b.max.x - b.min.x) * fx;
+      const z = b.min.z + (b.max.z - b.min.z) * fz;
+      // Embedded in the terrain / ground counts as resting.
+      const top = world.surfaceBelow(x, b.min.y + 3, z, 6, p.id);
+      if (activeGround(x, z, -999) >= b.min.y - 0.05 || (top !== null && top >= b.min.y - 0.05)) {
+        gap = 0;
+        break;
+      }
+      const below = world.surfaceBelow(x, b.min.y + 0.08, z, 40, p.id);
+      gap = Math.min(gap, below === null ? 99 : b.min.y - below);
+    }
+    if (gap > 0.1) out.push({ name: p.name, at: [+cx.toFixed(1), +b.min.y.toFixed(2), +cz.toFixed(1)], gap: +gap.toFixed(2) });
+  }
+  return out;
+}
+
 export function reportValidation(level: LevelDef) {
+  for (const f of floatingPieces()) console.warn(`[silip:validate] ${level.id}: ${f.name} floats ${f.gap} m above the ground at (${f.at.join(', ')})`);
   const issues = validateLevel(level);
   if (!issues.length) console.info(`[silip:validate] ${level.id}: no path/route overlaps`);
   for (const i of issues.slice(0, 40)) console.warn(`[silip:validate] ${level.id}: ${i.what} at (${i.at.join(', ')}) overlaps ${i.hits.join(', ')}`);

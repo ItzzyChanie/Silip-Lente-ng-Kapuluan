@@ -30,8 +30,8 @@ function build() {
   L.spawn('beach', (b) => b.box(120, 2, 52, { color: 0xf6ead0, pattern: Pattern.grass, r: 0, outline: false }, { pos: [0, -1, 36] }));
   L.spawn('seabed', (b) => b.box(120, 1, 92, { color: 0xd8c8a0, r: 0 }, { pos: [0, -3, -36] }), {}, { flags: { anchored: true, photographable: false } });
   // The sandbar to the islet and the sandy landing in front of it (just under water at high tide).
-  L.spawn('sandbar', (b) => b.box(5, 2, 24, { color: 0xeadcb8, r: 0, outline: false }, { pos: [0, -1.3, -2] }), {}, ROCK);
-  L.spawn('landing', (b) => b.box(22, 2, 16, { color: 0xeadcb8, r: 0, outline: false }, { pos: [-1, -1.3, -22] }), {}, ROCK);
+  L.spawn('sandbar', (b) => b.box(5, 2, 24, { color: 0xeadcb8, r: 0, outline: false }, { pos: [0, -1.3, -2] }), {}, { ...ROCK, tags: ['floats'] });
+  L.spawn('landing', (b) => b.box(22, 2, 16, { color: 0xeadcb8, r: 0, outline: false }, { pos: [-1, -1.3, -22] }), {}, { ...ROCK, tags: ['floats'] });
 
   // The islet: tall pillars left and right, a notch (top 6) between them with the portal.
   L.spawn('islet', (b) => {

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 
 export function buildChurch(b: ModelBuilder) {
   const W = 14;
@@ -43,7 +44,7 @@ export function buildChurch(b: ModelBuilder) {
   // Stepped pediment with rose window + cross.
   b.box(10, 2.2, 1, { ...stone, r: 0.1 }, { pos: [0, 0.6 + H + 1.3, D / 2 - 0.5] });
   b.box(6, 1.6, 1, { ...stone, r: 0.1 }, { pos: [0, 0.6 + H + 3.2, D / 2 - 0.5] });
-  b.add(S.gableRoof(3.6, 1, 1.4, 0.6), { ...stone }, { pos: [0, 0.6 + H + 4, D / 2 - 0.5] });
+  b.add(S.prism(3.6, 1.4, 1), { ...stone }, { pos: [0, 0.6 + H + 4, D / 2 - 0.5] });
   b.add(S.roundedCylinder(1.0, 0.3, 0.06, 20), { ...trim }, { pos: [0, 0.6 + H + 1.4, D / 2 + 0.05], rot: [Math.PI / 2, 0, 0] });
   b.add(S.roundedCylinder(0.8, 0.32, 0.04, 20), { color: PAL.glass, mat: 'glass', jitter: 0 }, { pos: [0, 0.6 + H + 1.4, D / 2 + 0.06], rot: [Math.PI / 2, 0, 0] });
   for (let i = 0; i < 8; i++) {
@@ -54,7 +55,7 @@ export function buildChurch(b: ModelBuilder) {
   b.box(0.7, 0.22, 0.22, { color: PAL.jeepYellow, r: 0.05 }, { pos: [0, 0.6 + H + 6.1, D / 2 - 0.5] });
 
   // Roof.
-  b.add(S.gableRoof(W + 1.6, D + 0.2, 4.2, 0.4), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 0.6 + H, -0.4] });
+  closedGable(b, W + 1.6, D + 0.2, 4.2, { color: PAL.roofTile, pattern: Pattern.tiles }, stone.color, { pos: [0, 0.6 + H, -0.4] }, { thick: 0.4 });
 
   // Bell tower (campanario) to the right.
   b.at({ pos: [W / 2 + 3.6, 0, D / 2 - 4] }, () => {

@@ -6,13 +6,14 @@
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL, rng } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 
 const WALLS = [0xf4e6c8, 0xd8ecf0, 0xf6d6c8, 0xe8f0c8, 0xfff0b8, 0xe8d8f0, 0xc8e8d8, 0xf8f8f0];
 const ROOFS = [0x8a9aa8, 0xb8452a, 0x3a6ad8, 0x2f8a5a, 0x9a6a4a, 0x6a7a88];
 
 /** Corrugated galvanized-iron (GI) roof: a shallow gable with ribbed stripes. */
-function giRoof(b: ModelBuilder, w: number, d: number, y: number, color: number) {
-  b.add(S.gableRoof(w + 0.6, d + 0.6, Math.min(1.4, w * 0.22), 0.08), { color, pattern: Pattern.stripes }, { pos: [0, y, 0] });
+function giRoof(b: ModelBuilder, w: number, d: number, y: number, color: number, wall = 0xf4e6c8) {
+  closedGable(b, w + 0.6, d + 0.6, Math.min(1.4, w * 0.22), { color, pattern: Pattern.stripes }, wall, { pos: [0, y, 0] }, { thick: 0.1, overhang: 0.3, fascia: 0xe8e8e8 });
 }
 
 function window_(b: ModelBuilder, x: number, y: number, z: number, w = 1, h = 1, grill = true) {
@@ -49,7 +50,7 @@ export function buildConcreteHouse(b: ModelBuilder, seed = 1, floors = 1, w = 6,
     if (f > 0) b.box(w * 0.5, 0.12, 1.0, { color: 0xc8c0b0, r: 0.03 }, { pos: [w / 4, fh * f + 0.1, d / 2 + 0.5] }); // balcony
   }
   b.box(1.0, 2.1, 0.08, { color: [PAL.narra, 0x2f6a8a, 0x8a3a2a][seed % 3], r: 0.03 }, { pos: [w / 4, 1.05, d / 2 + 0.03] });
-  giRoof(b, w, d, fh * floors, ROOFS[seed % ROOFS.length]);
+  giRoof(b, w, d, fh * floors, ROOFS[seed % ROOFS.length], wall);
   // Front yard: low wall with a grill gate, potted plants, maybe a water drum.
   b.box(w * 0.42, 0.9, 0.18, { color: wall, r: 0.04 }, { pos: [-w * 0.29, 0.45, d / 2 + 1.6] });
   b.box(w * 0.2, 0.9, 0.18, { color: wall, r: 0.04 }, { pos: [w * 0.4, 0.45, d / 2 + 1.6] });
@@ -100,7 +101,7 @@ export function buildApartment(b: ModelBuilder, seed = 1, floors = 3, w = 10, d 
 export function buildBarangayHall(b: ModelBuilder) {
   b.box(12, 3.4, 8, { color: 0xf4f0e0, r: 0.1 }, { pos: [0, 1.7, 0] });
   b.box(12.4, 0.5, 8.4, { color: PAL.jeepBlue, r: 0.05 }, { pos: [0, 3.65, 0] });
-  b.add(S.gableRoof(13, 9, 1.8, 0.12), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 3.9, 0] });
+  closedGable(b, 13, 9, 1.8, { color: PAL.roofTile, pattern: Pattern.tiles }, 0xf4f0e0, { pos: [0, 3.9, 0] });
   b.box(5, 0.2, 2.4, { color: 0xc8c0b0, r: 0.04 }, { pos: [0, 0.1, 5.2] });
   for (const x of [-2.2, 2.2]) b.cyl(0.15, 3.2, { color: 0xffffff, bevel: 0.03, radial: 10 }, { pos: [x, 1.7, 6.2] });
   b.box(5.2, 0.25, 2.6, { color: PAL.jeepRed, r: 0.04 }, { pos: [0, 3.35, 5.2] });
@@ -112,7 +113,7 @@ export function buildBarangayHall(b: ModelBuilder) {
 /** Small barrio chapel with a bell gable. */
 export function buildChapel(b: ModelBuilder) {
   b.box(6, 4, 9, { color: 0xf4ecd8, r: 0.08 }, { pos: [0, 2, 0] });
-  b.add(S.gableRoof(6.8, 9.6, 2.2, 0.12), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 4, 0] });
+  closedGable(b, 6.8, 9.6, 2.2, { color: PAL.roofTile, pattern: Pattern.tiles }, 0xf4ecd8, { pos: [0, 4, 0] });
   b.box(6.2, 2.4, 0.5, { color: 0xf4ecd8, r: 0.06 }, { pos: [0, 5.2, 4.5] });
   b.add(S.arch(1.6, 1.8, 0.4, 0.25), { color: 0xf4ecd8 }, { pos: [0, 5.4, 4.5] });
   b.add(S.roundedCylinder(0.35, 0.5, 0.05, 10), { color: 0xc9962e }, { pos: [0, 5.9, 4.5] }); // bell
@@ -127,7 +128,7 @@ export function buildSchool(b: ModelBuilder, rooms = 4) {
   const w = rooms * 7;
   b.box(w, 3.2, 7, { color: 0xf4f0d8, r: 0.1 }, { pos: [0, 1.6, 0] });
   b.box(w + 0.2, 0.6, 7.2, { color: PAL.jeepGreen, r: 0.05 }, { pos: [0, 0.3, 0] });
-  giRoof(b, w, 7, 3.2, PAL.jeepRed);
+  giRoof(b, w, 7, 3.2, PAL.jeepRed, 0xf4f0d8);
   b.box(w, 0.15, 2.4, { color: 0xc8c0b0, r: 0.03 }, { pos: [0, 0.08, 4.7] });
   for (let i = 0; i <= rooms * 2; i++) b.cyl(0.1, 3, { color: PAL.jeepGreen, bevel: 0.02, radial: 8 }, { pos: [-w / 2 + i * (w / (rooms * 2)), 1.5, 5.8] });
   b.box(w + 0.4, 0.2, 2.8, { color: PAL.jeepRed, r: 0.03 }, { pos: [0, 3.05, 4.8] });

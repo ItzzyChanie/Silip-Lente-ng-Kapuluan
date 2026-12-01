@@ -6,6 +6,7 @@
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 
 /** Raised bamboo storehouse deck (top at h), w along X, d along Z, centered. */
 export function buildKamalig(b: ModelBuilder, w = 8, d = 10, h = 3.2) {
@@ -31,7 +32,7 @@ export function buildPunso(b: ModelBuilder) {
 /** Evacuation hall (on the plateau). Front faces +Z. */
 export function buildEvacHall(b: ModelBuilder) {
   b.box(8, 3.2, 6, { color: PAL.plaster, r: 0.08 }, { pos: [0, 1.6, 0] });
-  b.add(S.gableRoof(8.8, 6.8, 1.8, 0.5), { color: PAL.jeepBlue }, { pos: [0, 3.2, 0] });
+  closedGable(b, 8.8, 6.8, 1.8, { color: PAL.jeepBlue }, PAL.plaster, { pos: [0, 3.2, 0] }, { thick: 0.3 });
   b.box(1.6, 2.2, 0.15, { color: PAL.narra, r: 0.04 }, { pos: [0, 1.1, 3.05] });
   b.box(4.2, 0.7, 0.12, { color: PAL.jeepRed, r: 0.05 }, { pos: [0, 3.0, 3.1] });
   for (const x of [-2.7, 2.7]) b.box(1.3, 1, 0.12, { color: PAL.capiz, mat: 'glass', r: 0.03 }, { pos: [x, 1.8, 3.05] });
@@ -77,7 +78,7 @@ export function buildLifeguardTower(b: ModelBuilder) {
   for (const [x, z] of [[-4.8, 17.2], [-1.2, 17.2], [-4.8, 20.8], [-1.2, 20.8]] as const) b.cyl(0.14, 6, { color: PAL.jeepRed, bevel: 0.03, radial: 8 }, { pos: [x, 3, z] });
   // Little hut + flag at the far (left) end of the platform.
   b.box(2, 1.6, 2, { color: PAL.jeepYellow, r: 0.06 }, { pos: [-3.9, 6.8, 18.3] });
-  b.add(S.gableRoof(2.4, 2.4, 0.7, 0.2), { color: PAL.jeepRed }, { pos: [-3.9, 7.6, 18.3] });
+  closedGable(b, 2.4, 2.4, 0.7, { color: PAL.jeepRed }, PAL.jeepYellow, { pos: [-3.9, 7.6, 18.3] }, { thick: 0.15 });
   b.cyl(0.04, 2, { color: PAL.chrome, bevel: 0.01, radial: 6 }, { pos: [-4.8, 8.2, 17.4] });
   b.box(0.8, 0.5, 0.03, { color: PAL.jeepRed, r: 0.01 }, { pos: [-4.4, 8.9, 17.4] });
   // Stairs: 15 steps of 0.4 m rising toward -X (x = 5 → -1), z∈[19,21].
@@ -109,7 +110,7 @@ export function buildBarricade(b: ModelBuilder) {
 export function buildArko(b: ModelBuilder) {
   b.add(S.archWall(9, 8, 1.6, 4.2, 6), { color: PAL.stone, pattern: Pattern.brick }, {});
   b.box(9.6, 0.6, 2, { color: PAL.stoneDark, r: 0.08 }, { pos: [0, 8.3, 0] });
-  b.add(S.gableRoof(6, 2.2, 1.4, 0.5), { color: PAL.stone }, { pos: [0, 8.6, 0] });
+  b.add(S.prism(6, 1.4, 2.2), { color: PAL.stone }, { pos: [0, 8.6, 0] });
   for (const s of [-1, 1]) b.add(S.sphere(0.5, 12, 8), { color: PAL.stone }, { pos: [s * 4.4, 9.1, 0] });
 }
 

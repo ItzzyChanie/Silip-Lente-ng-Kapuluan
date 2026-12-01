@@ -9,6 +9,7 @@
 import { ModelBuilder, Pattern } from '@/art/builder';
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
+import { closedGable } from './roofs';
 
 const STONE = 0xc9b48e;
 const STONE_DARK = 0x9a8466;
@@ -66,8 +67,7 @@ export function buildRamp(b: ModelBuilder, len: number, h: number, w = 4) {
  * shell plus solid stone gable walls under it, so the gable ends look closed.
  */
 export function pitchedRoof(b: ModelBuilder, w: number, d: number, h: number, wall = STONE) {
-  b.add(S.gableRoof(w + 1.2, d + 1, h, 0.4), { color: PAL.roofTile, pattern: Pattern.tiles }, {});
-  b.add(S.prism(w, h - 0.5, d), { color: wall, pattern: Pattern.brick }, {});
+  closedGable(b, w + 1.2, d + 1, h, { color: PAL.roofTile, pattern: Pattern.tiles }, wall, {}, { thick: 0.4, overhang: 0.6 });
 }
 
 /** A solid classical pediment with a darker cornice frame. Base at y = 0, front face at z = 0. */
@@ -183,8 +183,8 @@ export function buildCloister(b: ModelBuilder, n = 28) {
       b.add(S.archWall(n / 7, h, 0.6, n / 7 - 1.2, h - 1.4), { color: WHITE }, { pos: [x, 0, z], rot: [0, ry, 0] });
     }
   }
-  b.add(S.gableRoof(n + 1, 4, 1.2, 0.2), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, h, -half - 1.6] });
-  for (const s of [-1, 1]) b.add(S.gableRoof(4, n + 1, 1.2, 0.2), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [s * (half + 1.6), h, 0] });
+  closedGable(b, 4, n + 1, 1.2, { color: PAL.roofTile, pattern: Pattern.tiles }, WHITE, { pos: [0, h, -half - 1.6], rot: [0, Math.PI / 2, 0] }, { thick: 0.2 });
+  for (const s of [-1, 1]) closedGable(b, 4, n + 1, 1.2, { color: PAL.roofTile, pattern: Pattern.tiles }, WHITE, { pos: [s * (half + 1.6), h, 0] }, { thick: 0.2 });
   for (const s of [-1, 1]) b.box(0.6, h, n, { color: 0xe4d4b0, r: 0.08 }, { pos: [s * (half + 3.4), h / 2, 0] });
   b.box(n + 7.4, h, 0.6, { color: 0xe4d4b0, r: 0.08 }, { pos: [0, h / 2, -half - 3.4] });
 }

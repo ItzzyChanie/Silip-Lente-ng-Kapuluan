@@ -51,7 +51,7 @@ export function buildPuerta(b: ModelBuilder, w = 14, t = 8, h = 9, open = 6) {
   }
   // Carved crest above the arch.
   b.add(S.roundedCylinder(1.1, 0.3, 0.06, 16), { color: 0xc9962e }, { pos: [0, 7.4, t / 2 + 0.2], rot: [Math.PI / 2, 0, 0] });
-  b.add(S.gableRoof(open + 1, 1.2, 1.2, 0.3), { color: WHITE }, { pos: [0, h + 0.6, t / 2 + 0.1] });
+  b.add(S.prism(open + 1, 1.3, 1.2), { color: WHITE }, { pos: [0, h + 0.6, t / 2 + 0.1] });
 }
 
 /** Rampa: a sloped stone ramp along +Z from the origin, rising `h` over `len`, width w. */
@@ -61,30 +61,76 @@ export function buildRamp(b: ModelBuilder, len: number, h: number, w = 4) {
   b.box(0.35, 0.9, Math.hypot(len, h), { color: STONE, r: 0.04 }, { pos: [w / 2 - 0.18, h / 2 + 0.45, len / 2], rot: [-slope, 0, 0] });
 }
 
-/** Rizal-era Manila Cathedral: carved stone facade, nave, central dome. Front +Z. */
+/**
+ * A pitched tile roof over a w×d hall (ridge along Z): an overhanging tile
+ * shell plus solid stone gable walls under it, so the gable ends look closed.
+ */
+export function pitchedRoof(b: ModelBuilder, w: number, d: number, h: number, wall = STONE) {
+  b.add(S.gableRoof(w + 1.2, d + 1, h, 0.4), { color: PAL.roofTile, pattern: Pattern.tiles }, {});
+  b.add(S.prism(w, h - 0.5, d), { color: wall, pattern: Pattern.brick }, {});
+}
+
+/** A solid classical pediment with a darker cornice frame. Base at y = 0, front face at z = 0. */
+export function pediment(b: ModelBuilder, w: number, h: number, color = 0xd8c8a4) {
+  b.add(S.prism(w + 1, h + 0.5, 0.8), { color: STONE_DARK }, { pos: [0, -0.1, -0.5] });
+  b.add(S.prism(w, h, 1.2), { color }, { pos: [0, 0, -0.3] });
+  b.add(S.roundedCylinder(0.7, 0.2, 0.05, 16), { color: WHITE }, { pos: [0, h * 0.38, 0.32], rot: [Math.PI / 2, 0, 0] });
+}
+
+/** Rizal-era Manila Cathedral: a two-tier carved stone facade with volutes and a pediment, nave, central dome. Front +Z. */
 export function buildManilaCathedral(b: ModelBuilder) {
   const W = 26;
   const D = 34;
+  const FACE = 0xd8c8a4;
   b.box(W, 13, D, { color: STONE, pattern: Pattern.brick, r: 0.15 }, { pos: [0, 6.5, -D / 2] });
-  b.add(S.gableRoof(W + 1, D + 1, 5, 0.25), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 13, -D / 2] });
-  // Facade: three tiers with columns, a big portal and a rose window.
-  b.box(W + 2, 18, 1.4, { color: 0xd8c8a4, pattern: Pattern.brick, r: 0.1 }, { pos: [0, 9, 0.7] });
-  b.add(S.gableRoof(14, 1.6, 4.5, 0.3), { color: 0xd8c8a4 }, { pos: [0, 18, 0.7] });
-  for (const x of [-11, -6.5, 6.5, 11]) b.cyl(0.55, 16, { color: WHITE, bevel: 0.08, radial: 12 }, { pos: [x, 8, 1.5] });
+  b.at({ pos: [0, 13, -D / 2] }, () => pitchedRoof(b, W, D, 5));
+  // Side buttresses and clerestory windows along the nave.
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+    b.box(1.2, 11, 1.6, { color: STONE_DARK, r: 0.08 }, { pos: [s * (W / 2 + 0.5), 5.5, -4 - i * 7] });
+    b.box(0.2, 3.2, 1.8, { color: 0x6aa8d8, mat: 'glass', r: 0.02 }, { pos: [s * (W / 2 + 0.05), 9, -7.5 - i * 7] });
+  }
+  // Lower tier of the facade with four columns, the great portal and two side portals.
+  b.box(W + 2, 12, 1.4, { color: FACE, pattern: Pattern.brick, r: 0.1 }, { pos: [0, 6, 0.7] });
+  b.box(W + 2.8, 0.7, 2.2, { color: STONE_DARK, r: 0.08 }, { pos: [0, 12.2, 0.9] });
+  for (const x of [-11, -6.5, 6.5, 11]) {
+    b.cyl(0.55, 11.4, { color: WHITE, bevel: 0.08, radial: 12 }, { pos: [x, 5.9, 1.6] });
+    b.box(1.5, 0.5, 1.5, { color: WHITE, r: 0.05 }, { pos: [x, 11.6, 1.6] });
+  }
   b.add(S.archWall(6, 8, 0.6, 4, 6.4), { color: 0xb8a47e }, { pos: [0, 0, 1.45] });
   b.box(3.8, 6.2, 0.2, { color: 0x5e3a24, r: 0.05 }, { pos: [0, 3.1, 1.35] });
-  b.add(S.roundedCylinder(1.6, 0.3, 0.08, 20), { color: 0x6aa8d8, mat: 'glass' }, { pos: [0, 11.5, 1.45], rot: [Math.PI / 2, 0, 0] });
   for (const s of [-1, 1]) {
     b.add(S.archWall(3, 5, 0.5, 1.8, 3.8), { color: 0xb8a47e }, { pos: [s * 8.8, 0, 1.45] });
-    b.add(S.capsule(0.35, 0.9, 3, 8), { color: WHITE }, { pos: [s * 8.8, 7.5, 1.6] }); // saint statues in niches
+    b.box(1.6, 3.6, 0.15, { color: 0x5e3a24, r: 0.03 }, { pos: [s * 8.8, 1.8, 1.4] });
+    b.add(S.archWall(1.8, 3.2, 0.4, 1.2, 2.6), { color: 0xb8a47e }, { pos: [s * 8.8, 6.4, 1.5] }); // niche
+    b.add(S.capsule(0.35, 0.9, 3, 8), { color: WHITE }, { pos: [s * 8.8, 7.6, 1.5] }); // saint in the niche
   }
+  // Upper tier: narrower, with pilasters, the rose window, and volutes sweeping down to the lower tier.
+  b.box(15, 7, 1.4, { color: FACE, pattern: Pattern.brick, r: 0.1 }, { pos: [0, 16, 0.7] });
+  for (const x of [-6.8, -3.4, 3.4, 6.8]) b.box(0.9, 7, 0.5, { color: WHITE, r: 0.05 }, { pos: [x, 16, 1.55] });
+  b.add(S.roundedCylinder(2.1, 0.5, 0.1, 24), { color: WHITE }, { pos: [0, 16.2, 1.45], rot: [Math.PI / 2, 0, 0] });
+  b.add(S.roundedCylinder(1.6, 0.3, 0.08, 20), { color: 0x6aa8d8, mat: 'glass' }, { pos: [0, 16.2, 1.6], rot: [Math.PI / 2, 0, 0] });
+  for (const s of [-1, 1]) {
+    b.add(S.wedge(1.2, 4.6, 5.2), { color: FACE, pattern: Pattern.brick }, { pos: [s * 10.1, 12.5, 0.7], rot: [0, -s * Math.PI / 2, 0] });
+    b.add(S.sphere(0.55, 10, 8), { color: WHITE }, { pos: [s * 12.9, 13.4, 0.9] });
+    b.add(S.cone(0.35, 1.4, 8), { color: WHITE }, { pos: [s * 12.9, 13.9, 0.9] });
+  }
+  b.box(16, 0.6, 2, { color: STONE_DARK, r: 0.06 }, { pos: [0, 19.7, 0.9] });
+  b.at({ pos: [0, 20, 1.3] }, () => pediment(b, 15, 4.2, FACE));
+  for (const s of [-1, 1]) b.add(S.cone(0.4, 1.6, 8), { color: WHITE }, { pos: [s * 7.8, 20.8, 0.9] });
+  // Cross on the apex.
+  b.box(0.22, 2, 0.22, { color: 0xc9962e, r: 0.03 }, { pos: [0, 25.2, 0.9] });
+  b.box(1.1, 0.22, 0.22, { color: 0xc9962e, r: 0.03 }, { pos: [0, 25.6, 0.9] });
   // Dome over the crossing with a lantern.
-  b.add(S.roundedCylinder(5, 3, 0.2, 20), { color: STONE }, { pos: [0, 14.5, -22] });
-  b.add(S.sphere(5.2, 20, 12), { color: 0x7a9aa8 }, { pos: [0, 16, -22], scale: [1, 0.85, 1] });
-  b.add(S.roundedCylinder(0.9, 2, 0.1, 10), { color: WHITE }, { pos: [0, 21, -22] });
-  b.add(S.cone(0.6, 1.4, 8), { color: 0x7a9aa8 }, { pos: [0, 22.7, -22] });
-  b.box(0.15, 1.2, 0.15, { color: 0xc9962e, r: 0.02 }, { pos: [0, 24, -22] });
-  b.box(0.7, 0.15, 0.15, { color: 0xc9962e, r: 0.02 }, { pos: [0, 24.2, -22] });
+  b.add(S.roundedCylinder(5.4, 3.5, 0.2, 20), { color: STONE }, { pos: [0, 14.7, -22] });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    b.box(1.1, 1.8, 0.2, { color: 0x6aa8d8, mat: 'glass', r: 0.02 }, { pos: [Math.sin(a) * 5.45, 15, -22 + Math.cos(a) * 5.45], rot: [0, a, 0] });
+  }
+  b.add(S.sphere(5.4, 20, 12), { color: 0x7a9aa8 }, { pos: [0, 16.4, -22], scale: [1, 0.85, 1] });
+  b.add(S.roundedCylinder(0.9, 2, 0.1, 10), { color: WHITE }, { pos: [0, 21.4, -22] });
+  b.add(S.cone(0.6, 1.4, 8), { color: 0x7a9aa8 }, { pos: [0, 23.1, -22] });
+  b.box(0.15, 1.2, 0.15, { color: 0xc9962e, r: 0.02 }, { pos: [0, 24.4, -22] });
+  b.box(0.7, 0.15, 0.15, { color: 0xc9962e, r: 0.02 }, { pos: [0, 24.6, -22] });
   // Steps (atrio).
   for (let i = 0; i < 3; i++) b.box(16 - i * 1.4, 0.2, 2.4 - i * 0.6, { color: 0xb8a47e, r: 0.03 }, { pos: [0, 0.1 + i * 0.2, 2.6 - i * 0.3] });
 }
@@ -103,9 +149,10 @@ export function buildSanAgustin(b: ModelBuilder) {
   const W = 22;
   const D = 40;
   b.box(W, 14, D, { color: 0xd8c4a0, pattern: Pattern.brick, r: 0.15 }, { pos: [0, 7, -D / 2] });
-  b.add(S.gableRoof(W + 1, D + 1, 4.5, 0.25), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, 14, -D / 2] });
+  b.at({ pos: [0, 14, -D / 2] }, () => pitchedRoof(b, W, D, 4.5, 0xd8c4a0));
   b.box(W, 16, 1.2, { color: 0xe4d4b0, pattern: Pattern.brick, r: 0.1 }, { pos: [0, 8, 0.6] });
-  b.add(S.gableRoof(10, 1.4, 3.5, 0.3), { color: 0xe4d4b0 }, { pos: [0, 16, 0.6] });
+  b.box(W - 10, 0.5, 1.8, { color: STONE_DARK, r: 0.05 }, { pos: [0, 16.2, 0.8] });
+  b.at({ pos: [0, 16.4, 1.1] }, () => pediment(b, 10, 3.5, 0xe4d4b0));
   for (const s of [-1, 1]) {
     b.box(6, 22, 6, { color: 0xe4d4b0, pattern: Pattern.brick, r: 0.12 }, { pos: [s * (W / 2 - 1), 11, -1.6] });
     b.add(S.archWall(3, 4, 0.2, 2, 3), { color: 0x2a2018 }, { pos: [s * (W / 2 - 1), 16, 1.42] });
@@ -146,7 +193,7 @@ export function buildCloister(b: ModelBuilder, n = 28) {
 export function buildFortGate(b: ModelBuilder) {
   b.add(S.archWall(14, 11, 6, 5, 6), { color: 0xd8c8a4, pattern: Pattern.brick }, {});
   b.box(15, 1, 6.6, { color: STONE_DARK, r: 0.08 }, { pos: [0, 11.5, 0] });
-  b.add(S.gableRoof(10, 1.4, 3.5, 0.3), { color: 0xd8c8a4 }, { pos: [0, 12, 3.2] });
+  b.at({ pos: [0, 12, 3.4] }, () => pediment(b, 10, 3.2, 0xd8c8a4));
   b.add(S.roundedCylinder(1.6, 0.4, 0.08, 18), { color: 0xc9b48e }, { pos: [0, 8.4, 3.2], rot: [Math.PI / 2, 0, 0] });
   b.add(S.capsule(0.4, 1.2, 3, 8), { color: 0xa89878 }, { pos: [0, 8.6, 3.5], rot: [0, 0, 1.2] }); // rider relief
   for (const s of [-1, 1]) {
@@ -174,7 +221,7 @@ export function buildAyuntamiento(b: ModelBuilder) {
     b.box(1.8, 2.4, 0.15, { color: PAL.capiz, r: 0.02 }, { pos: [x, 7.4, 0.08] });
     b.box(2.2, 0.15, 0.6, { color: 0x5e3a24, r: 0.03 }, { pos: [x, 6.1, 0.4] }); // balcony
   }
-  b.add(S.gableRoof(9, 1.2, 3, 0.25), { color: WHITE }, { pos: [0, 11, 0.4] });
+  b.at({ pos: [0, 11, 0.6] }, () => pediment(b, 9, 3, WHITE));
   b.add(S.roundedCylinder(1.1, 0.2, 0.05, 18), { color: 0xfff8e8 }, { pos: [0, 12.4, 0.6], rot: [Math.PI / 2, 0, 0] });
   b.box(0.08, 0.8, 0.05, { color: 0x2a2a30, r: 0 }, { pos: [0, 12.6, 0.72] });
   b.box(0.6, 0.08, 0.05, { color: 0x2a2a30, r: 0 }, { pos: [0.25, 12.4, 0.72] });

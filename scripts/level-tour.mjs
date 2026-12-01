@@ -28,6 +28,14 @@ const SPOTS = {
     ['fort-courtyard', -65, -112, Math.PI * 0.9 + Math.PI, 0.05, 'first'],
     ['north-wall-pasig', 30, -95, 0, -0.12, 'first', 7.1],
     ['west-beach', -132, 20, Math.PI / 2, 0, 'first'],
+    ['palacio', 2, -20, -Math.PI / 2, 0.15, 'first'],
+    ['museo', 75, -47, 0, 0.2, 'first'],
+    ['casa-manila', 25, 73, 0, 0.1, 'first'],
+    ['calle-cabildo', -80, 12, -Math.PI / 2, 0.02, 'first'],
+    ['calle-norte', 48, -20, 0, 0.02, 'first'],
+    ['kalesa-stand', -46, 11, -Math.PI / 2, 0, 'first'],
+    ['rooftops', -100, 30, -Math.PI / 2 - 0.4, -0.25, 'first', 7.1],
+    ['cathedral-front', 0, -24, 0, 0.3, 'first'],
   ],
 };
 

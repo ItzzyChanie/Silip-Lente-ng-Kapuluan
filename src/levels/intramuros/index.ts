@@ -19,6 +19,9 @@ import { INTRAMUROS_LIFE, INTRAMUROS_NPCS } from './life';
 import { MOAT_S, WATER_Y, iH, intramurosTerrain } from './terrain';
 import { BASTION, FORT_H, WALL_H } from './city';
 
+/** The kalesa tour: Calle del Cabildo → past San Agustin → Casa Manila → Calle Real → back. */
+const KALESA_TOUR: [number, number][] = [[-36, 10], [44, 10], [46.5, 13], [46.5, 66], [43.5, 68.5], [1, 68.5], [-1.5, 66], [-1.5, 17], [-4, 14], [-36, 14]];
+
 const decor: DecorDef[] = [
   { kind: 'tuft', density: 45, on: ['grass', 'grassDark', 'dryGrass'], maxSlope: 0.9, colors: [0xffffff, 0xe8f4c8] },
   { kind: 'flower', density: 7, on: ['grass', 'grassDark'], colors: [0xffe066, 0xff7aa8, 0xffffff, 0xd83aa8] },
@@ -64,7 +67,17 @@ export const intramuros: LevelDef = {
   life: INTRAMUROS_LIFE,
   npcs: INTRAMUROS_NPCS,
   ambience: ['bells', 'town', 'birds', 'crowd', 'waves'],
-  kalesa: { center: [0, -19], hx: 26, hz: 16 },
+  kalesa: { center: [0, -19], hx: 23, hz: 16 },
+  // Paseo en kalesa: a tour around the old town (board by Mang Andoy's stand on Calle del Cabildo).
+  ride: {
+    model: 'kalesa',
+    path: KALESA_TOUR.map(([x, z]) => [x, iH(x, z) + 0.02, z] as [number, number, number]),
+    speed: 3.2,
+    seat: [0, 0.8, -0.3],
+    exit: { pos: [-38, iH(-38, 12) + 0.4, 12], yaw: Math.PI / 2 },
+    prompt: 'Sumakay sa kalesa (Paseo sa Intramuros)',
+    repeat: true,
+  },
   goal: { pos: [(BASTION.x0 + BASTION.x1) / 2, FORT_H + 0.15, -137], radius: 2.2 },
   tarsiSpot: [-133, iH(-133, 40) + 0.2, 40],
   fluids: [
@@ -109,8 +122,12 @@ export const intramuros: LevelDef = {
     { text: 'Plaza de Roma', pos: [0, 2.6, -4.6], yaw: 0, w: 3.6, h: 0.6, style: 'board', bg: '#f4ead2', both: true },
     { text: 'Fuerte de Santiago', pos: [-65, 12.6, -97.7], yaw: 0, w: 6, h: 0.9, style: 'board', bg: '#f4ead2' },
     { text: 'Ayuntamiento de Manila', pos: [-37.6, 9.6, -20], yaw: Math.PI / 2, w: 7, h: 0.8, bg: '#f4ead2', fg: '#5e3a24' },
-    { text: 'Botica de Santa Lucia', sub: 'Medicinas · Hierbas', pos: [-7.25, 3.6, 26], yaw: Math.PI / 2, w: 4.8, h: 0.9, bg: '#5e3a24', fg: '#f4ead2' },
-    { text: 'Imprenta La Luz', pos: [-7.25, 3.6, 46], yaw: Math.PI / 2, w: 4.8, h: 0.9, bg: '#5e3a24', fg: '#f4ead2' },
+    { text: 'Botica de Santa Lucia', sub: 'Medicinas · Hierbas', pos: [-5.3, 2.75, 31], yaw: Math.PI / 2, w: 3.6, h: 0.7, bg: '#5e3a24', fg: '#f4ead2' },
+    { text: 'Imprenta La Luz', pos: [-5.3, 2.75, 44], yaw: Math.PI / 2, w: 3.6, h: 0.7, bg: '#5e3a24', fg: '#f4ead2' },
+    { text: 'Palacio del Gobernador', pos: [25.2, 10.6, -20], yaw: -Math.PI / 2, w: 7, h: 0.8, bg: '#f4ead2', fg: '#5e3a24' },
+    { text: 'Museo de Intramuros', pos: [75, iH(75, -53) + 9, -51.45], yaw: 0, w: 5, h: 0.7, bg: '#f4ead2', fg: '#5e3a24' },
+    { text: 'Casa Manila', sub: 'Museo', pos: [28.2, 2.95, 66.14], yaw: 0, w: 3.4, h: 0.7, bg: '#5e3a24', fg: '#f4ead2' },
+    { text: 'Paseo en Kalesa', sub: 'Libutin ang Intramuros!', pos: [-40.5, 2.2, 8.4], yaw: 0, w: 2.6, h: 0.8, style: 'board', bg: '#f4ead2', both: true },
     { text: 'Calle Real', pos: [4.4, 3.2, 40], yaw: -Math.PI / 2, w: 2.2, h: 0.45, bg: '#2f6fdb', fg: '#ffffff' },
     { text: 'Plaza San Luis', pos: [25, 2.4, 21.7], yaw: Math.PI, w: 3.4, h: 0.55, style: 'board', bg: '#f4ead2', both: true },
   ],
@@ -163,6 +180,7 @@ export const intramuros: LevelDef = {
     },
     { id: 'kabayo', title: 'Kabayo ng Kalesa', kind: 'challenge', objectives: [{ id: 'k', kind: 'photograph', text: 'Kunan ang kabayo ng kalesa', tag: 'horse' }] },
     { id: 'barko', title: 'Barko sa Pasig', kind: 'challenge', objectives: [{ id: 'b', kind: 'photograph', text: 'Kunan ang barko sa Ilog Pasig mula sa muralla', tag: 'barko' }] },
+    { id: 'paseo', title: 'Paseo en Kalesa', kind: 'challenge', objectives: [{ id: 'p', kind: 'flag', text: 'Sumakay sa kalesa at libutin ang Intramuros', flag: 'ride_done' }] },
     { id: 'matipid', title: 'Matipid', kind: 'challenge', objectives: [{ id: 'm', kind: 'maxPhotos', text: 'Tapusin gamit ang 4 litrato o mas kaunti', max: 4 }] },
   ],
 };

@@ -201,6 +201,12 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   to the goal. Side mission *Mga Yapak ni Rizal* (₱150: photograph 4 landmarks + restore a ruined garita
   on the east wall). New challenges: photograph a kalesa horse, photograph the barko on the Pasig (plus
   the old 4-photo challenge).
+  Densified (user feedback): ~25 rows of attached bahay na bato on every block (stone ground floors,
+  overhanging capiz upper floors, iron balconies, tiendas with awnings), Palacio del Gobernador on
+  Plaza de Roma, Museo de Intramuros, Casa Manila museum, a rideable kalesa tour (Paseo en Kalesa
+  challenge, board at Mang Andoy on Calle del Cabildo), Guardia Civil patrols with slung rifles and
+  shakos. Cathedral facade rebuilt (two tiers, volutes, solid pediment, closed gable roof); every
+  hollow gable on the landmarks replaced with solid pediments.
 - ⬜ Vigan · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
 
 ## Phase 9: Extras ⬜

@@ -110,7 +110,7 @@ export interface RideStop {
 }
 
 export interface RideDef {
-  model: 'bangka' | 'jeepney';
+  model: 'bangka' | 'jeepney' | 'kalesa';
   /** Path points (vehicle origin, y = ground/water level). */
   path: [number, number, number][];
   speed: number;
@@ -121,4 +121,6 @@ export interface RideDef {
   exit: { pos: [number, number, number]; yaw: number };
   /** Interaction prompt to board. */
   prompt: string;
+  /** After the ride the vehicle returns to the start and can be boarded again (a tour). */
+  repeat?: boolean;
 }

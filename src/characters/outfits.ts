@@ -5,7 +5,7 @@ import { PAL } from '@/art/palette';
 import type { FaceMood } from './face';
 
 export type HairStyle = 'short' | 'long' | 'bun' | 'bald';
-export type HatStyle = 'none' | 'cap' | 'salakot' | 'santa';
+export type HatStyle = 'none' | 'cap' | 'salakot' | 'santa' | 'shako';
 
 export interface Outfit {
   skin: number;
@@ -22,6 +22,8 @@ export interface Outfit {
   eye: string;
   mood: FaceMood;
   blush: boolean;
+  /** Something carried on the back (a guard's slung rifle). */
+  back?: 'rifle';
 }
 
 export const DEFAULT_OUTFIT: Outfit = {

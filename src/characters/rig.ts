@@ -120,6 +120,15 @@ export class BlockyRig {
       this.part(J.torso, 0.18, 0.05, 0.02, o.shirtTrim, [0, 0.5, 0.165], 0.015, false);
     }
 
+    // A rifle slung diagonally across the back, with its strap over the chest.
+    if (o.back === 'rifle') {
+      const tilt: [number, number, number] = [0, 0, 0.5];
+      this.mesh(J.torso, roundedBox(0.09, 0.5, 0.07, 0.02, 1), 0x6a4024, [0.1, 0.12, -0.21], false, tilt); // stock
+      this.mesh(J.torso, roundedBox(0.05, 0.85, 0.05, 0.015, 1), 0x2a2a2e, [-0.22, 0.71, -0.21], false, tilt); // barrel
+      this.mesh(J.torso, roundedBox(0.02, 0.18, 0.02, 0.005, 1), 0xb8b8c0, [-0.47, 1.17, -0.21], false, tilt); // bayonet
+      this.mesh(J.torso, roundedBox(0.06, 0.78, 0.02, 0.01, 1), 0x4a3020, [0, 0.3, 0.17], false, [0, 0, -0.62]); // strap (front)
+    }
+
     // Arms.
     for (const [s, arm, elbow] of [
       [-1, J.armL, J.elbowL],
@@ -161,6 +170,10 @@ export class BlockyRig {
     } else if (o.hat === 'salakot') {
       this.mesh(J.head, cone(0.62, 0.36, 16), o.hatColor ?? 0xd8b56a, [0, 0.72, 0], cs);
       this.mesh(J.head, sphere(0.05, 8, 6), 0x8a5a3b, [0, 0.92, 0], false);
+    } else if (o.hat === 'shako') {
+      this.mesh(J.head, roundedCylinder(0.25, 0.34, 0.03, 14), hc, [0, 0.7, 0], cs);
+      this.part(J.head, 0.4, 0.04, 0.2, 0x1a1a1a, [0, 0.53, 0.26], 0.02, false);
+      this.mesh(J.head, sphere(0.05, 8, 6), 0xc9362e, [0, 0.9, 0.12], false);
     } else if (o.hat === 'santa') {
       this.mesh(J.head, cone(0.27, 0.55, 14), 0xe23b3b, [0, 0.82, -0.05], cs, [-0.35, 0, 0]);
       this.mesh(J.head, roundedCylinder(0.29, 0.1, 0.04, 16), 0xffffff, [0, 0.56, 0], false);

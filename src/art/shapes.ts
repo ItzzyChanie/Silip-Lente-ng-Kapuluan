@@ -170,6 +170,16 @@ export function gableRoof(w: number, d: number, h: number, thick = 0.12) {
   return extrude(s, d, 0.03, 2);
 }
 
+/** Solid triangular prism (pediment, gable wall): base w on y = 0, apex at h, depth d along Z. */
+export function prism(w: number, h: number, d: number) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, 0);
+  s.lineTo(w / 2, 0);
+  s.lineTo(0, h);
+  s.closePath();
+  return extrude(s, d, 0.03, 2, true);
+}
+
 /** Pyramid hip roof (square base, scaled later for rectangles). Base on y = 0. */
 export function hipRoof(w: number, d: number, h: number) {
   const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1);

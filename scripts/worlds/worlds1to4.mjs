@@ -101,6 +101,13 @@ export async function intramuros() {
   await snap();
   check(await objDone('kabayo', 'k'), 'intramuros: photographed a kalesa horse');
   check(await objDone('barko', 'b'), 'intramuros: photographed the barko on the Pasig from the wall');
+  // Paseo en kalesa: board at Mang Andoy's stand and ride a few seconds.
+  await tpG(-38.5, 10.5, -Math.PI / 2, 0);
+  await tap('KeyE');
+  await sleep(5000);
+  p = await pos();
+  check((await flagOn('boarded')) && p.x > -32, `intramuros: boarded the kalesa tour and it is moving (${JSON.stringify(p)})`);
+  await S(() => (window.__silip.playerState.ride = null)); // hop off
   await finish('intramuros', [-92, 9.6, -136.5]);
 }
 

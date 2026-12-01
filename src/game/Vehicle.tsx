@@ -10,7 +10,8 @@ import { useFrame } from '@react-three/fiber';
 import { useRapier } from '@react-three/rapier';
 import * as THREE from 'three';
 import { buildJeepney } from '@/models/jeepney';
-import { buildBangka } from '@/models/vehicles';
+import { buildBangka, buildCarriageWheel, buildHorseBody, buildHorseLeg, buildKalesaBody } from '@/models/vehicles';
+import type { ModelBuilder } from '@/art/builder';
 import { registerInteractable } from '@/engine/interact';
 import { playerState, teleportPlayer } from '@/engine/playerState';
 import { timeScale } from '@/engine/timeScale';
@@ -48,7 +49,19 @@ class Path {
 }
 
 /** Distance from the vehicle origin to its front bumper/bow. */
-const FRONT = { jeepney: 3.6, bangka: 3.3 };
+const FRONT = { jeepney: 3.6, bangka: 3.3, kalesa: 4.4 };
+
+/** A kalesa for riding: carriage, wheels and the horse in one static model. */
+function buildRideKalesa(b: ModelBuilder) {
+  buildKalesaBody(b);
+  for (const x of [-0.85, 0.85]) b.at({ pos: [x, 0.5, -0.25] }, () => buildCarriageWheel(b));
+  b.at({ pos: [0, 0, 3.0] }, () => {
+    buildHorseBody(b);
+    for (const [x, z] of [[-0.17, 0.55], [0.17, 0.55], [-0.17, -0.5], [0.17, -0.5]] as const) b.at({ pos: [x, 1.0, z] }, () => buildHorseLeg(b));
+  });
+}
+
+const TOAST = { jeepney: 'Sakay na!', bangka: 'Sakay sa bangka!', kalesa: 'Sakay sa kalesa!' };
 
 const _p = new THREE.Vector3();
 const _d = new THREE.Vector3();
@@ -65,7 +78,7 @@ function VehicleInner({ def }: { def: RideDef }) {
   const resetKey = useGame((s) => s.resetKey);
   const path = useMemo(() => new Path(def.path), [def]);
   const model = useMemo(() => {
-    const g = meshFrom((b) => (def.model === 'jeepney' ? buildJeepney(b) : buildBangka(b)));
+    const g = meshFrom((b) => (def.model === 'jeepney' ? buildJeepney(b) : def.model === 'kalesa' ? buildRideKalesa(b) : buildBangka(b)));
     g.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
     return g;
   }, [def]);
@@ -106,7 +119,7 @@ function VehicleInner({ def }: { def: RideDef }) {
         playerState.yaw = s.yaw + Math.PI; // the player's yaw 0 looks toward -Z; the model's front is +Z
         sfx.pickup();
         setFlag('boarded');
-        toast('info', def.model === 'jeepney' ? 'Sakay na!' : 'Sakay sa bangka!', 'Puwede kang kumuha at maglagay ng litrato habang umaandar.');
+        toast('info', TOAST[def.model], 'Puwede kang kumuha at maglagay ng litrato habang umaandar.');
       },
     });
   }, [def, path]);
@@ -166,11 +179,17 @@ function VehicleInner({ def }: { def: RideDef }) {
         s.d += def.speed * dt * timeScale.value;
       }
       if (s.d >= path.length) {
-        s.state = 'done';
+        s.state = def.repeat ? 'idle' : 'done';
         playerState.ride = null;
         teleportPlayer(new THREE.Vector3(...def.exit.pos), def.exit.yaw);
         setFlag('ride_done');
         sfx.pickup();
+        if (def.repeat) {
+          s.d = 0;
+          s.stopMsg = -1;
+          path.at(0, _p, _d);
+          s.yaw = Math.atan2(_d.x, _d.z);
+        }
       }
     }
     // Pose: follow the path, turning smoothly; the rider's view turns along.
@@ -182,6 +201,7 @@ function VehicleInner({ def }: { def: RideDef }) {
     s.yaw += turn;
     model.position.copy(_p);
     if (def.model === 'bangka') model.position.y += Math.sin(s.t * 1.7) * 0.04;
+    if (def.model === 'kalesa' && s.state === 'riding') model.position.y += Math.abs(Math.sin(s.t * 6)) * 0.03;
     model.rotation.y = s.yaw;
     if (playerState.ride && (s.state === 'boarding' || s.state === 'riding')) {
       if (s.state === 'riding') playerState.yaw += turn;

@@ -79,11 +79,10 @@ await walkUntil(() => window.__silip.playerState.position.x < -98, 12000);
 p = await pos();
 check(p.x < -96 && p.y > -1.5, `crossed the river on the stone bridge (${JSON.stringify(p)})`);
 
-// Water: the river and the sea send you back.
-await tp(-82, 0, 0, -1.5, 1500);
-check((await pos()).z > 20, 'falling into the river sends you back to the plaza');
-await tp(0, 140, 0, -1.2, 1500);
-check((await pos()).z < 60, 'wading into the deep sea sends you back');
+// Water: the deep sea is swimmable (no respawn).
+await tp(0, 140, 0, -1.2, 2500);
+let sw = await S(() => ({ swim: window.__silip.playerState.swimming, z: window.__silip.playerState.position.z }));
+check(sw.swim && sw.z > 120, `the deep sea is swimmable, not a respawn (${JSON.stringify(sw)})`);
 
 // East boundary: a treeline you can't walk through.
 await tp(126, 0, -Math.PI / 2);

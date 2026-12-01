@@ -25,6 +25,7 @@ import { applyFrame } from './frames';
 import { withoutRemoved } from '@/game/levelScript';
 import { nunoBlocksSnap, nunoState } from '@/game/Nuno';
 import { captureWhole, pickSlot } from './slots';
+import { tagNames } from './tagNames';
 import { alignment, gapAssist } from '@/game/gaps';
 import { worldFrustum } from './frustum';
 import { inDaylight } from '@/game/LightSystems';
@@ -136,6 +137,9 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     photo.tags = [...tags];
     usePhotoUI.setState((s) => ({ slots: s.slots.map((m) => (m.id === photo.id ? { ...m, tags: photo.tags } : m)) }));
     emit({ type: 'photoTaken', tags: photo.tags, lens: photo.lens, timeOfDay: photo.timeOfDay, pieces: pieces.length });
+    // Tell the player what's in the picture (so they know the subject made it in).
+    const got = tagNames(photo.tags);
+    toast('info', '📷 Nakuha:', got.length ? got.join(', ') : 'Wala masyadong laman ang litrato.');
   });
   givePhoto(photo);
   const meta = metaOf(photo);

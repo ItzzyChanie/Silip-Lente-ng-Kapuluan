@@ -32,6 +32,7 @@ import { ObjectiveBeacon } from '@/game/ObjectiveBeacon';
 import { MapCapture } from '@/game/MapCapture';
 import { TimeWeatherSystem } from '@/game/TimeWeatherSystem';
 import { GapSystem } from '@/game/GapSystem';
+import { DevKeys } from './DevKeys';
 import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
 import { NunoSystem } from '@/game/Nuno';
@@ -113,7 +114,7 @@ function OutlineResolution() {
 export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'play' }) {
   const graphics = useSettings((s) => s.graphics);
   const lightPreset = useGame((s) => s.lightPreset);
-  const physicsDebug = useGame((s) => s.devPanel && s.physicsDebug);
+  const physicsDebug = useGame((s) => s.physicsDebug);
   const resetKey = useGame((s) => s.resetKey);
   const gfx = GRAPHICS[graphics];
   const play = mode === 'play';
@@ -185,6 +186,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <MapCapture level={level} />
             <TimeWeatherSystem level={level} />
             <GapSystem level={level} />
+            {import.meta.env.DEV && <DevKeys level={level} />}
             <TikbalangLoop level={level} />
             <LevelHazards level={level} />
             <LightZones level={level} />

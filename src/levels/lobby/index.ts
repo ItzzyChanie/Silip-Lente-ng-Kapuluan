@@ -11,6 +11,7 @@ import { buildConcreteHouse } from '@/models/houses';
 import type { DecorDef } from '@/terrain/Decor';
 import type { SceneryDef } from '@/terrain/Scenery';
 import type { LevelDef, PlaceDef } from '../types';
+import { useSave } from '@/store/saveStore';
 import { buildLobby } from './town';
 import { LOBBY_LIFE, LOBBY_TRAFFIC } from './life';
 import { LOOKOUT, LOOKOUT_TOP, PADDIES, RIVER_X, SEA_Y, lobbyH, lobbyTerrain, riverWaterY } from './terrain';
@@ -110,6 +111,24 @@ export const lobby: LevelDef = {
   camera: 'third',
   hub: true,
   places,
+  // First-time tutorial (hidden once done, see missions.defaultMissions).
+  missions: [
+    {
+      id: 'main',
+      title: 'Unang Hakbang sa Plaza Silip',
+      kind: 'main',
+      desc: 'Kilalanin ang bayan at sumakay papuntang Intramuros.',
+      objectives: [
+        { id: 'lola', kind: 'talk', text: 'Mano po kay Lola Remy sa harap ng Simbahan (E)', npc: 'lola-remy', hints: ['Si Lola Remy ay nasa harap ng Simbahan, sa hilaga ng plaza.', 'Lumapit sa kanya; may tandang ! sa ulo niya.', 'Pindutin ang E para kausapin.'] },
+        { id: 'kamera', kind: 'photograph', text: 'Subukan ang kamera: kunan ang fountain sa gitna ng Plaza Silip', tag: 'fountain', at: 'plaza', hints: ['Ang fountain ay nasa gitna mismo ng Plaza Silip.', 'Hold Right Click para itaas ang kamera.', 'Habang nakataas, Left Click para kumuha ng litrato.'] },
+        { id: 'tindahan', kind: 'reach', text: 'Silipin ang Sari-sari Store: dito ka mamimili ng skins at film', zone: { pos: [32, 0.5, -14], radius: 6 }, at: 'store', hints: ['Ang Sari-sari Store ay nasa silangan ng plaza.', 'Sundan ang ilaw at ang arrow.', 'Lumapit lang sa tindahan.'] },
+        { id: 'kanor', kind: 'talk', text: 'Kausapin si Mang Kanor sa Jeepney Terminal para bumiyahe sa Intramuros', npc: 'mang-kanor', hints: ['Ang Jeepney Terminal ay nasa timog ng plaza, sa tabi ng kalsada.', 'Si Mang Kanor ang drayber sa terminal.', 'Pindutin ang E sa kanya at piliin ang Intramuros.'] },
+      ],
+    },
+  ],
+  onObjective: (objId) => {
+    if (objId === 'kanor') useSave.getState().update((s) => ({ stats: { ...s.stats, lobbyTour: 1 } }));
+  },
   welcome: {
     title: 'Nasa LOBBY ka: Plaza Silip',
     subtitle: 'Ang bayan ni Lola Remy',

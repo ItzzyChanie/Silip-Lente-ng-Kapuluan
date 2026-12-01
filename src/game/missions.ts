@@ -14,6 +14,7 @@ import { DIFFICULTIES } from './difficulty';
 import { emit, type GameEvent } from './progressEvents';
 import { hasFlag } from './levelScript';
 import type { MissionDef, ObjectiveDef, Zone } from './missionTypes';
+import { useSettings } from '@/store/settingsStore';
 import type { LevelDef } from '@/levels/types';
 
 /** Objectives judged only when the level ends. */
@@ -26,6 +27,12 @@ const runtime = {
 };
 
 export function defaultMissions(level: LevelDef): MissionDef[] {
+  // The lobby's first-steps tutorial only until it's done (or Intramuros was already cleared).
+  if (level.hub) {
+    const save = activeSave();
+    const done = !!save?.stats.lobbyTour || !!save?.levels?.intramuros?.completed || !useSettings.getState().tutorials;
+    return done ? [] : level.missions ?? [];
+  }
   if (level.missions?.length) return level.missions;
   if (!level.goal) return [];
   return [{ id: 'main', title: 'Hanapin ang daan', kind: 'main', objectives: [{ id: 'portal', kind: 'portal', text: 'Abutin ang Liwanag Portal' }] }];

@@ -158,5 +158,37 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Fixed: giant NPCs (the Kapre) could only be talked to from inside their own body
 - ✅ Tests: `npm run test:worlds` now plays all 8 worlds (incl. Nuno fog, high-tide drowning, unmirrored
       stairs failing, the ending) on Batikan
+## World Enhancement Pass (bigger, living worlds) 🔄
+Done before Phase 9, at the user's request: every map gets real terrain, place-appropriate edges,
+biodiversity, people with routines, a big Filipino prop library and three layers of depth.
+- ✅ **Foundation** (shared by every level):
+  - Heightmap terrain (`src/terrain/`): base shape + noise + hand-shaped features (flat pads, hills,
+    roads that follow the land, carved rivers, painted trails); ground materials blend (grass, dirt,
+    sand, gravel, cobblestone, concrete, asphalt, rice paddy...). Terrain is anchored: photos copy it but
+    never erase it.
+  - Scatter system for ground detail (grass tufts, wildflowers, pebbles, ferns, rice, reeds, shells),
+    instanced + wind-animated, cleared cleanly inside a placed photo (back on undo/restart)
+  - Per-level scenery: midground (simplified town/farms past the edge) + background (layered ridges,
+    sea to the horizon, islands, boats, skyline, volcano with smoke) — no more generic hill ring
+  - Ambient animals with behaviors (wander, nap/follow, perch, flock, swim, jump, hang); animals and
+    vehicles tag photos ("chicken", "jeepney") for missions
+  - Moving traffic (jeepneys in 6 color schemes, tricycles, pedicabs, cars, taxis, buses) that brake for you
+  - Townsfolk routines: walk paths following the terrain, sit, work, play; far NPCs pause
+  - Procedural ambient soundscapes (birds, insects, waves, river, wind, town, traffic, bells, roosters, cave)
+  - Prop library: bahay kubo, concrete houses with GI roofs, bahay na bato, apartments, barangay hall,
+    chapel, school, gas stop, lookout tower; electric posts + tangled wires, waiting sheds, lamps, traffic
+    lights, palengke stalls, food carts (fishball, taho, sorbetes, balut), plastic tables, videoke, rooster
+    cages, clotheslines, parols, belen; banana, acacia, mango, narra, bamboo, pine, gumamela,
+    bougainvillea, sampaguita, cogon, mangrove...; text signs with original names
+  - Performance: zone-merged props (one piece per 64 m zone), decor chunks with distance culling,
+    graphics presets for decor density/distance and animal counts
+- ✅ **Lobby: Plaza Silip** — a real town on gentle hills: the raised plaza, the church up on a stone
+  platform with a grand stair, barangay streets with houses, the palengke street, carinderia + videoke,
+  school, barangay hall, gas stop, a river with rapids and a stone bridge, terraced rice paddies with a
+  carabao, ducks and egrets, a beach with bangkas, nets and a pier, a 12 m lookout tower on the hill.
+  Edges: bamboo groves, treelines and the sea. Paskong Pinoy decorations in December.
+  2 new achievements (Tanaw-Bayan, Kalabaw ng Bayan). Test: `npm run test:lobby`.
+- ⬜ Intramuros · ⬜ Vigan · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
+
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

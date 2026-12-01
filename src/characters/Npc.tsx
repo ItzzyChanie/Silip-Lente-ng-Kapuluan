@@ -4,6 +4,7 @@
  * interaction that says a line and triggers a level action.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { activeGround } from '@/terrain/activeGround';
 import { timeScale } from '@/engine/timeScale';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -116,9 +117,13 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
       s.yaw = Math.atan2(nx - s.pos.x, nz - s.pos.z);
       s.pos.set(nx, s.pos.y, nz);
       speed = r.speed;
+    } else if (r.kind === 'sit') {
+      if (rig.emote !== 'sit') rig.playEmote('sit');
     } else if (r.emote && !rig.emote && Math.random() < dt * 0.25) {
       rig.playEmote(r.emote);
     }
+    // Walkers follow the terrain.
+    if (r.kind === 'path' || r.kind === 'circle') s.pos.y = activeGround(s.pos.x, s.pos.z, def.pos[1]);
 
     // Face the player when they're close and the NPC is standing still.
     const dx = playerState.position.x - s.pos.x;
@@ -126,6 +131,9 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
     const distSq = dx * dx + dz * dz;
     s.near = distSq < 14 * 14;
     const tagVisible = distSq < 24 * 24;
+    // Far away: hidden and paused (big maps have many townsfolk).
+    const far = distSq > 95 * 95;
+    rig.root.visible = !far;
     if (tagVisible !== showTags) setShowTags(tagVisible);
     if (speed === 0 && distSq < 5 * 5) s.yaw = turn(s.yaw, Math.atan2(dx, dz), dt * 4);
 
@@ -147,7 +155,7 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
 
     rig.root.position.copy(s.pos);
     rig.root.rotation.y = s.yaw;
-    rig.update({ locomotion: speed > 2.2 ? 'run' : speed > 0 ? 'walk' : 'idle', speed01: Math.min(1, speed / 4), sinceLand: 10, dt });
+    if (!far) rig.update({ locomotion: speed > 2.2 ? 'run' : speed > 0 ? 'walk' : 'idle', speed01: Math.min(1, speed / 4), sinceLand: 10, dt });
     ipos.set(s.pos.x, s.pos.y + 1, s.pos.z);
     body.current?.setNextKinematicTranslation({ x: s.pos.x, y: s.pos.y + PLAYER_HALF_HEIGHT + PLAYER_RADIUS, z: s.pos.z });
   });

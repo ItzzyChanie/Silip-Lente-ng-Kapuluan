@@ -94,6 +94,9 @@ src/
   photo/                THE PHOTO MECHANIC: capture, placement, convex clipper + CSG workers,
                         undo history, safety push-out, thumbnails, posters, lenses, first-person viewmodel
   audio/                procedural sound effects (Web Audio)
+  terrain/              heightmap terrain, ground-detail scatter, scenery layers, invisible bounds
+  life/                 animals, traffic, photo subjects (things that tag photos)
+  levels/lobby/         Plaza Silip (terrain.ts, town.ts, life.ts, index.ts): one folder per rebuilt level
   levels/               level layouts: Plaza Silip hub, practice plaza and the 8 worlds
                         (Intramuros, Banaue, Chocolate Hills, Vigan, Mayon, Underground River,
                         Boracay, Manila)
@@ -119,6 +122,7 @@ npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20
 npm run test:menu  # menus + saving: new game, pause, settings, level complete, reload
 npm run test:missions # missions, challenges, stars, rewards, achievements
 npm run test:shop     # store, studio, skill tree and their effects in game
+npm run test:lobby    # Plaza Silip: real walking on the terrain (stairs, tower, bridge), water, edges
 npm run test:worlds   # plays all 8 worlds' solutions + the ending on Batikan (8 film, no hints)
                       # one world / another difficulty: node scripts/world-test.mjs vigan chill
 npm run typecheck # checks the TypeScript code for mistakes

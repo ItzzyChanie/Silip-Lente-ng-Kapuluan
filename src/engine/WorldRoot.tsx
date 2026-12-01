@@ -16,6 +16,10 @@ import { DIFFICULTIES } from '@/game/difficulty';
 import { filmBonus } from '@/game/skills';
 import { consumeFilmRoll } from '@/game/cosmetics';
 import { timeScale } from './timeScale';
+import { buildTerrainPieces } from '@/terrain/terrainPieces';
+import { terrainGrid } from '@/terrain/terrainCache';
+import { setActiveGround } from '@/terrain/activeGround';
+import { levelGround } from '@/terrain/levelGround';
 import type { LevelDef } from '@/levels/types';
 
 /** The level being visited and the film roll used for it (kept across restarts). */
@@ -27,7 +31,9 @@ export function WorldRoot({ level, graphics }: { level: LevelDef; graphics: Grap
 
   useEffect(() => {
     world.attachPhysics(rapier, physics);
-    const pieces = level.build();
+    // Terrain tiles (if the level has real terrain) + the level's own pieces.
+    const pieces = level.terrain ? [...buildTerrainPieces(level.terrain, terrainGrid(level.terrain)), ...level.build()] : level.build();
+    setActiveGround(level.terrain ? levelGround(level) : null);
     session.reset(pieces);
     world.setPieces(pieces);
     // Film depends on the save's difficulty.

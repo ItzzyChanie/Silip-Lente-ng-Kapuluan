@@ -6,6 +6,8 @@ export type NpcRoutine =
   | { kind: 'idle'; emote?: EmoteId }
   /** Walk a looping path of [x, z] points, pausing at each. */
   | { kind: 'path'; points: [number, number][]; speed?: number; pause?: number; emoteAtStops?: EmoteId }
+  /** Sit (on a bench, a step, the ground). */
+  | { kind: 'sit' }
   /** Run around a circle (kids playing). */
   | { kind: 'circle'; center: [number, number]; radius: number; speed: number };
 

@@ -33,6 +33,12 @@ export interface WorldPiece {
 }
 
 let nextId = 1;
+
+/** True when no part of the geometry asks for an ink outline (e.g. terrain). */
+function noOutline(g: THREE.BufferGeometry) {
+  const parts = g.userData.parts as { nc?: number }[] | undefined;
+  return !!parts?.length && parts.every((p) => p.nc === 0);
+}
 export function makePiece(p: Omit<WorldPiece, 'id' | 'flags' | 'tags' | 'castShadow'> & Partial<Pick<WorldPiece, 'flags' | 'tags' | 'castShadow'>>): WorldPiece {
   return {
     tags: [],
@@ -140,7 +146,7 @@ export class World {
     this.group.add(mesh);
 
     let outline: THREE.Mesh | null = null;
-    if (piece.mat === 'toon') {
+    if (piece.mat === 'toon' && !noOutline(piece.geometry)) {
       outline = makeOutline(piece.geometry);
       outline.matrixAutoUpdate = false;
       outline.visible = this.outlinesOn;

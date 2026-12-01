@@ -12,6 +12,12 @@ export interface GraphicsConfig {
   outlines: boolean;
   particles: number; // multiplier 0..1
   drawDistance: number;
+  /** Scattered ground detail (grass tufts, flowers, pebbles): density multiplier + view distance. */
+  decorDensity: number;
+  decorDistance: number;
+  /** Animals and extra townsfolk: count multiplier; AI pauses beyond `lifeDistance`. */
+  lifeCount: number;
+  lifeDistance: number;
 }
 
 export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
@@ -26,6 +32,10 @@ export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
     outlines: true,
     particles: 0.3,
     drawDistance: 120,
+    decorDensity: 0.35,
+    decorDistance: 45,
+    lifeCount: 0.5,
+    lifeDistance: 45,
   },
   medium: {
     maxDpr: 1.25,
@@ -38,6 +48,10 @@ export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
     outlines: true,
     particles: 0.65,
     drawDistance: 220,
+    decorDensity: 0.7,
+    decorDistance: 75,
+    lifeCount: 0.8,
+    lifeDistance: 65,
   },
   high: {
     maxDpr: 2,
@@ -50,5 +64,9 @@ export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
     outlines: true,
     particles: 1,
     drawDistance: 320,
+    decorDensity: 1,
+    decorDistance: 110,
+    lifeCount: 1,
+    lifeDistance: 90,
   },
 };

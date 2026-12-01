@@ -1,7 +1,7 @@
 /** The residents of Plaza Silip (story NPCs, shopkeepers, kids, tourists). */
 import { NPC_OUTFITS } from '@/characters/outfits';
 import type { NpcDef } from '@/characters/npcTypes';
-import { LOBBY_SPOTS as P } from './lobby';
+import { LOBBY_SPOTS as P } from './spots';
 
 export const LOBBY_NPCS: NpcDef[] = [
   {

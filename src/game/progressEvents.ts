@@ -5,7 +5,7 @@
 export type GameEvent =
   | { type: 'photoTaken'; tags: string[]; lens: string; timeOfDay: string; pieces: number }
   /** `boxes`: world bounding boxes [minX,minY,minZ,maxX,maxY,maxZ] of the placed content. */
-  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string; scale: number; lens: string; light?: [number, number, number]; timeOfDay?: string }
+  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string; scale: number; lens: string; light?: [number, number, number]; timeOfDay?: string; frustum?: { cam: number[]; params: { vFov: number; aspect: number; near: number; far: number } } }
   | { type: 'undo' }
   /** `repeat`: an already-collected (ghost) coin picked up again on a replay. */
   | { type: 'collect'; levelId: string; kind: 'piso' | 'liwanag' | 'film'; id: string; repeat?: boolean }

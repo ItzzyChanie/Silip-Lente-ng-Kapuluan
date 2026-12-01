@@ -18,6 +18,7 @@ import { useLobby } from '@/store/lobbyStore';
 import { session } from '@/photo/session';
 import { lastStats, restartLevel, undoPlacement } from '@/photo/actions';
 import { ghostState } from '@/photo/GhostPreview';
+import { activeGround } from '@/terrain/activeGround';
 import { useLevelFlags } from '@/game/levelScript';
 import { timeScale } from './timeScale';
 
@@ -42,6 +43,8 @@ export function installDebugHooks() {
     debugCompleteMain,
     missions: useMissions,
     ghostState,
+    /** Ground height of the current level at (x, z). */
+    groundAt: (x: number, z: number) => activeGround(x, z, 0),
     levelFlags: useLevelFlags,
     timeScale,
     /** Skip menus: new save in slot 3 and straight into a level. */

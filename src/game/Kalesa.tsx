@@ -7,26 +7,13 @@ import { timeScale } from '@/engine/timeScale';
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
-import { ModelBuilder } from '@/art/builder';
-import { worldMaterials } from '@/art/materials';
-import { makeOutline } from '@/art/outline';
+import { meshFrom } from '@/art/meshFrom';
+export { meshFrom };
 import { buildCarriageWheel, buildHorseBody, buildHorseLeg, buildKalesaBody } from '@/models/vehicles';
 import { BlockyRig } from '@/characters/rig';
 import { NPC_OUTFITS } from '@/characters/outfits';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 
-export function meshFrom(build: (b: ModelBuilder) => void) {
-  const b = new ModelBuilder(5);
-  build(b);
-  const g = new THREE.Group();
-  for (const part of b.build()) {
-    const m = new THREE.Mesh(part.geometry, worldMaterials()[part.mat]);
-    m.castShadow = true;
-    g.add(m);
-    if (part.mat === 'toon') g.add(makeOutline(part.geometry));
-  }
-  return g;
-}
 
 /** Point on a rounded rectangle path (perimeter parameter u in [0,1)). */
 function routePoint(u: number, hx: number, hz: number, r: number, out: THREE.Vector3) {

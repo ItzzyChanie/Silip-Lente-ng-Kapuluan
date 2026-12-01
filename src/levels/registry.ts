@@ -2,7 +2,8 @@
 import type { LevelDef } from './types';
 import { testPlaza } from './testPlaza';
 import { lobby } from './lobby';
-import { LOBBY_NPCS } from './lobbyNpcs';
+import { LOBBY_NPCS } from './lobby/npcs';
+import { TOWNSFOLK } from './lobby/life';
 import { intramuros } from './intramuros';
 import { banaue } from './banaue';
 import { bohol } from './bohol';
@@ -12,7 +13,7 @@ import { underground } from './underground';
 import { boracay } from './boracay';
 import { manila } from './manila';
 
-lobby.npcs = LOBBY_NPCS;
+lobby.npcs = [...LOBBY_NPCS, ...TOWNSFOLK];
 
 export const LEVELS: Record<string, LevelDef> = {
   [lobby.id]: lobby,

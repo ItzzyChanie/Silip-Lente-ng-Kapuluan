@@ -42,6 +42,14 @@ import { Lighting } from '@/art/Lighting';
 import { SkyDome } from '@/art/SkyDome';
 import { Clouds } from '@/art/Clouds';
 import { Backdrop } from '@/art/Backdrop';
+import { Scenery } from '@/terrain/Scenery';
+import { Decor } from '@/terrain/Decor';
+import { Bounds } from '@/terrain/Bounds';
+import { levelGround } from '@/terrain/levelGround';
+import { Animals } from '@/life/Animals';
+import { Traffic } from '@/life/Traffic';
+import { Signs } from '@/art/Signs';
+import { Ambience } from '@/audio/Ambience';
 import { Flyers, Motes } from '@/art/Ambient';
 import { globalUniforms, outlineMaterial } from '@/art/materials';
 import { useGame } from '@/store/gameStore';
@@ -154,6 +162,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
           {play && <PhotoSystem />}
           {play && <GhostPreview />}
           {play && <DiwataPaths level={level} />}
+          {level.walls && <Bounds walls={level.walls} />}
           {play && level.ride && <Vehicle level={level} />}
           <LevelActors level={level} play={play} />
         </Physics>
@@ -186,7 +195,12 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
         <Lighting preset={lightPreset} graphics={graphics} />
         <SkyDome />
         <Clouds count={Math.round(18 * gfx.particles) + 4} />
-        <Backdrop hills={level.backdrop?.hills} volcano={level.backdrop?.volcano} />
+        {level.scenery ? <Scenery def={level.scenery} /> : <Backdrop hills={level.backdrop?.hills} volcano={level.backdrop?.volcano} />}
+        {level.terrain && level.decor && <Decor spec={level.terrain} defs={level.decor} graphics={graphics} />}
+        {level.life && <Animals defs={level.life} ground={levelGround(level)} graphics={graphics} />}
+        {level.traffic && <Traffic defs={level.traffic} />}
+        {level.signs && <Signs defs={level.signs} />}
+        {level.ambience && <Ambience ids={level.ambience} />}
         <Flyers kind="butterfly" count={Math.round(14 * gfx.particles)} area={36} />
         <Flyers kind="bird" count={Math.round(9 * gfx.particles)} seed={8} />
         <Motes count={Math.round(160 * gfx.particles)} area={50} height={7} firefly={lightPreset === 'night'} color={lightPreset === 'night' ? 0xc8ff7a : 0xfff3c4} />

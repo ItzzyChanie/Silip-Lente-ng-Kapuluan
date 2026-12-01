@@ -13,7 +13,8 @@
     "test:menu": "node scripts/menu-test.mjs",
     "test:missions": "node scripts/mission-test.mjs",
     "test:worlds": "node scripts/world-test.mjs",
-    "test:shop": "node scripts/shop-test.mjs"
+    "test:shop": "node scripts/shop-test.mjs",
+    "test:lobby": "node scripts/lobby-test.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",

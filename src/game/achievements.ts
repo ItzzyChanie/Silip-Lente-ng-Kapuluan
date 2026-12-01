@@ -4,6 +4,7 @@
  */
 import type { SaveData } from '@/store/saveStore';
 import type { GameEvent } from './progressEvents';
+import { playerState } from '@/engine/playerState';
 
 export interface AchievementDef {
   id: string;
@@ -54,6 +55,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'pormado', name: 'Pormado', desc: 'Magsuot ng bagong outfit mula sa Photo Studio.', reward: 30, icon: '👕', check: (s) => !!s.equipped.outfit && s.equipped.outfit !== 'default' },
   { id: 'unang-skill', name: 'Apprentice ni Lola', desc: 'Matuto ng unang skill sa Workshop.', reward: 40, icon: '🔧', check: (s) => s.skills.length >= 1 },
   { id: 'maestro', name: 'Maestro ng Kamera', desc: 'Matutunan ang lahat ng skill sa Workshop.', reward: 300, icon: '🎓', check: (s) => s.skills.length >= 9 },
+  { id: 'tanaw-bayan', name: 'Tanaw-Bayan', desc: 'Kunan ng litrato ang buong bayan mula sa tanawan sa burol.', reward: 40, icon: '🗼', check: (_s, e) => e?.type === 'photoTaken' && e.tags.includes('church') && playerState.position.y > 20 },
+  { id: 'kalabaw', name: 'Kalabaw ng Bayan', desc: 'Kunan ng litrato ang kalabaw sa palayan.', reward: 30, icon: '🐃', check: (_s, e) => e?.type === 'photoTaken' && e.tags.includes('carabao') },
   { id: 'batikan', name: 'Batikan', desc: 'Tapusin ang kampanya sa Batikan difficulty.', reward: 1000, icon: '🏆', check: (s) => st(s, 'campaign_batikan') > 0 },
 ];
 

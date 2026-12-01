@@ -9,7 +9,7 @@ import { playerState, respawnPlayer, teleportPlayer } from '@/engine/playerState
 import { usePhotoUI, MAX_SLOTS } from '@/store/photoStore';
 import { useGame } from '@/store/gameStore';
 import { sfx } from '@/audio/sfx';
-import { capturePieces, placePhoto, type CaptureStats } from './capture';
+import { capturePieces, photoFrustum, placePhoto, type CaptureStats } from './capture';
 import { PHOTO_NEAR } from './lenses';
 import { findSafeSpot } from './safety';
 import { session } from './session';
@@ -26,6 +26,7 @@ import { withoutRemoved } from '@/game/levelScript';
 import { nunoBlocksSnap, nunoState } from '@/game/Nuno';
 import { worldFrustum } from './frustum';
 import { inDaylight } from '@/game/LightSystems';
+import { subjectTagsIn } from '@/life/subjects';
 
 export const lastStats: { capture: CaptureStats; place: CaptureStats; placeCam: number[] } = {
   capture: { ms: 0, tested: 0, cut: 0 },
@@ -122,9 +123,11 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     if (!photo.flash) toast('info', 'Walang liwanag ng araw dito', 'Kumuha ng Flash photo sa maliwanag na lugar para magdala ng ilaw.');
   }
   // Geometry is captured in the background while the print animation plays.
+  // Animals / people in frame (not world pieces) still tag the photo.
+  const subjectTags = subjectTagsIn(worldFrustum(params, camWorld), new THREE.Vector3().setFromMatrixPosition(camWorld), lens.range);
   photo.ready = capturePieces(world.pieces, camWorld, params, lastStats.capture).then((pieces) => {
     photo.pieces = pieces;
-    const tags = new Set<string>();
+    const tags = new Set<string>(subjectTags);
     pieces.forEach((p) => p.tags.forEach((t) => tags.add(t)));
     photo.tags = [...tags];
     usePhotoUI.setState((s) => ({ slots: s.slots.map((m) => (m.id === photo.id ? { ...m, tags: photo.tags } : m)) }));
@@ -274,7 +277,7 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
         const at = new THREE.Vector3().setFromMatrixPosition(camWorld).addScaledVector(fwd, 7);
         light = [at.x, at.y, at.z];
       }
-      emit({ type: 'photoPlaced', tags: placing.tags, boxes, source: placing.source, scale: placing.scale, lens: placing.lens, light, timeOfDay: placing.timeOfDay });
+      emit({ type: 'photoPlaced', tags: placing.tags, boxes, source: placing.source, scale: placing.scale, lens: placing.lens, light, timeOfDay: placing.timeOfDay, frustum: { cam: camWorld.toArray(), params: photoFrustum(placing) } });
     } catch (e) {
       console.warn('[silip] placement failed', e);
       if (session.epoch === epoch) givePhoto(placing);

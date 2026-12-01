@@ -40,6 +40,24 @@ export interface LevelDef {
   /** NPCs present in the level. */
   npcs?: import('@/characters/npcTypes').NpcDef[];
 
+  // ---- Living-world features (enhancement pass) ----
+  /** Real terrain (heightmap + features). Its tiles are added to the world automatically. */
+  terrain?: import('@/terrain/heightfield').TerrainSpec;
+  /** Scattered ground detail (grass tufts, flowers, pebbles...). Requires `terrain`. */
+  decor?: import('@/terrain/Decor').DecorDef[];
+  /** Midground + background scenery (replaces `backdrop` when set). */
+  scenery?: import('@/terrain/Scenery').SceneryDef;
+  /** Ambient animals. */
+  life?: import('@/life/Animals').LifeDef[];
+  /** Moving traffic loops. */
+  traffic?: import('@/life/Traffic').TrafficDef[];
+  /** Ambient soundscape. */
+  ambience?: import('@/audio/Ambience').AmbienceId[];
+  /** Text signs (shop names, tarpaulins). */
+  signs?: import('@/art/Signs').SignDef[];
+  /** Invisible walls behind natural boundaries (sea wall, dense forest, houses). */
+  walls?: { min: [number, number, number]; max: [number, number, number] }[];
+
   // ---- World 5–8 features (see game/LevelHazards, game/Vehicle, game/LightSystems) ----
   /** Lava / water surfaces (not photographable). Touching lava or sinking into deep water respawns you. */
   fluids?: FluidDef[];

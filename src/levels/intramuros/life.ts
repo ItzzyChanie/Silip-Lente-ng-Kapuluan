@@ -46,7 +46,7 @@ export const INTRAMUROS_NPCS: NpcDef[] = [
     nameTag: true,
     chatter: ['Magandang umaga! Pupunta ako sa San Agustin.', 'Ang ganda ng mga bulaklak sa Plaza San Luis.'],
   },
-  { id: 'senora-2', name: 'Doña Clara', outfit: BARO_SAYA(0x3a6ad8, 0xf4ead2), pos: [-40, 0, 12], yaw: 0, routine: { kind: 'path', points: [[-40, 11.5], [-65, 11.5], [-65, -48], [-40, -48]], speed: 0.8, pause: 6 }, nameTag: true, chatter: ['Napakainit ngayon, ano?', 'Bumili ako ng gamot sa botica.'] },
+  { id: 'senora-2', name: 'Doña Clara', outfit: BARO_SAYA(0x3a6ad8, 0xf4ead2), pos: [-40, 0, 12], yaw: 0, routine: { kind: 'path', points: [[-40, 11.5], [-65, 11.5], [-65, -48], [-40, -48], [-65, -48], [-65, 11.5]], speed: 0.8, pause: 6 }, nameTag: true, chatter: ['Napakainit ngayon, ano?', 'Bumili ako ng gamot sa botica.'] },
   { id: 'kutsero', name: 'Mang Celo', outfit: { ...O.kutsero, hat: 'salakot' }, pos: [-28.6, iH(-28.6, -20), -20], yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Kalesa, señor? Isang real lang!', 'Ang kabayo ko si Kidlat. Mabilis!'] },
   { id: 'vendor', name: 'Aling Basyang', outfit: BARO_SAYA(0x2f8a5a, 0xffe0b8), pos: [3.6, 0, 56], yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Saging! Mangga! Bagong pitas!', 'Bili na, suki!'] },
   { id: 'impresor', name: 'Ginoong Leon', outfit: { ...BARONG, shirt: 0xffffff, sleeves: 'short' }, pos: [-4.6, 0, 44], yaw: Math.PI / 2, routine: { kind: 'idle', emote: 'think' }, nameTag: true, chatter: ['Ang imprenta ang boses ng bayan.', 'Bawal daw ilimbag ang Noli... pero nabasa mo na ba?'] },

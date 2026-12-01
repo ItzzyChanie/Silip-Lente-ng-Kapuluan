@@ -19,6 +19,7 @@ import { timeScale } from './timeScale';
 import { buildTerrainPieces } from '@/terrain/terrainPieces';
 import { terrainGrid } from '@/terrain/terrainCache';
 import { setActiveGround } from '@/terrain/activeGround';
+import { reportValidation } from './validate';
 import { levelGround } from '@/terrain/levelGround';
 import type { LevelDef } from '@/levels/types';
 
@@ -41,6 +42,8 @@ export function WorldRoot({ level, graphics }: { level: LevelDef; graphics: Grap
     const unlimited = !Number.isFinite(diff.film);
     timeScale.reset();
     const timers: number[] = [];
+    // Dev: check every route/path against the buildings once colliders are in.
+    if (import.meta.env.DEV && useGame.getState().levelId === level.id) timers.push(window.setTimeout(() => reportValidation(level), 3000));
     // Skill tree film bonus + one Film Roll from the shop (only in real levels,
     // and only for the level actually being entered — see the lens note below).
     const entering = useGame.getState().levelId === level.id && !!level.missions?.length;

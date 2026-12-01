@@ -188,7 +188,7 @@ function barangay(L: LevelBuilder, r: () => number) {
   // Food carts around the plaza edge.
   L.spawn('fishball', (b) => buildFoodCart(b, 'fishball'), { pos: [8, 0.12, 28.5], rot: [0, Math.PI, 0] }, { tags: ['street_food'] });
   L.spawn('sorbetes', (b) => buildFoodCart(b, 'sorbetes'), { pos: [-18, 0.12, -18], rot: [0, 0.6, 0] }, { tags: ['street_food'] });
-  L.spawn('balut', (b) => buildFoodCart(b, 'balut'), { pos: on(-21, 102) });
+  L.spawn('balut', (b) => buildFoodCart(b, 'balut'), { pos: on(-20, 97.5) });
   // Electric posts with tangled wires along the main road and streets.
   const posts: V3[] = [];
   for (let x = -92; x <= 132; x += 22) posts.push(on(x, 51.5));

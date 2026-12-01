@@ -111,6 +111,32 @@ export class World {
     }
   }
 
+  /**
+   * Names of solid pieces a (yaw-rotated) box overlaps, skipping pieces with
+   * any of `skipTags` (terrain). Used by the dev path/route validator.
+   */
+  overlapping(center: { x: number; y: number; z: number }, half: { x: number; y: number; z: number }, yaw = 0, skipTags: string[] = ['ground']): string[] {
+    if (!this.physics || !this.rapier) return [];
+    const byHandle = new Map<number, WorldPiece>();
+    for (const l of this.live.values()) if (l.collider) byHandle.set(l.collider.handle, l.piece);
+    const shape = new this.rapier.Cuboid(half.x, half.y, half.z);
+    const q = { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) };
+    const out = new Set<string>();
+    this.physics.intersectionsWithShape(center, q, shape, (c) => {
+      const p = byHandle.get(c.handle);
+      if (p && !p.tags.some((t) => skipTags.includes(t))) out.add(p.name);
+      return true;
+    });
+    return [...out];
+  }
+
+  /** Height of the first solid surface below (x, fromY, z), or null. */
+  surfaceBelow(x: number, fromY: number, z: number, maxDist = 8): number | null {
+    if (!this.physics || !this.rapier) return null;
+    const hit = this.physics.castRay(new this.rapier.Ray({ x, y: fromY, z }, { x: 0, y: -1, z: 0 }), maxDist, true);
+    return hit ? fromY - hit.timeOfImpact : null;
+  }
+
   /** Replace the whole piece set, reusing meshes/colliders of unchanged pieces. */
   setPieces(pieces: WorldPiece[]) {
     const keep = new Set(pieces.map((p) => p.id));

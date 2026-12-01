@@ -105,6 +105,7 @@ export const manila: LevelDef = {
   fluids: [{ kind: 'water', min: [-60, -8], max: [60, 4], y: -0.6, hazard: true, swim: false }],
   ride: {
     model: 'jeepney',
+    blockers: ['harang'],
     path: [
       [0, 0, 56],
       [0, 0, -100],

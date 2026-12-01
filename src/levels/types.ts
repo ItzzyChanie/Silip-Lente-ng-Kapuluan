@@ -151,6 +151,8 @@ export interface RideDef {
   exit: { pos: [number, number, number]; yaw: number };
   /** Interaction prompt to board. */
   prompt: string;
+  /** Tags of the puzzle obstacles on the path (the validator expects the ride to meet them). */
+  blockers?: string[];
   /** After the ride the vehicle returns to the start and can be boarded again (a tour). */
   repeat?: boolean;
 }

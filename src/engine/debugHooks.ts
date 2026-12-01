@@ -21,6 +21,8 @@ import { ghostState } from '@/photo/GhostPreview';
 import { activeGround } from '@/terrain/activeGround';
 import { useLevelFlags } from '@/game/levelScript';
 import { timeScale } from './timeScale';
+import { validateLevel } from './validate';
+import { getLevel } from '@/levels/registry';
 
 export function installDebugHooks() {
   (window as unknown as { __silip: unknown }).__silip = {
@@ -45,6 +47,7 @@ export function installDebugHooks() {
     ghostState,
     /** Ground height of the current level at (x, z). */
     groundAt: (x: number, z: number) => activeGround(x, z, 0),
+    validate: () => validateLevel(getLevel(useGame.getState().levelId)),
     levelFlags: useLevelFlags,
     timeScale,
     /** Skip menus: new save in slot 3 and straight into a level. */

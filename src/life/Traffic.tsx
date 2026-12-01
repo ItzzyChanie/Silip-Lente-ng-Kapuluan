@@ -16,6 +16,7 @@ import { playerState } from '@/engine/playerState';
 import { timeScale } from '@/engine/timeScale';
 import { activeGround } from '@/terrain/activeGround';
 import { registerSubject } from './subjects';
+import { npcLive } from '@/game/guidance';
 import type { ModelBuilder } from '@/art/builder';
 import { buildHangingBarker, buildSeatedFigure, DRIVER_LOOK, lookFor, type SeatPose } from '@/models/people';
 
@@ -141,7 +142,18 @@ function Route({ def }: { def: TrafficDef }) {
       const toP = new THREE.Vector2(P.x - _p.x, P.z - _p.y);
       const along = toP.dot(_d);
       const side = Math.abs(toP.x * _d.y - toP.y * _d.x);
-      const blocked = (along > 0 && along < LENGTH[c.kind] + 3 && side < 2.2) || (cars.length > 1 && gap < LENGTH[c.kind] + 4);
+      // Also brake for people walking across the road.
+      let person = false;
+      for (const q of npcLive.values()) {
+        const ax = q.x - _p.x;
+        const az = q.z - _p.y;
+        const a = ax * _d.x + az * _d.y;
+        if (a > 0 && a < LENGTH[c.kind] + 2.5 && Math.abs(ax * _d.y - az * _d.x) < 2) {
+          person = true;
+          break;
+        }
+      }
+      const blocked = person || (along > 0 && along < LENGTH[c.kind] + 3 && side < 2.2) || (cars.length > 1 && gap < LENGTH[c.kind] + 4);
       const target = blocked ? 0 : def.speed;
       c.v += (target - c.v) * (1 - Math.exp(-dt * (blocked ? 6 : 1.2)));
       c.d += c.v * dt;

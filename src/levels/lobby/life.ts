@@ -33,11 +33,11 @@ export const LOBBY_LIFE: LifeDef[] = [
 
 export const LOBBY_TRAFFIC: TrafficDef[] = [
   // Jeepneys circling the plaza block (main road + the loop behind the terminal).
-  { route: [[-56, 46], [56, 46], [56, 62], [-56, 62]], vehicles: ['jeepney', 'jeepney', 'jeepney'], speed: 5.5, lane: 1.4 },
+  { route: [[-56, 46], [56, 46], [56, 61.3], [-56, 61.3]], vehicles: ['jeepney', 'jeepney', 'jeepney'], speed: 5.5, lane: 1.0 },
   // Tricycles through the barangay down to the coast and back.
-  { route: [[-25, 54], [-25, 102], [30, 104], [30, 64], [56, 62], [56, 50]], vehicles: ['tricycle', 'tricycle', 'pedicab'], speed: 4.2, lane: 1.2 },
+  { route: [[-25, 61.3], [-25, 102], [30, 104], [30, 61.3]], vehicles: ['tricycle', 'tricycle', 'pedicab'], speed: 4.2, lane: 1.0 },
   // A car and a tricycle on the long main road (east ↔ west).
-  { route: [[-140, 46], [140, 46], [140, 46.1], [-140, 46.1]], vehicles: ['car', 'tricycle'], speed: 7, lane: 3.1 },
+  { route: [[-140, 46], [136, 46], [136, 46.1], [-140, 46.1]], vehicles: ['car', 'tricycle'], speed: 7, lane: 2.2 },
 ];
 
 const O = NPC_OUTFITS;
@@ -50,7 +50,7 @@ export const TOWNSFOLK: NpcDef[] = [
     outfit: { ...O.vendor, shirt: 0xf4ead2, hat: 'cap', hatColor: 0x2f6fdb },
     pos: [-56, 0, 30],
     yaw: 0,
-    routine: { kind: 'path', points: [[-56, 30], [-56, -20], [-40, -28], [40, -28], [56, -20], [56, 30], [40, 40], [-40, 40]], speed: 1.1, pause: 6, emoteAtStops: 'wave' },
+    routine: { kind: 'path', points: [[-52, 30], [-52, -20], [-40, -33], [40, -33], [52, -20], [52, 30], [40, 42.5], [-40, 42.5]], speed: 1.1, pause: 6, emoteAtStops: 'wave' },
     nameTag: true,
     chatter: ['Tahooo! Taho kayo diyan!', 'Mainit pa ang taho, suki!', 'Sago at arnibal, tamang-tama!'],
   },
@@ -112,7 +112,7 @@ export const TOWNSFOLK: NpcDef[] = [
     outfit: { ...O.alingNena, shirt: 0xffc93c },
     pos: [-12, lobbyH(-12, 106), 106],
     yaw: Math.PI,
-    routine: { kind: 'path', points: [[-12, 106], [30, 106], [30, 108]], speed: 0.9, pause: 5 },
+    routine: { kind: 'path', points: [[-12, 104], [30, 104.5], [-12, 104]], speed: 0.9, pause: 5 },
     nameTag: true,
     chatter: ['Isda! Sariwang isda!', 'Bangus, tilapia, galunggong!'],
   },
@@ -133,7 +133,7 @@ export const TOWNSFOLK: NpcDef[] = [
       outfit: { ...[O.kid3, O.kid1, O.kid2][i], shirt: 0xffffff, shirtTrim: 0x2f4f9a, pants: 0x2f4f9a },
       pos: [90 + i * 4, lobbyH(90, 6), 6],
       yaw: 0,
-      routine: { kind: 'path', points: [[88 + i * 3, 2], [88 + i * 3, 24], [104 - i * 2, 24], [104 - i * 2, 2]], speed: 1.2 + i * 0.2, pause: 3 },
+      routine: { kind: 'path', points: [[88.5 + i * 1.4, 2], [88.5 + i * 1.4, 26]], speed: 1.2 + i * 0.2, pause: 3 },
       chatter: i === 0 ? ['Recess na!', 'May assignment ka na sa Araling Panlipunan?'] : undefined,
     }),
   ),

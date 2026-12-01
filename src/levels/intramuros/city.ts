@@ -242,7 +242,7 @@ function quarters(L: LevelBuilder, r: () => number) {
   // Street life: market stalls by the gate, carts, barrels, wells, troughs, statues, parked kalesas.
   for (let i = 0; i < 4; i++) L.spawn('stall', (b) => buildMarketStall(b, (['fruit', 'veg', 'goods', 'fish'] as const)[i], i), { pos: [6, 0, 50 + i * 4.5], rot: [0, -Math.PI / 2, 0] }, { group: 'stalls', tags: ['market'] });
   for (const [x, z, yaw] of [[9, 44, 0.4], [-60, 16, 1.2], [40, -45, 2]] as const) L.spawn('cart', (b) => buildCart(b), { pos: on(x, z), rot: [0, yaw, 0] }, { group: 'props', tags: ['cart'] });
-  for (const [x, z] of [[14, 67.6], [52, 66], [-66, -45]] as const) L.spawn('barrels', (b) => buildBarrels(b, 3), { pos: on(x, z), rot: [0, r() * 3, 0] }, { group: 'props' });
+  for (const [x, z] of [[12, 74.6], [52, 66], [-70.8, -47.5]] as const) L.spawn('barrels', (b) => buildBarrels(b, 3), { pos: on(x, z), rot: [0, r() * 3, 0] }, { group: 'props' });
   for (const [x, z] of [[-65, 40], [48, -60]] as const) L.spawn('well', (b) => buildWell(b), { pos: on(x, z) }, { group: 'props', tags: ['balon'] });
   for (const [x, z] of [[-26, -8], [6, 76]] as const) L.spawn('trough', (b) => buildTrough(b), { pos: on(x, z), rot: [0, Math.PI / 2, 0] }, { group: 'props' });
   for (const [x, z] of [[-9, -1], [9, -1], [-65, -90]] as const) L.spawn('statue', (b) => buildStatue(b), { pos: on(x, z) }, { group: 'props', tags: ['statue'] });

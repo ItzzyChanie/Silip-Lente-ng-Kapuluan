@@ -98,7 +98,26 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ Fixed: new games could spawn inside the fountain (menu flyover overwrote the spawn) — heavy physics + no movement
 - ✅ Fixed: leaving during the loading screen's last moment could bounce you back into the game
 - ✅ Tests: `npm run test:missions` (portal gating, poster solution, stars, rewards, achievements, retry, ghost coins, timers)
-## Phase 6: Worlds 1–4 + lenses ⬜
+## Phase 6: Worlds 1–4 + lenses ✅
+- ✅ World 1 **Intramuros** (Standard): drawbridge poster over the moat, copy the Plaza Roma fountain onto
+      the empty pedestal, copy the stone stairs onto the bastion; tour guide Ate Tess; kalesa route
+- ✅ World 2 **Banaue Rice Terraces** (Wide + Panorama): copy the farmers' stairs past the landslide,
+      fix the irrigation channel, show Mang Ambo his carabao photo, bridge the gorge with the hanging bridge
+- ✅ World 3 **Chocolate Hills** (Zoom): blow up Ranger Liza's toy bridge 3× to reach the lake island,
+      carve away the boulder sealing the cave, copy the porch stairs up to the high rock; 3 baby tarsiers
+- ✅ World 4 **Vigan** (Lumang Litrato): restore the old bridge from Lola's sepia photo, escape the
+      **Tikbalang Loop** on Calle Crisologo by placing a photo of the way out, kalesa photo for the fiesta
+- ✅ Lenses: **C** cycles unlocked lenses; Wide, Panorama (3.2:1 strip), Zoom (mouse wheel 0.5×–3× while
+      aiming, placed photos change size), Lumang Litrato (only lens that can place Lola's old photos)
+- ✅ Lenses unlock permanently when a world introduces them (toast + auto-equip)
+- ✅ Hidden Tarsi in every world (E to find: +₱50, saved; he follows you afterwards)
+- ✅ Pulsing markers show where "place a photo here" objectives want the photo
+- ✅ New mission types: photograph with a specific lens, place a photo at a minimum/maximum size
+- ✅ Fixed: carved pieces kept their old id, so a partly cut object kept its old mesh and collider
+      (the cave boulder stayed solid; players could get stuck in "ghost" geometry)
+- ✅ Fixed: switching levels could grant the previous world's lenses to a fresh save (stale effect run)
+- ✅ Fixed: rare three.js `isReady` error from asynchronous shader precompilation
+- ✅ Tests: `npm run test:worlds` plays every world's intended solution on Batikan (8 film, no hints)
 ## Phase 7: Shop, Customization, Skill Tree ⬜
 ## Phase 8: Worlds 5–8 + lenses + ending ⬜
 ## Phase 9: Extras ⬜

@@ -17,6 +17,8 @@ export interface PhotoUIState {
   selected: number | null;
   lens: LensId;
   unlockedLenses: LensId[];
+  /** Zoom lens magnification: placed content is scaled by this (0.5–3). */
+  zoom: number;
   film: number;
   filmMax: number;
   unlimitedFilm: boolean;
@@ -40,6 +42,7 @@ export const usePhotoUI = create<PhotoUIState>()((set) => ({
   selected: null,
   lens: 'standard',
   unlockedLenses: ['standard'],
+  zoom: 1,
   film: 24,
   filmMax: 24,
   unlimitedFilm: false,

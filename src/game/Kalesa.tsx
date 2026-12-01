@@ -54,7 +54,7 @@ function routePoint(u: number, hx: number, hz: number, r: number, out: THREE.Vec
   return out.set(-hx + r, 0, -hz);
 }
 
-export function Kalesa({ y = 0.12, hx = 21, hz = 19, radius = 6, speed = 2.4 }) {
+export function Kalesa({ y = 0.12, hx = 21, hz = 19, radius = 6, speed = 2.4, center = [0, 0] as [number, number] }) {
   const parts = useMemo(() => {
     const root = new THREE.Group();
     const carriage = meshFrom(buildKalesaBody);
@@ -103,7 +103,7 @@ export function Kalesa({ y = 0.12, hx = 21, hz = 19, radius = 6, speed = 2.4 }) 
     routePoint(s.u, hx, hz, radius, p);
     routePoint(s.u + 0.004, hx, hz, radius, q);
     const yaw = Math.atan2(q.x - p.x, q.z - p.z);
-    parts.root.position.set(p.x, y, p.z);
+    parts.root.position.set(p.x + center[0], y, p.z + center[1]);
     parts.root.rotation.y = yaw;
     const gait = s.t * 7;
     parts.legs.forEach((l, i) => (l.rotation.x = Math.sin(gait + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.45));

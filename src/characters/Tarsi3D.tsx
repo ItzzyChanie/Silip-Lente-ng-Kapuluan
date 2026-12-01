@@ -16,7 +16,7 @@ import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 const FUR = 0xa7825f;
 const FUR_LIGHT = 0xc9a98a;
 
-function buildTarsi() {
+export function buildTarsi() {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);

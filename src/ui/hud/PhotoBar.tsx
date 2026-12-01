@@ -17,6 +17,7 @@ export function PhotoBar() {
   const lens = usePhotoUI((s) => s.lens);
   const canUndo = usePhotoUI((s) => s.canUndo);
   const L = LENSES[lens];
+  const unlocked = usePhotoUI((s) => s.unlockedLenses.length);
 
   return (
     <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-end gap-3">
@@ -28,6 +29,7 @@ export function PhotoBar() {
         <span className="flex items-center gap-1 text-[11px] font-bold leading-none" style={{ color: '#5e3a24' }}>
           <Aperture className="h-3.5 w-3.5" style={{ color: L.color }} />
           {L.name}
+          {unlocked > 1 && <span className="ml-0.5 rounded bg-ink/10 px-1">C</span>}
         </span>
       </div>
       <div className="flex gap-2">
@@ -45,6 +47,14 @@ export function PhotoBar() {
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
             >
               {meta && <img src={meta.thumb} className="h-full w-full object-cover" draggable={false} />}
+              {meta?.source === 'lola' && (
+                <span className="absolute right-0.5 top-0.5 rounded bg-narra px-1 text-[9px] font-bold text-white">LOLA</span>
+              )}
+              {meta && meta.lens !== 'standard' && meta.source === 'camera' && (
+                <span className="absolute left-0.5 top-0.5 rounded px-1 text-[9px] font-bold text-ink" style={{ background: LENSES[meta.lens].color }}>
+                  {LENSES[meta.lens].name.slice(0, 4).toUpperCase()}
+                </span>
+              )}
               {meta?.source === 'poster' && (
                 <span className="absolute right-0.5 top-0.5 rounded bg-jeep-blue px-1 text-[9px] font-bold text-white">POSTER</span>
               )}

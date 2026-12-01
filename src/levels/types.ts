@@ -23,6 +23,14 @@ export interface LevelDef {
   camera?: 'first' | 'third';
   /** The hub (Plaza Silip): no goal, building interactions, Tarsi rides on your shoulder. */
   hub?: boolean;
+  /** Lenses this world introduces (unlocked permanently on entry). */
+  lenses?: import('@/photo/lenses').LensId[];
+  /** Where Tarsi hides in this level (find him with E). */
+  tarsiSpot?: [number, number, number];
+  /** Tikbalang Loop: walking past `triggerZ` (going -Z) inside x-range teleports you back by `period` until broken. */
+  loop?: { x0: number; x1: number; startZ: number; triggerZ: number; period: number; breakTag: string };
+  /** A kalesa driving around a rounded-rectangle route. */
+  kalesa?: { center: [number, number]; hx: number; hz: number; y?: number };
   /** Main mission + Kuha Challenges. */
   missions?: import('@/game/missionTypes').MissionDef[];
   /** Tarsi hints, from gentle to explicit (H key). */

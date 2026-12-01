@@ -25,6 +25,7 @@ import { LevelActors } from '@/game/LevelActors';
 import { DialogueController } from '@/game/DialogueController';
 import { MissionSystem } from '@/game/MissionSystem';
 import { AchievementSystem } from '@/game/AchievementSystem';
+import { HiddenTarsi, TikbalangLoop, ZoneMarkers } from '@/game/LevelFeatures';
 import { HintSystem } from '@/game/HintSystem';
 import { HudController } from '@/game/HudController';
 import { WorldPopups } from '@/game/WorldPopups';
@@ -65,7 +66,13 @@ function Precompile() {
   const epoch = useGame((s) => s.levelEpoch);
   useEffect(() => {
     const t = window.setTimeout(() => {
-      gl.compileAsync(scene, camera).catch(() => {});
+      // Synchronous compile: compileAsync can throw inside three.js when a
+      // material is swapped out mid-compile (photo placement right after load).
+      try {
+        gl.compile(scene, camera);
+      } catch {
+        /* a missing program just compiles on first draw */
+      }
     }, 300);
     return () => window.clearTimeout(t);
   }, [gl, scene, camera, epoch]);
@@ -149,6 +156,9 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <GoalSystem level={level} />
             <MissionSystem level={level} />
             <AchievementSystem />
+            <HiddenTarsi level={level} />
+            <ZoneMarkers />
+            <TikbalangLoop level={level} />
             <DialogueController />
             <HintSystem level={level} />
             <HudController level={level} />

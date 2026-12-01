@@ -53,6 +53,8 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **Right Click (hold)** | Raise camera |
 | **Left Click** | Snap photo (camera raised) / place photo (photo held) |
 | **1–5 / Mouse wheel** | Hold a photo |
+| **C** | Switch lens (Standard, Wide, Panorama, Zoom, Lumang Litrato...) |
+| **Mouse wheel (camera raised, Zoom lens)** | Zoom 0.5×–3×: placed photos grow or shrink |
 | **Q** | Put photo away |
 | **R** | Undo the last placement |
 | **E** | Interact / talk (in dialogue: E / Space / Click to continue, 1–3 to choose) |
@@ -79,7 +81,8 @@ src/
   photo/                THE PHOTO MECHANIC: capture, placement, convex clipper + CSG workers,
                         undo history, safety push-out, thumbnails, posters, lenses, first-person viewmodel
   audio/                procedural sound effects (Web Audio)
-  levels/               level layouts (currently: the test plaza)
+  levels/               level layouts: Plaza Silip hub, practice plaza, Intramuros, Banaue,
+                        Chocolate Hills, Vigan
   store/                zustand stores (settings are saved in the browser)
   ui/                   HUD and menus (React + Tailwind + Framer Motion)
   i18n/                 all text (English UI, Taglish dialogue)
@@ -101,6 +104,8 @@ npm run smoke     # in another: plays the game automatically, saves screenshots 
 npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20+ placements
 npm run test:menu  # menus + saving: new game, pause, settings, level complete, reload
 npm run test:missions # missions, challenges, stars, rewards, achievements
+npm run test:worlds   # plays every world's solution on Batikan (8 film, no hints)
+                      # one world / another difficulty: node scripts/world-test.mjs vigan chill
 npm run typecheck # checks the TypeScript code for mistakes
 ```
 

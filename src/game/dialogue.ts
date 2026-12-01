@@ -33,6 +33,35 @@ export interface DialogueScript {
 const C = { lola: '#8e6ad8', nena: '#ff7aa8', kanor: '#e23b3b', jun: '#2b2b30', tarsi: '#a7825f', bing: '#ff8a3d' };
 
 export const DIALOGUES: Record<string, DialogueScript> = {
+  tess: {
+    id: 'tess',
+    nodes: [
+      { id: 'a', speaker: 'Ate Tess', color: '#2f6fdb', text: 'Mabuhay! Ako si Ate Tess, tour guide ng Intramuros. Pero naku, may problema tayo...' },
+      { id: 'b', speaker: 'Ate Tess', color: '#2f6fdb', text: 'Nawala ang fuente sa gitna ng plaza! May kapareho nito sa Plaza Roma, sa kanang sulok. Kunan mo ng litrato at ilagay dito sa pedestal!' },
+      { id: 'c', speaker: 'Ate Tess', color: '#2f6fdb', text: 'At ang Liwanag Portal? Nasa ibabaw ng balwarte. Wala nang hagdan doon... pero may hagdang bato sa kaliwang pader. Alam mo na ang gagawin!' },
+    ],
+  },
+  ambo: {
+    id: 'ambo',
+    nodes: [
+      { id: 'a', speaker: 'Mang Ambo', color: '#7cc04b', text: 'Magandang araw, iho! Nasira ang patubig sa ikalawang palayan, at gumuho ang hagdan sa ikatlo.' },
+      { id: 'b', speaker: 'Mang Ambo', color: '#7cc04b', text: 'May ekstrang daluyan ng tubig sa unang palayan. At kung may litrato ka ng kalabaw ko, ipakita mo sa akin — gusto ko \'yang ipa-frame!' },
+    ],
+  },
+  liza: {
+    id: 'liza',
+    nodes: [
+      { id: 'a', speaker: 'Ranger Liza', color: '#2fae66', text: 'Salamat at dumating ka! Tatlong batang tarsier ang na-stranded: isa sa isla sa lawa, isa sa kuweba na natakpan ng bato, at isa sa mataas na bato.' },
+      { id: 'b', speaker: 'Ranger Liza', color: '#2fae66', text: 'Gamitin mo ang Zoom lens (C). Mag-scroll habang nakataas ang kamera — ang maliit na bagay ay lalaki kapag inilagay mo! Subukan mo ang laruan kong tulay sa mesa.' },
+    ],
+  },
+  kapitana: {
+    id: 'kapitana',
+    nodes: [
+      { id: 'a', speaker: 'Kapitana Rosa', color: '#c8553d', text: 'Ay, salamat at nakarating ka! Ang pista ng Vigan ay mamayang gabi, pero kulang pa tayo ng kalesa para sa parada.' },
+      { id: 'b', speaker: 'Kapitana Rosa', color: '#c8553d', text: 'Kung may litrato ka ng kalesa, hawakan mo at ipakita sa akin! Ipapa-print ko para sa poster ng pista.' },
+    ],
+  },
   'lola-intro': {
     id: 'lola-intro',
     nodes: [

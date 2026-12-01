@@ -12,7 +12,22 @@ import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
 import { usePhotoUI, type PhotoMode } from '@/store/photoStore';
 import { sfx } from '@/audio/sfx';
-import { LENSES, frameFit } from './lenses';
+import { LENSES, LENS_ORDER, ZOOM_MAX, ZOOM_MIN, frameFit } from './lenses';
+import { toast } from '@/store/hudStore';
+
+/** Switch to the next unlocked lens. */
+export function cycleLens() {
+  const ui = usePhotoUI.getState();
+  const list = LENS_ORDER.filter((l) => ui.unlockedLenses.includes(l));
+  if (list.length < 2) {
+    toast('info', 'Isa pa lang ang lente mo', 'Makakakuha ka ng bagong lente sa mga susunod na lugar!');
+    return;
+  }
+  const next = list[(list.indexOf(ui.lens) + 1) % list.length];
+  usePhotoUI.setState({ lens: next });
+  sfx.select();
+  toast('info', `Lente: ${LENSES[next].name}`, LENSES[next].desc);
+}
 import { session } from './session';
 import { placeSelected, snapPhoto, undoPlacement } from './actions';
 
@@ -62,6 +77,15 @@ export function PhotoSystem() {
           sfx.select();
         } else if (input.codePressed('WheelDown')) {
           selected = selected === null ? 0 : (selected + 1) % slots;
+          sfx.select();
+        }
+      }
+      // ----- Lenses: C cycles unlocked lenses; wheel sets Zoom magnification while aiming -----
+      if (input.pressed('lens')) cycleLens();
+      if (mode === 'aim' && ui.lens === 'zoom' && (input.codePressed('WheelUp') || input.codePressed('WheelDown'))) {
+        const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ui.zoom + (input.codePressed('WheelUp') ? 0.25 : -0.25)));
+        if (z !== ui.zoom) {
+          usePhotoUI.setState({ zoom: z });
           sfx.select();
         }
       }

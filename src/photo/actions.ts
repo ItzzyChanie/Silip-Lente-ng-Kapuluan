@@ -18,10 +18,13 @@ import { metaOf, type Photo } from './types';
 import { levelClock } from '@/engine/levelClock';
 import { addToAlbum } from '@/store/saveStore';
 import { emit } from '@/game/progressEvents';
+import { toast } from '@/store/hudStore';
 
-export const lastStats: { capture: CaptureStats; place: CaptureStats } = {
+export const lastStats: { capture: CaptureStats; place: CaptureStats; placeCam: number[] } = {
   capture: { ms: 0, tested: 0, cut: 0 },
   place: { ms: 0, tested: 0, cut: 0 },
+  /** Camera matrix of the last placement (debugging / tests). */
+  placeCam: [],
 };
 
 const photoCam = new THREE.PerspectiveCamera();
@@ -60,6 +63,11 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     ui.showToast('Ubos na ang film! Maghanap ng film refill.');
     return null;
   }
+  if (ui.lens === 'old') {
+    sfx.error();
+    toast('warning', 'Lumang Litrato lens', 'Pang-lagay lang ito ng mga lumang litrato ni Lola. Pindutin ang C para magpalit.');
+    return null;
+  }
   const lens = LENSES[ui.lens];
   camera.updateMatrixWorld();
   const camWorld = camera.matrixWorld.clone();
@@ -85,7 +93,8 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     vFov: lens.vFov,
     aspect: lens.aspect,
     far: lens.range,
-    scale: 1,
+    // Zoom lens: the placed content is scaled around the camera (size puzzles).
+    scale: lens.id === 'zoom' ? ui.zoom : 1,
     timeOfDay: useGame.getState().lightPreset,
     tags: [],
     source: 'camera',
@@ -124,9 +133,16 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
   const meta = ui.slots[slot];
   const photo = meta && session.photos.get(meta.id);
   if (!photo) return false;
+  // Lola's old photos only come to life through the Lumang Litrato lens.
+  if (photo.source === 'lola' && ui.lens !== 'old') {
+    sfx.error();
+    toast('warning', 'Lumang litrato ito!', ui.unlockedLenses.includes('old') ? 'Pindutin ang C para gamitin ang Lumang Litrato lens.' : 'Kailangan mo ang Lumang Litrato lens.');
+    return false;
+  }
 
   camera.updateMatrixWorld();
   const camWorld = camera.matrixWorld.clone();
+  lastStats.placeCam = camWorld.toArray();
   const player = { pos: playerState.position.clone(), yaw: playerState.yaw, pitch: playerState.pitch };
   const mirror = ui.lens === 'mirror';
   const epoch = session.epoch;
@@ -156,7 +172,7 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
         const b = p.geometry.boundingBox!;
         return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z];
       });
-      emit({ type: 'photoPlaced', tags: photo.tags, boxes, source: photo.source });
+      emit({ type: 'photoPlaced', tags: photo.tags, boxes, source: photo.source, scale: photo.scale, lens: photo.lens });
     } catch (e) {
       console.warn('[silip] placement failed', e);
       if (session.epoch === epoch) givePhoto(photo);

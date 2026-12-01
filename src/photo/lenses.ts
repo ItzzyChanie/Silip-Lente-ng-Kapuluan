@@ -19,13 +19,18 @@ export interface LensDef {
 export const LENSES: Record<LensId, LensDef> = {
   standard: { id: 'standard', name: 'Standard', vFov: 46, aspect: 4 / 3, range: 70, desc: 'Your trusty everyday lens.', color: '#ffc93c' },
   wide: { id: 'wide', name: 'Wide', vFov: 72, aspect: 4 / 3, range: 70, desc: 'Captures big areas.', color: '#7cc04b' },
-  zoom: { id: 'zoom', name: 'Zoom', vFov: 22, aspect: 4 / 3, range: 140, desc: 'Scroll to zoom. Placed photos change size!', color: '#2f6fdb' },
+  zoom: { id: 'zoom', name: 'Zoom', vFov: 24, aspect: 4 / 3, range: 60, desc: 'Scroll to zoom. Placed photos change size!', color: '#2f6fdb' },
   panorama: { id: 'panorama', name: 'Panorama', vFov: 24, aspect: 3.2, range: 80, desc: 'Very wide strip — perfect for bridges.', color: '#ff8a3d' },
   old: { id: 'old', name: 'Lumang Litrato', vFov: 46, aspect: 4 / 3, range: 70, desc: "Places the past version of Lola's old photos.", color: '#c9a25a' },
   flash: { id: 'flash', name: 'Flash / Liwanag', vFov: 46, aspect: 4 / 3, range: 70, desc: 'Daylight photos carry light into dark places.', color: '#fff1a8' },
   mirror: { id: 'mirror', name: 'Salamin', vFov: 46, aspect: 4 / 3, range: 70, desc: 'Places photos mirrored left-to-right.', color: '#8fd3ff' },
   double: { id: 'double', name: 'Double Exposure', vFov: 46, aspect: 4 / 3, range: 70, desc: 'Merge two photos into one placement.', color: '#ff7aa8' },
 };
+
+/** Order the C key cycles through. */
+export const LENS_ORDER: LensId[] = ['standard', 'wide', 'panorama', 'zoom', 'old', 'flash', 'mirror', 'double'];
+export const ZOOM_MIN = 0.5;
+export const ZOOM_MAX = 3;
 
 /** Near plane for photo frustums. */
 export const PHOTO_NEAR = 0.1;

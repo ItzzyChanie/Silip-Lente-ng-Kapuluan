@@ -25,6 +25,8 @@ export interface PosterDef {
   /** Staged camera pose (eye position, yaw, pitch). */
   shot: { pos: [number, number, number]; yaw: number; pitch: number };
   lens?: LensId;
+  /** Photo range (far plane). Short ranges keep a poster from carving away distant things. */
+  range?: number;
   lighting?: LightPresetId;
   source?: PhotoSource;
 }
@@ -39,7 +41,8 @@ export function captureStaged(gl: THREE.WebGLRenderer, def: PosterDef): Photo {
   def.stage(L);
   const lens = LENSES[def.lens ?? 'standard'];
   const camWorld = cameraMatrix(def.shot.pos, def.shot.yaw, def.shot.pitch);
-  const params = { vFov: lens.vFov, aspect: lens.aspect, near: PHOTO_NEAR, far: lens.range };
+  const range = def.range ?? lens.range;
+  const params = { vFov: lens.vFov, aspect: lens.aspect, near: PHOTO_NEAR, far: range };
   const piecesPromise = capturePieces(L.pieces, camWorld, params);
 
   // Temporary scene for the thumbnail.
@@ -56,7 +59,7 @@ export function captureStaged(gl: THREE.WebGLRenderer, def: PosterDef): Photo {
   scene.add(sky);
   scene.fog = new THREE.Fog(preset.fogColor, preset.fogNear, preset.fogFar);
 
-  const cam = new THREE.PerspectiveCamera(lens.vFov, lens.aspect, 0.08, lens.range);
+  const cam = new THREE.PerspectiveCamera(lens.vFov, lens.aspect, 0.08, range);
   camWorld.decompose(cam.position, cam.quaternion, cam.scale);
   cam.updateMatrixWorld();
   const source = def.source ?? 'poster';
@@ -75,7 +78,7 @@ export function captureStaged(gl: THREE.WebGLRenderer, def: PosterDef): Photo {
     lens: lens.id,
     vFov: lens.vFov,
     aspect: lens.aspect,
-    far: lens.range,
+    far: range,
     scale: 1,
     timeOfDay: def.lighting ?? 'noon',
     tags: [],

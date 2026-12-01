@@ -35,10 +35,12 @@ export interface WorldPiece {
 let nextId = 1;
 export function makePiece(p: Omit<WorldPiece, 'id' | 'flags' | 'tags' | 'castShadow'> & Partial<Pick<WorldPiece, 'flags' | 'tags' | 'castShadow'>>): WorldPiece {
   return {
-    id: nextId++,
     tags: [],
     castShadow: p.mat !== 'water' && p.mat !== 'glass',
     ...p,
+    // Always a fresh id, even when `p` is a spread of an existing piece (a cut
+    // copy): the World diffs by id, so a reused id would keep the old mesh.
+    id: nextId++,
     flags: { photographable: true, anchored: false, ...(p.flags ?? {}) },
   };
 }

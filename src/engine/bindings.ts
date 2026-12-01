@@ -24,6 +24,7 @@ export const ACTIONS = [
   'toggleView',
   'photoMode',
   'hint',
+  'lens',
   'pause',
 ] as const;
 
@@ -52,6 +53,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   toggleView: ['KeyV'],
   photoMode: ['KeyF'],
   hint: ['KeyH'],
+  lens: ['KeyC'],
   pause: ['Escape'],
 };
 

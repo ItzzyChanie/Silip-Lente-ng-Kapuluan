@@ -100,6 +100,7 @@ export const STR = {
     toggleView: '1st / 3rd person',
     photoMode: 'Photo mode',
     hint: 'Ask Tarsi for a hint',
+    lens: 'Switch lens',
     pause: 'Pause',
   } as Record<Action, string>,
   album: {

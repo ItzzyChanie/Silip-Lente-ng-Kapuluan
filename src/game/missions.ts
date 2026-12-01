@@ -115,7 +115,8 @@ export function missionEvent(e: GameEvent) {
       if (o.done) continue;
       const d = objDef(m.id, o.id);
       if (!d) continue;
-      if (d.kind === 'photograph' && e.type === 'photoTaken' && e.tags.includes(d.tag)) complete(m.id, o.id, (o.progress ?? 0) + 1);
+      if (d.kind === 'photograph' && e.type === 'photoTaken' && e.tags.includes(d.tag) && (!d.lens || e.lens === d.lens)) complete(m.id, o.id, (o.progress ?? 0) + 1);
+      else if (d.kind === 'placeScaled' && e.type === 'photoPlaced' && (d.min === undefined || e.scale >= d.min) && (d.max === undefined || e.scale <= d.max)) complete(m.id, o.id);
       else if (d.kind === 'placeInZone' && e.type === 'photoPlaced' && (!d.tag || e.tags.includes(d.tag)) && e.boxes.some((b) => boxHitsZone(b, d.zone))) complete(m.id, o.id);
       else if (d.kind === 'deliver' && e.type === 'deliver' && e.npcId === d.npc && e.tags.includes(d.tag)) complete(m.id, o.id);
       else if (d.kind === 'talk' && e.type === 'talk' && e.npcId === d.npc) complete(m.id, o.id);
@@ -194,4 +195,17 @@ export function debugCompleteMain() {
     ...mm,
     objectives: mm.objectives.map((o) => (END_KINDS.has(objDef(main.id, o.id)?.kind ?? '') ? o : { ...o, done: true })),
   }));
+}
+
+/** Zones of unfinished "place a photo here" objectives (drawn as glowing rings). */
+export function activeZones(): { id: string; zone: Zone }[] {
+  const out: { id: string; zone: Zone }[] = [];
+  for (const m of useMissions.getState().missions) {
+    if (m.done || m.failed) continue;
+    for (const o of m.objectives) {
+      const d = objDef(m.id, o.id);
+      if (!o.done && d?.kind === 'placeInZone' && m.kind === 'main') out.push({ id: `${m.id}:${o.id}`, zone: d.zone });
+    }
+  }
+  return out;
 }

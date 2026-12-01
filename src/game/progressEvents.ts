@@ -5,7 +5,7 @@
 export type GameEvent =
   | { type: 'photoTaken'; tags: string[]; lens: string; timeOfDay: string; pieces: number }
   /** `boxes`: world bounding boxes [minX,minY,minZ,maxX,maxY,maxZ] of the placed content. */
-  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string }
+  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string; scale: number; lens: string }
   | { type: 'undo' }
   /** `repeat`: an already-collected (ghost) coin picked up again on a replay. */
   | { type: 'collect'; levelId: string; kind: 'piso' | 'liwanag' | 'film'; id: string; repeat?: boolean }
@@ -17,6 +17,7 @@ export type GameEvent =
   | { type: 'panel'; panel: string }
   | { type: 'ride'; levelId: string }
   | { type: 'poster'; id: string }
+  | { type: 'tarsiFound'; levelId: string }
   | { type: 'hint' };
 
 type Listener = (e: GameEvent) => void;

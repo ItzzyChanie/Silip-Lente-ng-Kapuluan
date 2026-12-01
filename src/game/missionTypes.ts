@@ -5,7 +5,7 @@ export type ObjectiveDef =
   /** Walk into a zone. */
   | { id: string; kind: 'reach'; text: string; zone: Zone }
   /** Take photos containing something with this tag. */
-  | { id: string; kind: 'photograph'; text: string; tag: string; count?: number }
+  | { id: string; kind: 'photograph'; text: string; tag: string; count?: number; lens?: string }
   /** Place a photo (optionally containing a tag) whose content lands in a zone. */
   | { id: string; kind: 'placeInZone'; text: string; zone: Zone; tag?: string }
   /** Talk to an NPC while holding a photo with this tag. */
@@ -21,7 +21,9 @@ export type ObjectiveDef =
   | { id: string; kind: 'underTime'; text: string; seconds: number }
   /** Challenge: finish without asking Tarsi for hints. */
   | { id: string; kind: 'noHints'; text: string }
-  | { id: string; kind: 'emote'; text: string; emote: string };
+  | { id: string; kind: 'emote'; text: string; emote: string }
+  /** Place a Zoom photo whose scale is >= min or <= max. */
+  | { id: string; kind: 'placeScaled'; text: string; min?: number; max?: number };
 
 export interface MissionDef {
   id: string;

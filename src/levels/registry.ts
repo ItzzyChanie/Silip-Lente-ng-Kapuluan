@@ -3,12 +3,20 @@ import type { LevelDef } from './types';
 import { testPlaza } from './testPlaza';
 import { lobby } from './lobby';
 import { LOBBY_NPCS } from './lobbyNpcs';
+import { intramuros } from './intramuros';
+import { banaue } from './banaue';
+import { bohol } from './bohol';
+import { vigan } from './vigan';
 
 lobby.npcs = LOBBY_NPCS;
 
 export const LEVELS: Record<string, LevelDef> = {
   [lobby.id]: lobby,
   [testPlaza.id]: testPlaza,
+  [intramuros.id]: intramuros,
+  [banaue.id]: banaue,
+  [bohol.id]: bohol,
+  [vigan.id]: vigan,
 };
 
 /** Level used behind the title screen and menus. */

@@ -5,6 +5,7 @@
 import { PAL } from '@/art/palette';
 import * as S from '@/art/shapes';
 import { buildFootbridge, buildGround } from '@/models/structures';
+import { buildDrawbridge, buildStoneBridge } from '@/models/heritage';
 import { buildBush, buildPalm } from '@/models/nature';
 import type { LevelBuilder } from './spawn';
 
@@ -24,4 +25,25 @@ export function stageBridgeOverPond(L: LevelBuilder) {
   L.spawn('palm', (b) => buildPalm(b, 7, 3), { pos: [20, 0, -5] }, { tags: ['tree', 'palm'] });
   L.spawn('palm', (b) => buildPalm(b, 6, 5), { pos: [22, 0, 6] }, { tags: ['tree', 'palm'] });
   L.spawn('bush', (b) => buildBush(b, 1.2, PAL.pink, 4), { pos: [17, 0, 3] });
+}
+
+/** "Ang Lumang Tulay": a wooden drawbridge over a moat (Intramuros poster). */
+export function stageDrawbridge(L: LevelBuilder) {
+  L.spawn('ground', (b) => buildGround(b, -30, 30, -40, 30, { x0: -30, x1: 30, z0: -12, z1: -2 }));
+  L.spawn('moat', (b) => {
+    b.box(60, 1, 10, { color: PAL.rockDark, r: 0.02 }, { pos: [0, -4.5, -7] });
+    b.add(S.slab(60, 0.1, 10, 30, 10), { color: PAL.water, mat: 'water', swayFn: (_x, _y, z) => Math.max(1 - (5 - Math.abs(z)) / 1.5, 0) }, { pos: [0, -1.2, -7] });
+  });
+  L.spawn('drawbridge', (b) => buildDrawbridge(b, 14, 3.2), {}, { tags: ['drawbridge', 'has_bridge'] });
+}
+
+/** Lola's old photo: the stone bridge of Vigan when it was still whole (sepia). */
+export function stageOldBridge(L: LevelBuilder) {
+  L.spawn('ground', (b) => buildGround(b, -30, 30, -40, 30, { x0: -30, x1: 30, z0: -13, z1: -1 }));
+  L.spawn('river', (b) => {
+    b.box(60, 1, 12, { color: PAL.sand, r: 0.02 }, { pos: [0, -4.5, -7] });
+    b.add(S.slab(60, 0.1, 12, 30, 12), { color: PAL.water, mat: 'water', swayFn: (_x, _y, z) => Math.max(1 - (6 - Math.abs(z)) / 1.5, 0) }, { pos: [0, -1.0, -7] });
+  });
+  L.spawn('old-bridge', (b) => buildStoneBridge(b, 14, 4), {}, { tags: ['old_bridge', 'has_bridge'] });
+  L.spawn('lamp', (b) => b.box(0.3, 3, 0.3, { color: PAL.iron, r: 0.05 }, { pos: [2.4, 1.5, -0.5] }));
 }

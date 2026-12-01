@@ -22,6 +22,7 @@ export function Viewfinder() {
   const lens = usePhotoUI((s) => s.lens);
   const film = usePhotoUI((s) => s.film);
   const unlimited = usePhotoUI((s) => s.unlimitedFilm);
+  const zoom = usePhotoUI((s) => s.zoom);
   if (mode !== 'aim') return null;
   const L = LENSES[lens];
   const corner = 'absolute h-8 w-8 border-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]';
@@ -50,6 +51,7 @@ export function Viewfinder() {
         <div className="absolute -bottom-9 left-0 right-0 flex items-center justify-between font-display text-sm font-bold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.6)]">
           <span className="flex items-center gap-1.5">
             <Aperture className="h-4 w-4" style={{ color: L.color }} /> {L.name} · f/2.8 · 1/125
+            {lens === 'zoom' && <span className="ml-1 rounded-full bg-jeep-blue px-2">{zoom.toFixed(2)}× · scroll</span>}
           </span>
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">

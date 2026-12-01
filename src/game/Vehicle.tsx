@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { buildJeepney } from '@/models/jeepney';
 import { buildBangka, buildCarriageWheel, buildHorseBody, buildHorseLeg, buildKalesaBody } from '@/models/vehicles';
 import type { ModelBuilder } from '@/art/builder';
+import { buildSeatedFigure, DRIVER_LOOK } from '@/models/people';
 import { registerInteractable } from '@/engine/interact';
 import { playerState, teleportPlayer } from '@/engine/playerState';
 import { timeScale } from '@/engine/timeScale';
@@ -54,6 +55,7 @@ const FRONT = { jeepney: 3.6, bangka: 3.3, kalesa: 4.4 };
 /** A kalesa for riding: carriage, wheels and the horse in one static model. */
 function buildRideKalesa(b: ModelBuilder) {
   buildKalesaBody(b);
+  b.at({ pos: [0, 0.73, 0.85] }, () => buildSeatedFigure(b, { ...DRIVER_LOOK, shirt: 0xf4ead2, hat: 'salakot' }, 'reins')); // the cochero
   for (const x of [-0.85, 0.85]) b.at({ pos: [x, 0.5, -0.25] }, () => buildCarriageWheel(b));
   b.at({ pos: [0, 0, 3.0] }, () => {
     buildHorseBody(b);
@@ -78,7 +80,16 @@ function VehicleInner({ def }: { def: RideDef }) {
   const resetKey = useGame((s) => s.resetKey);
   const path = useMemo(() => new Path(def.path), [def]);
   const model = useMemo(() => {
-    const g = meshFrom((b) => (def.model === 'jeepney' ? buildJeepney(b) : def.model === 'kalesa' ? buildRideKalesa(b) : buildBangka(b)));
+    const g = meshFrom((b) => {
+      if (def.model === 'jeepney') {
+        buildJeepney(b);
+        b.at({ pos: [-0.45, 1.11, 1.18] }, () => buildSeatedFigure(b, DRIVER_LOOK, 'wheel')); // the driver
+      } else if (def.model === 'kalesa') buildRideKalesa(b);
+      else {
+        buildBangka(b);
+        b.at({ pos: [0, 0.45, -1.9] }, () => buildSeatedFigure(b, { ...DRIVER_LOOK, shirt: 0x2f6fdb, hat: 'salakot' }, 'paddle')); // the boatman at the stern
+      }
+    });
     g.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
     return g;
   }, [def]);

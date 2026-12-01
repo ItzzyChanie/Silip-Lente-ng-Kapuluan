@@ -16,6 +16,8 @@ import { playerState } from '@/engine/playerState';
 import { timeScale } from '@/engine/timeScale';
 import { activeGround } from '@/terrain/activeGround';
 import { registerSubject } from './subjects';
+import type { ModelBuilder } from '@/art/builder';
+import { buildHangingBarker, buildSeatedFigure, DRIVER_LOOK, lookFor, type SeatPose } from '@/models/people';
 
 export type VehicleKind = 'jeepney' | 'tricycle' | 'car' | 'taxi' | 'bus' | 'pedicab';
 
@@ -37,6 +39,34 @@ const JEEP_SCHEMES: JeepneyColors[] = [
   { body: 0x8a4ac8, accent: PAL.jeepYellow, stripe: 0xffffff },
 ];
 
+/** Moving vehicles always have a driver (and often passengers), baked into the model. */
+export function addOccupants(b: ModelBuilder, kind: VehicleKind, i: number) {
+  const seat = (x: number, y: number, z: number, yaw: number, pose: SeatPose, seed: number, scale = 1) =>
+    b.at({ pos: [x, y, z], rot: [0, yaw, 0], scale }, () => buildSeatedFigure(b, seed === 0 ? DRIVER_LOOK : lookFor(seed), pose));
+  const seed = i * 7 + 3;
+  if (kind === 'jeepney') {
+    seat(-0.45, 1.11, 1.18, 0, 'wheel', i % 3 === 0 ? 0 : seed);
+    const n = 2 + ((i * 5) % 4);
+    for (let k = 0; k < n; k++) {
+      const side = k % 2 ? 1 : -1;
+      seat(side * 0.6, 1.13, 0.2 - Math.floor(k / 2) * 0.9 - (side > 0 ? 0.45 : 0), -side * (Math.PI / 2), 'lap', seed + k + 1, 0.95);
+    }
+    if (i % 3 === 1) b.at({ pos: [0.35, 0.58, -3.35] }, () => buildHangingBarker(b, lookFor(seed + 9))); // barker at the back step
+  } else if (kind === 'tricycle') {
+    seat(0, 0.94, -0.2, 0, 'handlebar', seed);
+    if (i % 2 === 0) seat(0.95, 1.11, -0.05, 0, 'lap', seed + 1, 0.9);
+  } else if (kind === 'bus') {
+    seat(-0.75, 1.05, 4.0, 0, 'wheel', 0);
+    for (let k = 0; k < 4; k++) seat(k % 2 ? 0.75 : -0.75, 1.05, 2.2 - k * 1.6, 0, 'lap', seed + k);
+  } else if (kind === 'pedicab') {
+    seat(-0.35, 0.95, 0.1, 0, 'handlebar', seed, 0.9);
+    if (i % 2) seat(0.4, 0.95, 0.0, 0, 'lap', seed + 2, 0.85);
+  } else {
+    seat(-0.4, 0.42, -0.05, 0, 'wheel', kind === 'taxi' ? 0 : seed, 0.8);
+    if (i % 3 === 1) seat(0.4, 0.42, -0.05, 0, 'lap', seed + 1, 0.8);
+  }
+}
+
 function vehicleModel(kind: VehicleKind, i: number) {
   return meshFrom((b) => {
     if (kind === 'jeepney') buildJeepney(b, JEEP_SCHEMES[i % JEEP_SCHEMES.length]);
@@ -44,6 +74,7 @@ function vehicleModel(kind: VehicleKind, i: number) {
     else if (kind === 'bus') buildBus(b, i);
     else if (kind === 'pedicab') buildPedicab(b, i);
     else buildCar(b, kind === 'taxi' ? 0xffffff : [0xd8453a, 0x3a6ad8, 0xe8e8e8, 0x2a2a30, 0xffc93c][i % 5], kind === 'taxi');
+    addOccupants(b, kind, i);
   });
 }
 

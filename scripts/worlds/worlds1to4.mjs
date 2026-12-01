@@ -153,55 +153,100 @@ export async function intramuros() {
   await finish('intramuros', [-92, 9.6, -136.5]);
 }
 
+/** Stand at a gap's viewpoint (slightly off, so the snap assist has work to do) holding its photo. */
+async function toGapView(id, dx = 0.3, dyaw = 0.04) {
+  await S(([id, dx, dyaw]) => {
+    const g = window.__silip;
+    const v = g.currentLevel().gaps.find((x) => x.id === id).view;
+    g.teleportPlayer({ x: v.pos[0] + dx, y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: v.pos[2] }, v.yaw + dyaw);
+    g.playerState.pitch = v.pitch;
+  }, [id, dx, dyaw]);
+  await sleep(900);
+}
+
 export async function banaue() {
   await start('banaue');
   check((await S(() => window.__silip.photoUI.getState().unlockedLenses.join(','))).includes('panorama'), 'banaue: Wide & Panorama lenses unlocked');
   await shot('banaue-start');
   await lens('standard');
-  await tp([0, 2.3, 13.7], 0, -0.1);
-  await snap();
-  await tp([0, 4.3, 3.6], 0, -0.1);
-  await selectByTag('stairs');
+  // Gap 1: the hanging bridge over the gorge.
+  await tpG(13.4, 122, -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'banaue: picked up the old photo of the hanging bridge');
+  await toGapView('tulay');
   await place();
-  await walk(2500);
-  check(await objDone('main', 'top'), `banaue: climbed the copied stairs to the third terrace (${JSON.stringify(await pos())})`);
-  await lens('wide');
-  await tp([-9, 2.3, 17.5], 0, -0.45);
-  await snap();
-  await tp([-9, 4.3, 7.5], 0, -0.45);
-  await selectByTag('channel');
+  await sleep(600);
+  check(await flagOn('gap:tulay'), 'banaue: hanging bridge restored (gap 1, snap)');
+  // Straight down the middle of the (narrow) bridge.
+  await S(() => { const g = window.__silip; g.teleportPlayer({ x: 10, y: g.groundAt(10, 116) + 0.4, z: 116 }, 0); g.playerState.pitch = 0; });
+  await sleep(600);
+  await walkUntil(() => window.__silip.playerState.position.z < 84, 14000);
+  let p = await pos();
+  check(p.z < 85 && p.y > -1, `banaue: crossed the gorge on the hanging bridge (${JSON.stringify(p)})`);
+  // Climb the terraces by the stone stairway up to the landslide.
+  const notch = await S(() => { const L = window.__silip.currentLevel(); const gp = L.gaps.find((x) => x.id === 'palayan'); return { z0: gp.box.min[2], z1: gp.box.max[2], floor: gp.box.min[1], viewZ: gp.view.pos[2] }; });
+  await S((n) => (window.__notch = n), notch);
+  await tpG(0, 86, 0, 0);
+  await walkUntil(() => window.__silip.playerState.position.z < window.__notch.z1 + 2, 30000);
+  p = await pos();
+  check(p.y > notch.floor - 0.8 && p.z < notch.z1 + 3.5, `banaue: climbed the stairway flights up to the landslide (${JSON.stringify(p)}, floor ${notch.floor.toFixed(2)})`);
+  await walk(1500);
+  check((await pos()).z > notch.z0, 'banaue: the landslide blocks the way up');
+  // Gap 2: the two terraces the landslide took (Aling Pining's photo).
+  await S(([z, y]) => { const g = window.__silip; g.teleportPlayer({ x: 4.4, y: y + 0.4, z }, -Math.PI / 2); g.playerState.pitch = -0.05; }, [notch.viewZ - 1.6, notch.floor]);
+  await sleep(800);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', "banaue: picked up Aling Pining's photo of the terraces");
+  await toGapView('palayan');
   await place();
-  check(await objDone('main', 'channel'), 'banaue: irrigation channel fixed (Wide lens)');
-  await shot('banaue-channel');
-  await tp([-14, 0.3, 38], 0, -0.15);
-  await snap();
-  check(await objDone('malawak', 'w'), 'banaue: Malawak challenge (carabao with Wide)');
-  await selectByTag('carabao');
-  await tp([-8, 0.3, 38.2], 0, 0);
+  await sleep(600);
+  check(await flagOn('gap:palayan'), 'banaue: the torn-out terraces restored (gap 2, snap)');
+  await S(([z, y]) => { const g = window.__silip; g.teleportPlayer({ x: 0, y: y + 0.4, z }, 0); g.playerState.pitch = 0; }, [notch.viewZ, notch.floor]);
+  await sleep(600);
+  await walkUntil(() => window.__silip.playerState.position.z < -57, 40000);
+  p = await pos();
+  check(p.z < -56 && p.y > 40, `banaue: climbed all the way to the top terrace (${JSON.stringify(p)})`);
+  // The elder + gap 3: the irrigation channel's ledge up the cliff.
+  const topY = p.y;
+  await S(([y]) => { const g = window.__silip; g.teleportPlayer({ x: -17.6, y: y + 0.3, z: -60 }, Math.PI / 2); g.playerState.pitch = 0; }, [topY]);
+  await sleep(800);
   await talkThrough();
-  check(await objDone('main', 'carabao'), 'banaue: showed Mang Ambo the carabao photo');
-  await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
-  await lens('panorama');
-  await tp([0, 0.3, 30], 0, 0.05);
-  await snap();
-  check(await objDone('panorama', 'p'), 'banaue: Panoramiko challenge');
-  await lens('standard');
-  await tp([45, 0.3, 29.2], 0, -0.3);
-  await snap();
-  // Walk west along the third terrace to its end, then bridge the gap.
-  await tp([0, 6.3, -7], Math.PI / 2, 0);
-  await walk(6300);
-  const end = await pos();
-  check(end.x < -25 && end.y > 5.8, `banaue: walked along the third terrace to its west end (${JSON.stringify(end)})`);
-  await tp([-28.8, 6.3, -7], Math.PI / 2, -0.3);
-  await selectByTag('bridge');
+  check(await objDone('main', 'apo'), 'banaue: talked to Apo Dulnuan');
+  await S(([y]) => { const g = window.__silip; g.teleportPlayer({ x: -17.6, y: y + 0.3, z: -58 }, -Math.PI / 2); g.playerState.pitch = -0.05; }, [topY]);
+  await sleep(800);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'banaue: picked up the old photo of the channel');
+  await toGapView('patubig', 0, 0.03);
   await place();
-  await S(() => (window.__silip.playerState.pitch = 0));
-  await walk(5500);
-  const p = await pos();
-  check(p.x < -50 && p.y > 5.8, `banaue: crossed the gorge on the hanging bridge (${JSON.stringify(p)})`);
-  await shot('banaue-gorge');
-  await finish('banaue', [-69, 6.5, 4], Math.PI / 2);
+  await sleep(600);
+  check(await flagOn('gap:patubig'), 'banaue: irrigation channel ledge restored (gap 3, snap)');
+  await S(() => { const g = window.__silip; const v = g.currentLevel().gaps.find((x) => x.id === 'patubig').view; g.teleportPlayer({ x: v.pos[0], y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: v.pos[2] }, -Math.PI / 2); g.playerState.pitch = 0; });
+  await sleep(600);
+  await walkUntil(() => window.__silip.playerState.position.x > 46, 30000);
+  p = await pos();
+  check(p.y > topY + 12, `banaue: walked the channel ledge up the cliff to the village (${JSON.stringify(p)})`);
+  await shot('banaue-village');
+  // Challenges + side missions.
+  await lens('panorama');
+  await S(() => { const g = window.__silip; g.teleportPlayer({ x: -10, y: g.groundAt(-10, -74) + 0.4, z: -74 }, Math.PI); g.playerState.pitch = -0.35; });
+  await sleep(900);
+  await snap();
+  check(await objDone('panorama', 'p'), 'banaue: Panoramiko challenge (terraces with the Panorama lens)');
+  await lens('standard');
+  await S(([y]) => { const g = window.__silip; g.teleportPlayer({ x: -52, y: y + 0.3, z: -57 }, 0); g.playerState.pitch = 0.35; }, [topY]);
+  await sleep(900);
+  await snap();
+  check(await objDone('talon', 't'), 'banaue: photographed the waterfall');
+  for (const [x, z, yaw] of [[-12, 64, Math.PI], [30, -2, Math.PI], [-22, -46, Math.PI]]) {
+    await S(([x, z, yaw]) => { const g = window.__silip; g.teleportPlayer({ x, y: g.groundAt(x, z) + 0.4, z }, yaw); g.playerState.pitch = -0.55; }, [x, z, yaw]);
+    await sleep(900);
+    await snap();
+  }
+  check(await objDone('bulul', 'tatlo'), 'banaue: photographed the three bulul (side mission)');
+  await finish('banaue', [30, 59, -84]);
 }
 
 export async function bohol() {

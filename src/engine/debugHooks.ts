@@ -48,6 +48,7 @@ export function installDebugHooks() {
     /** Ground height of the current level at (x, z). */
     groundAt: (x: number, z: number) => activeGround(x, z, 0),
     validate: () => validateLevel(getLevel(useGame.getState().levelId)),
+    currentLevel: () => getLevel(useGame.getState().levelId),
     floating: () => floatingPieces(),
     levelFlags: useLevelFlags,
     timeScale,

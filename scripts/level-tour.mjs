@@ -56,6 +56,16 @@ SPOTS.vigan = [
   ['mansion', 74, 10, -Math.PI / 2, 0.1, 'first'],
 ];
 
+SPOTS.banaue = [
+  ['spawn', 8, 140, 0, 0.05, 'first'],
+  ['gap-tulay', 10, 124, 0, -0.1, 'first'],
+  ['terraces-up', 2, 70, 0, 0.25, 'first'],
+  ['terraces-side', 40, 40, Math.PI / 2, 0.1, 'first'],
+  ['top-tier', -30, -60, -Math.PI / 2, 0.15, 'first'],
+  ['village', -10, -76, Math.PI, -0.25, 'first'],
+  ['gorge', -40, 118, 0, -0.4, 'first'],
+];
+
 const level = process.argv[2] ?? 'lobby';
 const spots = SPOTS[level];
 mkdirSync('test-shots', { recursive: true });

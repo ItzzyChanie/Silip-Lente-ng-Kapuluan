@@ -116,6 +116,28 @@ export const DIALOGUES: Record<string, DialogueScript> = {
       { id: 'b', speaker: 'Mang Pedring', color: '#8a5a3a', text: 'Puwede mo bang kunan ng litrato ang pugon at ang mga burnay? Ipakita mo sa akin ang litrato ng mga burnay, gusto kong itago!' },
     ],
   },
+  'ambo-banaue': {
+    id: 'ambo-banaue',
+    nodes: [
+      { id: 'a', speaker: 'Mang Ambo', color: '#7cc04b', text: 'Magandang araw, iho! Gumuho ang hanging bridge noong bagyo, kaya hindi kami makatawid sa palayan.' },
+      { id: 'b', speaker: 'Mang Ambo', color: '#7cc04b', text: 'May lumang litrato ng tulay si Manong Lito sa stand niya. At kung makunan mo ang kalabaw kong si Bantay, ipakita mo sa akin!' },
+    ],
+  },
+  'pining-palayan': {
+    id: 'pining-palayan',
+    nodes: [
+      { id: 'a', speaker: 'Aling Pining', color: '#c8553d', text: 'Naku! Gumuho ang dalawang palayan at ang hagdan sa landslide. Hindi na tayo makaakyat!' },
+      { id: 'b', speaker: 'Aling Pining', color: '#c8553d', text: 'Pero may lumang litrato ako ng palayan bago gumuho, nandiyan sa stand. Tumayo ka sa harap ng guho at ilagay ito!' },
+    ],
+  },
+  'apo-patubig': {
+    id: 'apo-patubig',
+    nodes: [
+      { id: 'a', speaker: 'Apo Dulnuan', color: '#c9362e', text: 'Mabuhay, apo. Nakarating ka sa pinakamataas na palayan. Ang patubig na ito ang nagdadala ng tubig mula sa bundok.' },
+      { id: 'b', speaker: 'Apo Dulnuan', color: '#c9362e', text: 'Pero nasira ang isang bahagi ng daluyan sa gilid ng bangin, kaya hindi na rin madaanan papuntang nayon at portal.' },
+      { id: 'c', speaker: 'Apo Dulnuan', color: '#c9362e', text: 'Heto ang lumang litrato ng patubig, nasa stand. Maglakad sa daluyan hanggang sa sira, humarap sa unahan at ilagay.' },
+    ],
+  },
   tess: {
     id: 'tess',
     nodes: [

@@ -215,7 +215,15 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   3 gaps: Lola's 1958 photo of the kalesa bridge (Lumang Litrato lens), the stretch of Calle Crisologo the
   Tikbalang tore out (over a void), the middle of the Bantay stairway (postcard) — then the portal on the hill.
   Side missions: Ang Burnay ni Mang Pedring, Mga Pamana ng Vigan. Challenges: Paseo en Kalesa (ride),
-  St. Paul Cathedral, Kolektor, Matipid. Tricycles, kalesas, tourists, vendors, pigeons, goats, egrets. · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
+  St. Paul Cathedral, Kolektor, Matipid. Tricycles, kalesas, tourists, vendors, pigeons, goats, egrets.
+- ✅ **World 2: Banaue Rice Terraces** — rebuilt from scratch (`src/levels/banaue/`): real terraces carved along
+  the mountain's contours (2.6 m stone risers you can't climb or jump; stone stairways at every riser are the
+  way up), a deep swimmable gorge river with sheer walls, an Ifugao ridge village of bale houses with the Banaue
+  Viewpoint and a waterfall down the cliff band, bulul guardians, pines. Main progression through 3 gaps: the
+  hanging bridge across the gorge, the two terraces a landslide tore out (the old stairway now ends in the air),
+  the irrigation channel's ledge up the cliff (verticality). Side missions: Ang Kalabaw ni Mang Ambo, Ang mga
+  Bulul. Challenges: Panoramiko, Malawak na Kuha, Ang Talon, Matipid.
+- ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
 
 ## Fix & Polish round 1 (playtest feedback) 🔄
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
@@ -235,7 +243,7 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Lobby: river as one continuous ribbon (rapids foam), thin volcano smoke + crater glow, establishment labels
 - ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
 - ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
-- ⬜ Gap-based main progression (3–5 gaps) for Vigan, Banaue, Bohol, Mayon, Underground, Boracay, Manila
+- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue · ⬜ Bohol, Mayon, Underground, Boracay, Manila
   (planned with each world's rebuild in the enhancement pass)
 
 ## Phase 9: Extras ⬜

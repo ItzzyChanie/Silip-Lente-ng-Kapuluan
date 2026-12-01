@@ -66,6 +66,15 @@ SPOTS.banaue = [
   ['gorge', -40, 118, 0, -0.4, 'first'],
 ];
 
+SPOTS.manila = [
+  ['spawn', -116, 23, -Math.PI / 2, 0.02, 'first', 4.6],
+  ['esp-gap', -70, 23, -Math.PI / 2, -0.1, 'first', 4.6],
+  ['terminal', 0, 56, 0, -0.05, 'first'],
+  ['jones-gap', 0, 14, 0, -0.2, 'first', 7],
+  ['lrt-gap', 24, -97, Math.PI, -0.05, 'first', 7.4],
+  ['plaza', 0, -124, 0, 0.1, 'first'],
+  ['museum-gap', 0, -146, 0, 0.15, 'first'],
+];
 SPOTS.boracay = [
   ['spawn', 84, 60, Math.PI / 2 + 0.6, 0.05, 'first'],
   ['deck-gap', 43.5, -28, Math.PI / 2, -0.1, 'first', 4.8],

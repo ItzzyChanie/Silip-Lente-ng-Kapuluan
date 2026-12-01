@@ -250,7 +250,13 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   waves washed out (after the sunset postcard's low tide), the plank bridge over the gully on the viewpoint trail —
   plus the mirrored tower-stairs climb up Willy's Rock, where the trail's old photo is kept. Side mission: Ang mga
   Paraw ni Lolo Ben. Challenges: Matipid, Kolektor, Habol sa Sunset.
-- ⬜ Manila
+- ✅ **World 8: Manila (finale)** — rebuilt (`src/levels/manila/`): the Pasig between stone quay walls, the
+  Esplanade promenade below the street, Binondo-like blocks and the jeepney terminal on the north bank, Jones Bridge,
+  the south avenue under a light-rail viaduct with its station, Plaza Liwanag and the city museum (portico, grand
+  staircase), city traffic loops and a skyline. Main progression through 3 gaps: the collapsed Esplanade section,
+  Jones Bridge's middle span (placed from Mang Kanor's jeep with an old postcard; a free road photo also works), the
+  museum's entrance staircase — plus the barricade carve and the Arko + parol Double Exposure finale. Side mission:
+  Ang Tren (the viaduct's missing segment, a 4th gap). Challenges: Matipid, Walang Tulong, Rush Hour.
 
 ## Fix & Polish round 1 (playtest feedback) 🔄
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
@@ -270,7 +276,7 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Lobby: river as one continuous ribbon (rapids foam), thin volcano smoke + crater glow, establishment labels
 - ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
 - ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
-- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol, Mayon, Underground, Boracay · ⬜ Manila
+- ✅ Gap-based main progression (3–5 gaps): Intramuros, Vigan, Banaue, Bohol, Mayon, Underground, Boracay, Manila
   (planned with each world's rebuild in the enhancement pass)
 
 ## Phase 9: Extras ⬜

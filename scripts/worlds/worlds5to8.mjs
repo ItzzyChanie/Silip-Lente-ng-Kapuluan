@@ -323,21 +323,45 @@ export async function manila() {
   check((await S(() => window.__silip.photoUI.getState().lens)) === 'double', 'manila: Double Exposure lens unlocked and equipped');
   await shot('manila-start');
   await lens('standard');
-  await tp([0, 0.3, 59], 0, 0);
+  const poster = (id) => S((id) => window.__silip.currentLevel().posters.find((q) => q.id === id).position, id);
+  // Gap 1: the Pasig Esplanade.
+  let pp = await poster('mnl-esplanade');
+  await tp([pp[0], pp[1] - 1.75 + 0.3, pp[2] - 1.7], Math.PI, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'manila: picked up the old photo of the Esplanade');
+  await toGapView('esplanade');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:esplanade'), 'manila: Pasig Esplanade restored (gap 1, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.x > -44, 12000);
+  let p = await pos();
+  check(p.x > -46 && p.y > -2.6, `manila: walked the Esplanade past the restored section (${JSON.stringify(p)})`);
+  await tp([-16, -2.1, 23], -Math.PI / 2, 0);
+  await walkUntil(() => window.__silip.playerState.position.y > -0.2 && window.__silip.playerState.position.x > -6, 8000);
+  p = await pos();
+  check(p.y > -0.2, `manila: climbed the Esplanade stairs up to the street (${JSON.stringify(p)})`);
+  // Jones Bridge's postcard at the terminal, then Mang Kanor's jeep.
+  pp = await poster('mnl-jones');
+  await tp([pp[0] - 1.6, 0.3, pp[2]], -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'manila: picked up the postcard of Jones Bridge');
+  await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
+  await tp([0, 0.3, 49], 0, 0);
   await tap('KeyE');
   await sleep(1500);
   check(await objDone('main', 'board'), "manila: boarded Mang Kanor's jeepney");
-  await waitFor(() => window.__silip.playerState.position.z < 10.5, null, 20000);
+  await waitFor(() => window.__silip.playerState.position.z < 14.5, null, 20000);
   await sleep(1500);
-  await look(Math.PI, -0.25); // look back down the road
-  await snap();
-  await look(0, -0.25);
-  await selectLast();
+  await look(0, -0.2);
+  await selectByTag('jones_bridge');
   await place();
   await sleep(1000);
-  check(await objDone('main', 'bridge'), 'manila: placed the road over the Pasig while riding and the jeep rolls on');
+  check((await objDone('main', 'bridge')) && (await flagOn('gap:jones')), 'manila: placed the Jones Bridge postcard from the jeep (gap 2, snap) and the jeep rolls on');
   await shot('manila-bridge');
-  await waitFor(() => window.__silip.playerState.position.z < -56, null, 30000);
+  await waitFor(() => window.__silip.playerState.position.z < -70, null, 30000);
   await sleep(1500);
   await look(0, 1.25); // nothing but sky
   await snap();
@@ -349,7 +373,32 @@ export async function manila() {
   await waitFor(() => window.__silip.levelFlags.getState().flags.includes('ride_done'), null, 40000);
   await sleep(800);
   check(await objDone('main', 'arrive'), `manila: arrived at Plaza Liwanag (${JSON.stringify(await pos())})`);
-  await tp([6, 0.3, -104.2], 0, -0.05);
+  // Side: the light-rail segment.
+  pp = await poster('mnl-lrt');
+  await tp([pp[0] - 1.6, pp[1] - 1.75 + 0.3, pp[2]], -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'manila: picked up the light-rail photo');
+  await toGapView('lrt', 0.2, 0.02);
+  await place();
+  await sleep(600);
+  check(await objDone('tren', 'riles'), 'manila: light-rail segment restored (side gap, snap)');
+  // Gap 3: the museum's entrance staircase.
+  pp = await poster('mnl-museo');
+  await tp([pp[0], 0.3, pp[2] + 1.7], 0, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'manila: picked up the old photo of the museum stairs');
+  await toGapView('museo');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:museo'), 'manila: museum staircase restored (gap 3, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.y > 4.9, 10000);
+  p = await pos();
+  check(p.y > 4.9, `manila: climbed the museum stairs to the entrance (${JSON.stringify(p)})`);
+  pp = await poster('lola-arko');
+  await tp([pp[0], pp[1] - 1.75 + 0.3, pp[2] + 1.7], 0, -0.05);
   await tap('KeyE');
   await sleep(1000);
   // Regression: posters used to vanish when a poster level followed another (Boracay → Manila).
@@ -357,7 +406,7 @@ export async function manila() {
   check(gotLola, "manila: picked up Lola's photo of the Arko");
   if (!gotLola) throw new Error("Lola's photo missing");
   await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
-  await tp([-14, 0.3, -104], 0, 0.25);
+  await tp([-14, 0.3, -122], 0, 0.25);
   await snap();
   await lens('double');
   await S(() => { const i = window.__silip.photoUI.getState().slots.findIndex((m) => m.source === 'lola'); window.__silip.photoUI.setState({ selected: i, mode: 'hold' }); });
@@ -365,13 +414,14 @@ export async function manila() {
   await tap('Mouse0');
   await sleep(600);
   check(!!(await S(() => window.__silip.photoUI.getState().doubleFirst)), "manila: Lola's photo set as the first exposure");
-  await tp([0, 0.3, -108], 0, 0.05);
+  await tp([0, 0.3, -126], 0, 0.05);
   await selectByTag('parol');
   await place();
   await sleep(800);
   check(await objDone('main', 'spirit'), 'manila: Double Exposure: the Arko and the parol together freed the last spirit');
   await shot('manila-spirit');
-  await tp([0, 0.5, -129.5], 0, 0, 2500);
+  const goal = await S(() => window.__silip.currentLevel().goal.pos);
+  await tp([goal[0], goal[1] + 0.3, goal[2]], 0, 0, 2500);
   const res = await S(() => window.__silip.game.getState().result);
   check(!!res?.ending && res.storyPage === 'manila', `manila: finale complete, ending unlocked (stars ${res?.stars})`);
   const sv = await S(() => { const s = window.__silip.save.getState(); return s.slots[s.active]; });

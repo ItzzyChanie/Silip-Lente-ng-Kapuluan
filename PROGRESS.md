@@ -237,7 +237,13 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   through 3 gaps: the bridge the lahar swept away, the road to Cagsawa the lava buried, the collapsed middle of
   the church stairway — plus "Tabi-tabi po" before photographing the belfry for Lola Iska (delivered at the
   church). Side mission: Si Bantay (Nonoy's dog). Challenges: Magalang, Matipid, Kidlat sa Bulkan.
-- ⬜ Underground River · ⬜ Boracay · ⬜ Manila
+- ✅ **World 6: Underground River** — rebuilt (`src/levels/underground/`): Sabang town on the coast, the river
+  mouth (strong current), a swimmable mangrove swamp under a karst shelf, a jungle trail (monkeys, monitor lizards,
+  ranger station) down to the lagoon at the foot of the karst massif, then the cave (bangka ride, balete chamber).
+  Main progression through 3 gaps: the Sabang pier, the elevated mangrove boardwalk up the shelf, the cave
+  footbridge over a new fissure in the chamber — plus the Flash-lit ride, the Diwata stones and the Kapre's
+  fireflies. Side mission: Mga Hayop ng Gubat (Ranger Joy). Challenges: Matipid, Kolektor, Mabilis na Bangkero.
+- ⬜ Boracay · ⬜ Manila
 
 ## Fix & Polish round 1 (playtest feedback) 🔄
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
@@ -257,7 +263,7 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Lobby: river as one continuous ribbon (rapids foam), thin volcano smoke + crater glow, establishment labels
 - ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
 - ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
-- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol, Mayon · ⬜, Underground, Boracay, Manila
+- 🟡 Gap-based main progression (3–5 gaps): ✅ Intramuros, Vigan, Banaue, Bohol, Mayon, Underground ·, Underground, Boracay, Manila
   (planned with each world's rebuild in the enhancement pass)
 
 ## Phase 9: Extras ⬜

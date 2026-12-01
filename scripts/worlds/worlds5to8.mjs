@@ -41,8 +41,8 @@ async function toGapView(id, dx = 0.3, dyaw = 0.04) {
   await sleep(900);
 }
 const pickPoster = async (id, label) => {
-  const [x, , z] = await S((id) => window.__silip.currentLevel().posters.find((q) => q.id === id).position, id);
-  await tpG(x - 1.6, z, -Math.PI / 2, -0.05);
+  const [x, y, z] = await S((id) => window.__silip.currentLevel().posters.find((q) => q.id === id).position, id);
+  await tp([x - 1.6, y - 1.85 + 0.3, z], -Math.PI / 2, -0.05);
   await tap('KeyE');
   await sleep(900);
   check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', `${label}`);
@@ -129,13 +129,42 @@ export async function underground() {
   await start('underground');
   check((await S(() => window.__silip.photoUI.getState().lens)) === 'flash', 'underground: Flash lens unlocked and equipped');
   await shot('underground-start');
-  await tp([0, 0.3, 40], 0, 1.0);
-  await snap(); // a daylight Flash photo of the sky
-  await tp([0, 0.3, 25.5], 0, 0);
+  // The river mouth's current sweeps swimmers back.
+  await tp([-30, -0.9, 130], 0, 0, 1800);
+  let p = await pos();
+  check(p.y > 0 && (p.z < 121 || p.z > 140), `underground: the strong current sends you back to safe ground (${JSON.stringify(p)})`);
+  // Gap 1: the Sabang pier.
+  await pickPoster('ug-pier', 'underground: picked up the old photo of the pier');
+  await toGapView('pier');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:pier'), 'underground: Sabang pier restored (gap 1, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < 117, 12000);
+  p = await pos();
+  check(p.z < 118 && p.y > 0.5, `underground: crossed the river mouth on the pier (${JSON.stringify(p)})`);
+  // Gap 2: the mangrove boardwalk up to the karst shelf.
+  await pickPoster('ug-boardwalk', 'underground: picked up the postcard of the boardwalk');
+  await toGapView('boardwalk');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:boardwalk'), 'underground: mangrove boardwalk restored (gap 2, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < 90, 16000);
+  p = await pos();
+  check(p.z < 91 && p.y > 4, `underground: climbed the boardwalk stairs onto the jungle shelf (${JSON.stringify(p)})`);
+  // The mangrove swamp is swimmable (no respawn).
+  await tp([-40, 0.2, 102], 0, 0, 1800);
+  p = await pos();
+  check(Math.abs(p.z - 102) < 3 && p.y > -1.5 && p.y < 1, `underground: the mangrove swamp is swimmable (${JSON.stringify(p)})`);
+  // The lagoon: a daylight Flash photo, then Mang Islaw's bangka.
+  await tpG(0, 50, 0, 1.0);
+  await snap();
+  await tp([0, 0.5, 39.3], 0, 0);
   await tap('KeyE');
   await sleep(1500);
   check(await objDone('main', 'board'), "underground: boarded Mang Islaw's bangka");
-  await waitFor(() => window.__silip.playerState.position.z < 11.5, null, 20000);
+  await waitFor(() => window.__silip.playerState.position.z < 12.5, null, 25000);
   await sleep(1500);
   const stopped = (await pos()).z;
   await sleep(1000);
@@ -150,10 +179,20 @@ export async function underground() {
   await waitFor(() => window.__silip.levelFlags.getState().flags.includes('ride_done'), null, 60000);
   await sleep(1000);
   check(await objDone('main', 'arrive'), `underground: arrived in the balete chamber (${JSON.stringify(await pos())})`);
+  // Gap 3: the footbridge over the fissure.
+  await pickPoster('ug-tulay', 'underground: picked up the old photo of the cave footbridge');
+  await toGapView('tulay', 0.2, 0.03);
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:tulay'), 'underground: cave footbridge restored (gap 3, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < -86, 8000);
+  p = await pos();
+  check(p.z < -85 && p.y > -0.3, `underground: crossed the fissure on the footbridge (${JSON.stringify(p)})`);
   await tp([5.5, 0.3, -88.5], -0.64, 0);
   await talkThrough();
   check(await objDone('main', 'talk'), 'underground: talked to the Kapre');
-  await tp([-12, 0.3, -80], 0, 1.0);
+  await tp([-12, 0.3, -92], 0, 1.0);
   await snap(); // Flash photo in the sunbeam
   await tp([-19.4, 0.3, -86], Math.PI / 2, 0);
   await selectLast();
@@ -161,8 +200,8 @@ export async function underground() {
   await sleep(1200);
   await shot('underground-diwata');
   await walk(5200);
-  const g = await pos();
-  check(g.x < -38 && g.y > -0.2, `underground: crossed the pool on the Diwata stones (${JSON.stringify(g)})`);
+  const gp = await pos();
+  check(gp.x < -38 && gp.y > -0.2, `underground: crossed the pool on the Diwata stones (${JSON.stringify(gp)})`);
   await lens('standard');
   await tp([-41, 0.3, -84], Math.PI / 2, -0.15);
   await snap();

@@ -107,11 +107,17 @@ const failed = await S(() => window.__silip.missions.getState().missions.find((m
 check(failed === true, 'timed challenge fails cleanly when time runs out');
 await page.screenshot({ path: 'test-shots/x-04-timer-failed.png' });
 
-// Back to the plaza: no missions in the hub.
+// Back to the plaza: a new player gets only the first-steps tutorial; once done, the hub has no missions.
 await S(() => window.__silip.game.getState().startLevel('lobby'));
 await page.waitForFunction(() => window.__silip.game.getState().screen === 'game', null, { timeout: 20000 });
 await sleep(600);
-check((await S(() => window.__silip.missions.getState().missions.length)) === 0, 'hub has no missions');
+const hubMissions = await S(() => window.__silip.missions.getState().missions.map((m) => m.title));
+check(hubMissions.length <= 1 && (hubMissions.length === 0 || hubMissions[0].includes('Unang Hakbang')), `hub only has the first-steps tutorial (${JSON.stringify(hubMissions)})`);
+await S(() => window.__silip.save.getState().update((s) => ({ stats: { ...s.stats, lobbyTour: 1 } })));
+await S(() => window.__silip.game.getState().startLevel('lobby'));
+await page.waitForFunction(() => window.__silip.game.getState().screen === 'game', null, { timeout: 20000 });
+await sleep(600);
+check((await S(() => window.__silip.missions.getState().missions.length)) === 0, 'after the tutorial the hub has no missions');
 console.log(`console errors: ${errors.length}`);
 errors.slice(0, 10).forEach((e) => console.log('  ERR', e.slice(0, 300)));
 await browser.close();

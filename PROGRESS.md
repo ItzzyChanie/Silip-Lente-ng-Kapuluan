@@ -209,5 +209,26 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   hollow gable on the landmarks replaced with solid pediments.
 - ⬜ Vigan · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
 
+## Fix & Polish round 1 (playtest feedback) 🔄
+- ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
+  beacon + screen-edge arrow + distance, placement-slot labels, photo-target labels, map (M) with fast travel,
+  Gabay guide book (H), welcome card with in-engine landmark previews + entry banner, tiered hints (T) with a
+  90 s "stuck" offer, How to Play pages (title + main menu), lobby first-steps tutorial mission
+- ✅ NPC talk is condition-based (before / during / after a task, one-time rewards, ✓ markers)
+- ✅ Missing Object Slots: the fountain is placed whole, alone, grounded on the pedestal
+- ✅ Gaps (Puwang) with alignment assist + snap; Intramuros: Puerta Real bridge + new Fort Santiago moat bridge
+- ✅ Swimming (moats, rivers, sea), climb-out steps, underwater tint + muffled sound, safe-ground respawn,
+  pause → Bumalik sa Checkpoint; puzzle waters (Boracay tide, Underground river, Manila Pasig) are currents
+- ✅ Every moving vehicle has a driver (jeepney passengers + barker, tricycles, pedicabs, cars, buses, kalesa, bangka)
+- ✅ Path validator: no route/NPC path/ride crosses a building (all levels fixed); traffic brakes for pedestrians
+- ✅ Closed roofs everywhere (gable walls, ridge cap, fascia), Model Viewer (?viewer), floating-object check
+- ✅ Liwanag Portal: locked (grey, shows what's missing) / open (gold + light beam)
+- ✅ Time & weather: HUD clock, Auto cycle or locked period, fog/rain, announcements, Lola's Orasan
+- ✅ Lobby: river as one continuous ribbon (rapids foam), thin volcano smoke + crater glow, establishment labels
+- ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
+- ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
+- ⬜ Gap-based main progression (3–5 gaps) for Vigan, Banaue, Bohol, Mayon, Underground, Boracay, Manila
+  (planned with each world's rebuild in the enhancement pass)
+
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

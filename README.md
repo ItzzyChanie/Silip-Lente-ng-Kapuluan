@@ -60,10 +60,23 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **E** | Interact / talk (in dialogue: E / Space / Click to continue, 1–3 to choose) |
 | **Tab** | Mission log |
 | **G (hold)** | Emote wheel: flick the mouse toward an emote, release |
-| **H** | Ask Tarsi for a hint |
+| **T** | Ask Tarsi for a hint (1: where, 2: what, 3: how) |
+| **H** | Gabay guide book: welcome, controls, goals, landmarks |
+| **M** | Map: places, you, the current objective, fast travel to visited viewpoints |
+| **Space (swimming)** | Swim up / climb out at a low edge |
+| **Ctrl or C (swimming)** | Dive a little |
 | **F** | Photo mode |
 | **Esc** | Pause / free the mouse |
 | **`** (backtick, left of 1) | Developer panel (lighting, graphics presets, physics debug) |
+| **F3** *(dev)* | Debug overlay: colliders, water volumes, gaps, routes/paths, registry places |
+| **F8** *(dev)* | Bug report: downloads a screenshot + position + mission state |
+
+### Finding your way
+- Every place has a big floating name (Settings → Gabay & Oras: Always / Nearby / Off, text size, colorblind markers).
+- The current objective has a pillar of light, an arrow at the screen edge with the distance, and a 📍 line in the tracker.
+- Missing parts of a world (*puwang*) glow purple. Find their old photo, hold it, stand on the green ring: when the
+  frame turns green, click — it snaps into place.
+- "Paano Maglaro" (How to Play) is on the title screen and main menu.
 
 ### Lenses (press C to switch)
 - **Wide / Panorama**: capture bigger areas or long strips. **Zoom**: scroll while aiming; placed photos grow or shrink.
@@ -123,9 +136,13 @@ npm run test:menu  # menus + saving: new game, pause, settings, level complete, 
 npm run test:missions # missions, challenges, stars, rewards, achievements
 npm run test:shop     # store, studio, skill tree and their effects in game
 npm run test:lobby    # Plaza Silip: real walking on the terrain (stairs, tower, bridge), water, edges
+npm run test:swim     # swimming in the moat, climbing out, falling out of the world → last safe ground
 npm run test:worlds   # plays all 8 worlds' solutions + the ending on Batikan (8 film, no hints)
                       # one world / another difficulty: node scripts/world-test.mjs vigan chill
 npm run typecheck # checks the TypeScript code for mistakes
+node scripts/validate-levels.mjs   # no route/NPC path/ride runs into a building; nothing floats
+node scripts/model-viewer-shots.mjs # every model from 3 angles (open http://localhost:5173/?viewer to inspect)
+node scripts/guide-check.mjs lobby  # welcome card, map and Gabay screenshots for a level
 ```
 
 ## 7. Deploying for free *(filled in fully in the final phase)*

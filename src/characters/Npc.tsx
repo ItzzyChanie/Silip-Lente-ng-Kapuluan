@@ -28,6 +28,7 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
   const rig = useMemo(() => {
     const r = new BlockyRig(def.outfit);
     r.root.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
+    r.root.scale.setScalar(def.scale ?? 1);
     return r;
   }, [def]);
   const body = useRef<RapierRigidBody>(null);
@@ -58,7 +59,7 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
     return registerInteractable({
       id: `npc:${def.id}`,
       position: ipos,
-      radius: 3.4,
+      radius: 3.4 * Math.max(1, (def.scale ?? 1) * 0.8), // giants (the Kapre) can be talked to from further away
       prompt: def.interact.prompt,
       onInteract: () => {
         const s = st.current;

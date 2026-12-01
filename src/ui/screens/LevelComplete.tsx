@@ -1,6 +1,7 @@
 /** Level Complete: stars pop in, time & photos used, rewards count up. */
 import { animate, motion } from 'framer-motion';
-import { Camera, Coins, RotateCcw, Sparkles, Star, Timer, ArrowRight } from 'lucide-react';
+import { BookOpen, Camera, Coins, RotateCcw, Sparkles, Star, Timer, ArrowRight } from 'lucide-react';
+import { pageFor } from '@/game/story';
 import { useEffect, useState } from 'react';
 import { formatTime } from '@/engine/levelClock';
 import { useGame } from '@/store/gameStore';
@@ -33,6 +34,7 @@ export function LevelComplete() {
     return () => ts.forEach(clearTimeout);
   }, [result]);
   if (!result) return null;
+  const page = result.storyPage ? pageFor(result.storyPage) : undefined;
   const level = getLevel(result.levelId);
 
   return (
@@ -79,9 +81,22 @@ export function LevelComplete() {
             ))}
           </div>
         )}
+        {page && (
+          <motion.div className="mt-2 rounded-2xl border-4 border-narra/40 bg-[#fff6e0] p-3" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.8 }}>
+            <p className="flex items-center gap-1 font-display text-sm font-extrabold text-narra">
+              <BookOpen className="h-4 w-4" /> Bagong pahina ng album · {page.title}
+            </p>
+            <p className="text-xs font-bold text-jeep-blue">Napalaya: {page.spirit}</p>
+            <p className="mt-0.5 text-xs italic leading-snug">{page.text}</p>
+          </motion.div>
+        )}
         <p className="mt-1 text-center text-xs opacity-70">{STR.complete.starRules()}</p>
         <div className="mt-4 flex flex-col gap-2">
-          <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint={STR.lobby.backToPlaza} onClick={backToPlaza} />
+          {result.ending ? (
+            <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint="Ang wakas ng kuwento..." onClick={() => useGame.getState().go('ending')} />
+          ) : (
+            <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint={STR.lobby.backToPlaza} onClick={backToPlaza} />
+          )}
           <MenuButton
             icon={<RotateCcw className="h-6 w-6" />}
             label={STR.complete.retry}

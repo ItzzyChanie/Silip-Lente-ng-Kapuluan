@@ -136,6 +136,27 @@ Legend: ✅ done · 🟡 partial · ⬜ not started
 - ✅ 4 new achievements (first purchase, new outfit, first skill, all skills)
 - ✅ Fixed: delayed toasts ("Nasaan si Tarsi?", film roll) could leak into the next level
 - ✅ Tests: `npm run test:shop` (buying, equipping, studio, skill tree, every skill and cosmetic effect)
-## Phase 8: Worlds 5–8 + lenses + ending ⬜
+## Phase 8: Worlds 5–8 + lenses + ending ✅
+- ✅ World 5 **Bulkang Mayon** (timed escape): copy safe ground over two lava flows; **"Tabi-tabi po"** —
+      ask the Nuno sa Punso (E) before photographing his mound, or the lens fogs for 30 s
+- ✅ World 6 **Underground River**: ride Mang Islaw's **bangka** into the dark cave; **Flash lens** photos
+      taken in daylight carry light; a sunbeam in the cave charges them; **Diwata paths** appear only in
+      that light; the lonely **Kapre** trades the way out for a photo of the fireflies
+- ✅ World 7 **Boracay Sunset**: a sunset postcard brings the sunset and the **low tide** (sandbar appears);
+      the **Salamin (Mirror) lens** flips the lifeguard tower's stairs so they climb the islet
+- ✅ World 8 **Manila: Jeepney Rush** (finale): place photos **while riding** Mang Kanor's jeepney (road over
+      the Pasig, sky photo clears a barricade); **Double Exposure** merges Lola's old photo of the Arko with a
+      photo of today's giant parol to free the last spirit
+- ✅ **Ending**: Lola's album fills page by page, closing scene with Lola, Tarsi and Mang Kanor, "Wakas",
+      then back to Plaza Silip; every world's first clear restores an **album page** and frees a spirit
+      (shown on Level Complete and in the Simbahan)
+- ✅ New systems: rideable vehicles (seat follows the path, camera stays usable, stops until the way is
+      clear / bridged / lit), lava & tide water hazards with checkpoints, per-area lighting, level flags and
+      scripted events, NPC size (giant Kapre)
+- ✅ Finishing the campaign on Batikan unlocks the golden camera (achievement)
+- ✅ Fixed: posters vanished when a level with posters followed another one (would have blocked the finale)
+- ✅ Fixed: giant NPCs (the Kapre) could only be talked to from inside their own body
+- ✅ Tests: `npm run test:worlds` now plays all 8 worlds (incl. Nuno fog, high-tide drowning, unmirrored
+      stairs failing, the ending) on Batikan
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

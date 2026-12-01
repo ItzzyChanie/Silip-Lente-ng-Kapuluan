@@ -53,7 +53,7 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **Right Click (hold)** | Raise camera |
 | **Left Click** | Snap photo (camera raised) / place photo (photo held) |
 | **1–5 / Mouse wheel** | Hold a photo |
-| **C** | Switch lens (Standard, Wide, Panorama, Zoom, Lumang Litrato...) |
+| **C** | Switch lens (Standard, Wide, Panorama, Zoom, Lumang Litrato, Flash, Salamin, Double Exposure) |
 | **Mouse wheel (camera raised, Zoom lens)** | Zoom 0.5×–3×: placed photos grow or shrink |
 | **Q** | Put photo away |
 | **R** | Undo the last placement |
@@ -64,6 +64,14 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 | **F** | Photo mode |
 | **Esc** | Pause / free the mouse |
 | **`** (backtick, left of 1) | Developer panel (lighting, graphics presets, physics debug) |
+
+### Lenses (press C to switch)
+- **Wide / Panorama**: capture bigger areas or long strips. **Zoom**: scroll while aiming; placed photos grow or shrink.
+- **Lumang Litrato**: the only lens that can place Lola's old (sepia) photos.
+- **Flash**: a photo taken in daylight (or in a sunbeam) carries its light into dark places.
+- **Salamin**: places photos mirrored left-to-right.
+- **Double Exposure**: place one photo (it becomes the "1st exposure"), then pick a second photo and place
+  it: both appear together in a single placement.
 
 ### Plaza Silip buildings
 - **Sari-sari Store** (Aling Nena): Film Rolls and cosmetics — try them on in the 3D preview first.
@@ -86,8 +94,9 @@ src/
   photo/                THE PHOTO MECHANIC: capture, placement, convex clipper + CSG workers,
                         undo history, safety push-out, thumbnails, posters, lenses, first-person viewmodel
   audio/                procedural sound effects (Web Audio)
-  levels/               level layouts: Plaza Silip hub, practice plaza, Intramuros, Banaue,
-                        Chocolate Hills, Vigan
+  levels/               level layouts: Plaza Silip hub, practice plaza and the 8 worlds
+                        (Intramuros, Banaue, Chocolate Hills, Vigan, Mayon, Underground River,
+                        Boracay, Manila)
   store/                zustand stores (settings are saved in the browser)
   ui/                   HUD and menus (React + Tailwind + Framer Motion)
   i18n/                 all text (English UI, Taglish dialogue)
@@ -110,7 +119,7 @@ npm run test:photo # photo mechanic test: bridge across a gap, undo, posters, 20
 npm run test:menu  # menus + saving: new game, pause, settings, level complete, reload
 npm run test:missions # missions, challenges, stars, rewards, achievements
 npm run test:shop     # store, studio, skill tree and their effects in game
-npm run test:worlds   # plays every world's solution on Batikan (8 film, no hints)
+npm run test:worlds   # plays all 8 worlds' solutions + the ending on Batikan (8 film, no hints)
                       # one world / another difficulty: node scripts/world-test.mjs vigan chill
 npm run typecheck # checks the TypeScript code for mistakes
 ```

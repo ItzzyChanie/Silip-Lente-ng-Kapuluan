@@ -15,7 +15,7 @@ export interface PhotoPiece {
   flags: PieceFlags;
 }
 
-export type PhotoSource = 'camera' | 'poster' | 'lola';
+export type PhotoSource = 'camera' | 'poster' | 'lola' | 'double';
 
 /** Full photo data (geometry lives here, outside React state). */
 export interface Photo {
@@ -36,6 +36,8 @@ export interface Photo {
   tags: string[];
   source: PhotoSource;
   title?: string;
+  /** Flash lens in daylight: placing it brings a light along. */
+  flash?: boolean;
 }
 
 /** Lightweight photo info for UI stores. */

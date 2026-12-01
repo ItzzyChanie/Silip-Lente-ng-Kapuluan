@@ -11,12 +11,13 @@ import { toast } from '@/store/hudStore';
 import { activeSave, useSave } from '@/store/saveStore';
 import { sfx } from '@/audio/sfx';
 import { DIFFICULTIES } from './difficulty';
-import type { GameEvent } from './progressEvents';
+import { emit, type GameEvent } from './progressEvents';
+import { hasFlag } from './levelScript';
 import type { MissionDef, ObjectiveDef, Zone } from './missionTypes';
 import type { LevelDef } from '@/levels/types';
 
 /** Objectives judged only when the level ends. */
-const END_KINDS = new Set(['portal', 'maxPhotos', 'underTime', 'noHints']);
+const END_KINDS = new Set(['portal', 'maxPhotos', 'underTime', 'noHints', 'noFlag']);
 
 const runtime = {
   defs: [] as MissionDef[],
@@ -92,6 +93,7 @@ function complete(missionId: string, objId: string, progress?: number) {
   sfx.pickup();
   toast('info', m.kind === 'main' ? 'Objective complete!' : 'Kuha Challenge progress!', o.text);
   checkMissionDone(missionId);
+  emit({ type: 'objective', missionId, objId });
 }
 
 function checkMissionDone(missionId: string) {
@@ -117,7 +119,15 @@ export function missionEvent(e: GameEvent) {
       if (!d) continue;
       if (d.kind === 'photograph' && e.type === 'photoTaken' && e.tags.includes(d.tag) && (!d.lens || e.lens === d.lens)) complete(m.id, o.id, (o.progress ?? 0) + 1);
       else if (d.kind === 'placeScaled' && e.type === 'photoPlaced' && (d.min === undefined || e.scale >= d.min) && (d.max === undefined || e.scale <= d.max)) complete(m.id, o.id);
-      else if (d.kind === 'placeInZone' && e.type === 'photoPlaced' && (!d.tag || e.tags.includes(d.tag)) && e.boxes.some((b) => boxHitsZone(b, d.zone))) complete(m.id, o.id);
+      else if (
+        d.kind === 'placeInZone' &&
+        e.type === 'photoPlaced' &&
+        (!d.tag || e.tags.includes(d.tag)) &&
+        (!d.allTags || d.allTags.every((t) => e.tags.includes(t))) &&
+        (!d.lens || e.lens === d.lens) &&
+        e.boxes.some((b) => boxHitsZone(b, d.zone))
+      )
+        complete(m.id, o.id);
       else if (d.kind === 'deliver' && e.type === 'deliver' && e.npcId === d.npc && e.tags.includes(d.tag)) complete(m.id, o.id);
       else if (d.kind === 'talk' && e.type === 'talk' && e.npcId === d.npc) complete(m.id, o.id);
       else if (d.kind === 'emote' && e.type === 'emote' && e.emote === d.emote) complete(m.id, o.id);
@@ -134,6 +144,7 @@ export function updateMissions(dt: number) {
     for (const o of m.objectives) {
       const d = objDef(m.id, o.id);
       if (!o.done && d?.kind === 'reach' && inZone(d.zone, playerState.position)) complete(m.id, o.id);
+      else if (!o.done && d?.kind === 'flag' && hasFlag(d.flag)) complete(m.id, o.id);
     }
     if (m.timeLeft !== undefined && levelClock.running) {
       const left = m.timeLeft - dt;
@@ -171,7 +182,8 @@ export function finalizeMissions(time: number, photos: number): string[] {
         d.kind === 'portal' ||
         (d.kind === 'maxPhotos' && photos <= d.max) ||
         (d.kind === 'underTime' && time <= d.seconds) ||
-        (d.kind === 'noHints' && runtime.hintsUsed === 0);
+        (d.kind === 'noHints' && runtime.hintsUsed === 0) ||
+        (d.kind === 'noFlag' && !hasFlag(d.flag));
       if (ok) st.patch(m.id, (mm) => ({ ...mm, objectives: mm.objectives.map((x) => (x.id === o.id ? { ...x, done: true } : x)) }));
     }
     checkMissionDone(m.id);

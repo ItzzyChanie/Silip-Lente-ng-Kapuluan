@@ -4,6 +4,8 @@
  * rewards and auto-saves.
  */
 import { useEffect, useRef } from 'react';
+import { FINALE_LEVEL, pageFor } from './story';
+import { hasFlag } from './levelScript';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { registerPoi } from '@/engine/pois';
@@ -83,6 +85,12 @@ export function completeLevel(level: LevelDef) {
   const liwanag = stars === 3 && (prev?.stars ?? 0) < 3 ? 1 : 0;
   const newBest = prev?.bestTime == null || time < prev.bestTime;
   const difficulty = save?.difficulty ?? 'normal';
+  // Story: a new album page on the first clear; the finale also ends the campaign.
+  const page = pageFor(level.id);
+  const newPage = !!page && !save?.storyPages.includes(page.levelId);
+  const finale = level.id === FINALE_LEVEL;
+  const ending = finale && !(save?.stats.campaign_done ?? 0);
+  const respectful = !!level.nuno && !hasFlag('nuno_angry');
 
   useSave.getState().update((s) => {
     const rec = levelRecord(s, level.id);
@@ -96,7 +104,14 @@ export function completeLevel(level: LevelDef) {
         [level.id]: { ...rec, completed: true, stars: Math.max(rec.stars, stars), bestTime: newBest ? time : rec.bestTime, challenges: [...ever] },
       },
       unlockedLevels: [...new Set([...s.unlockedLevels, ...(level.unlocks ?? [])])],
-      stats: { ...s.stats, levelsCompleted: (s.stats.levelsCompleted ?? 0) + 1, [lbKey]: prevBest === undefined ? time : Math.min(prevBest, time) },
+      storyPages: newPage ? [...s.storyPages, page!.levelId] : s.storyPages,
+      stats: {
+        ...s.stats,
+        levelsCompleted: (s.stats.levelsCompleted ?? 0) + 1,
+        [lbKey]: prevBest === undefined ? time : Math.min(prevBest, time),
+        ...(respectful ? { nuno_respected: 1 } : {}),
+        ...(finale ? { campaign_done: 1, ...(difficulty === 'batikan' ? { campaign_batikan: 1 } : {}) } : {}),
+      },
       playTime: s.playTime + 1,
     };
   });
@@ -110,6 +125,6 @@ export function completeLevel(level: LevelDef) {
     .getState()
     .missions.filter((m) => m.kind === 'challenge')
     .map((m) => ({ title: m.title, done: m.done, ever: ever.has(m.id) }));
-  useGame.getState().setResult({ levelId: level.id, stars, time, photosUsed: photos, piso, liwanag, newBest, challenges });
+  useGame.getState().setResult({ levelId: level.id, stars, time, photosUsed: photos, piso, liwanag, newBest, challenges, storyPage: newPage ? page!.levelId : undefined, ending });
   emit({ type: 'levelComplete', levelId: level.id, stars, time, photos });
 }

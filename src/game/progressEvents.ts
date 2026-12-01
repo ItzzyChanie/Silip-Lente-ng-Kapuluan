@@ -5,7 +5,7 @@
 export type GameEvent =
   | { type: 'photoTaken'; tags: string[]; lens: string; timeOfDay: string; pieces: number }
   /** `boxes`: world bounding boxes [minX,minY,minZ,maxX,maxY,maxZ] of the placed content. */
-  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string; scale: number; lens: string }
+  | { type: 'photoPlaced'; tags: string[]; boxes: number[][]; source: string; scale: number; lens: string; light?: [number, number, number]; timeOfDay?: string }
   | { type: 'undo' }
   /** `repeat`: an already-collected (ghost) coin picked up again on a replay. */
   | { type: 'collect'; levelId: string; kind: 'piso' | 'liwanag' | 'film'; id: string; repeat?: boolean }
@@ -19,7 +19,10 @@ export type GameEvent =
   | { type: 'poster'; id: string }
   | { type: 'tarsiFound'; levelId: string }
   | { type: 'hint' }
-  | { type: 'shop'; action: 'buy' | 'equip' | 'skill'; id: string };
+  | { type: 'shop'; action: 'buy' | 'equip' | 'skill'; id: string }
+  | { type: 'flag'; flag: string; on: boolean }
+  | { type: 'objective'; missionId: string; objId: string }
+  | { type: 'nunoAngry' };
 
 type Listener = (e: GameEvent) => void;
 const listeners = new Set<Listener>();

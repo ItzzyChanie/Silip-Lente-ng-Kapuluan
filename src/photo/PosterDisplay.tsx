@@ -52,15 +52,16 @@ function PosterPicture({ def, photo, taken, onTake }: { def: PosterDef; photo: P
 export function Posters({ defs }: { defs: PosterDef[] }) {
   const gl = useThree((s) => s.gl);
   const resetKey = useGame((s) => s.resetKey);
+  const epoch = useGame((s) => s.levelEpoch);
   const [photos, setPhotos] = useState<Record<string, Photo>>({});
   const [taken, setTaken] = useState<Record<string, boolean>>({});
   const pending = useRef(true);
 
-  // On level restart: posters come back.
+  // On level (re)start: posters come back (fresh pictures for this level's posters).
   useEffect(() => {
     pending.current = true;
     setTaken({});
-  }, [resetKey]);
+  }, [resetKey, epoch, defs]);
 
   useFrame(() => {
     if (!pending.current) return;

@@ -39,4 +39,66 @@ export interface LevelDef {
   collectibles?: import('@/game/Collectibles').CollectibleDef[];
   /** NPCs present in the level. */
   npcs?: import('@/characters/npcTypes').NpcDef[];
+
+  // ---- World 5–8 features (see game/LevelHazards, game/Vehicle, game/LightSystems) ----
+  /** Lava / water surfaces (not photographable). Touching lava or sinking into deep water respawns you. */
+  fluids?: FluidDef[];
+  /** Respawn points: reaching one makes it the place hazards send you back to. */
+  checkpoints?: { pos: [number, number, number]; radius: number; yaw: number }[];
+  /** Areas with their own lighting (cave interior vs. sunny lagoon). */
+  lightZones?: { min: [number, number, number]; max: [number, number, number]; preset: LightPresetId }[];
+  /** Sunbeams: photos taken inside one count as daylight (charge the Flash lens). Drawn as light shafts. */
+  daylight?: { min: [number, number, number]; max: [number, number, number] }[];
+  /** Placing a photo taken at sunset brings the low tide (flag 'lowtide') and the sunset light. */
+  sunsetTide?: boolean;
+  /** Diwata path platforms: invisible and intangible until lit by a placed Flash photo. */
+  diwata?: { pos: [number, number, number]; size: [number, number, number] }[];
+  /** Nuno sa Punso mound: say "Tabi-tabi po" (E) before photographing it, or the lens fogs. */
+  nuno?: { pos: [number, number, number] };
+  /** A vehicle the player rides along a path (bangka, jeepney). */
+  ride?: RideDef;
+  /** Runs when the level starts or restarts (set lighting, flags...). */
+  onStart?: () => void;
+  /** Runs when an objective is completed (open paths, change the tide...). */
+  onObjective?: (objId: string, missionId: string) => void;
+}
+
+export interface FluidDef {
+  kind: 'lava' | 'water';
+  /** XZ rectangle. */
+  min: [number, number];
+  max: [number, number];
+  y: number;
+  /** Water only: surface height while `lowFlag` is set (low tide). */
+  yLow?: number;
+  lowFlag?: string;
+  /** Deep water / lava send the player back to the last checkpoint. */
+  hazard: boolean;
+}
+
+export interface RideStop {
+  /** Distance along the path (m) where the vehicle stops. */
+  at: number;
+  /** Flag set once the way is open; the vehicle waits until then. */
+  flag: string;
+  /** How the way is checked: 'clear' = nothing solid ahead, 'ground' = solid ground across the gap,
+   *  'lit' = a Flash light shines within `len` meters of the stop. */
+  check: 'clear' | 'ground' | 'lit';
+  /** Length of the checked stretch after the stop (m). */
+  len: number;
+  msg: [string, string];
+}
+
+export interface RideDef {
+  model: 'bangka' | 'jeepney';
+  /** Path points (vehicle origin, y = ground/water level). */
+  path: [number, number, number][];
+  speed: number;
+  /** Seat offset in vehicle space (x right, y up, z forward). */
+  seat: [number, number, number];
+  stops?: RideStop[];
+  /** Where the player steps off at the end. */
+  exit: { pos: [number, number, number]; yaw: number };
+  /** Interaction prompt to board. */
+  prompt: string;
 }

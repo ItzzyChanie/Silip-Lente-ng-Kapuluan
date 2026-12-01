@@ -7,7 +7,7 @@ export type ObjectiveDef =
   /** Take photos containing something with this tag. */
   | { id: string; kind: 'photograph'; text: string; tag: string; count?: number; lens?: string }
   /** Place a photo (optionally containing a tag) whose content lands in a zone. */
-  | { id: string; kind: 'placeInZone'; text: string; zone: Zone; tag?: string }
+  | { id: string; kind: 'placeInZone'; text: string; zone: Zone; tag?: string; allTags?: string[]; lens?: string }
   /** Talk to an NPC while holding a photo with this tag. */
   | { id: string; kind: 'deliver'; text: string; npc: string; tag: string }
   /** Collect coins / orbs. */
@@ -23,7 +23,11 @@ export type ObjectiveDef =
   | { id: string; kind: 'noHints'; text: string }
   | { id: string; kind: 'emote'; text: string; emote: string }
   /** Place a Zoom photo whose scale is >= min or <= max. */
-  | { id: string; kind: 'placeScaled'; text: string; min?: number; max?: number };
+  | { id: string; kind: 'placeScaled'; text: string; min?: number; max?: number }
+  /** Done when a level-script flag is set (e.g. 'lowtide'). */
+  | { id: string; kind: 'flag'; text: string; flag: string }
+  /** End-of-level: done if this flag was never set (e.g. never angered the Nuno). */
+  | { id: string; kind: 'noFlag'; text: string; flag: string };
 
 export interface MissionDef {
   id: string;

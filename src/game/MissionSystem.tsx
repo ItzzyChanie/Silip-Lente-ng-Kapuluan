@@ -5,6 +5,7 @@ import { useGame } from '@/store/gameStore';
 import { restartLevel } from '@/photo/actions';
 import { missionEvent, startMissions, updateMissions } from './missions';
 import { subscribe } from './progressEvents';
+import { resetLevelScript } from './levelScript';
 import type { LevelDef } from '@/levels/types';
 
 export function MissionSystem({ level }: { level: LevelDef }) {
@@ -12,6 +13,8 @@ export function MissionSystem({ level }: { level: LevelDef }) {
   const resetKey = useGame((s) => s.resetKey);
 
   useEffect(() => {
+    resetLevelScript();
+    level.onStart?.();
     startMissions(level, () => {
       restartLevel();
       useGame.getState().setStarted(false);
@@ -19,6 +22,14 @@ export function MissionSystem({ level }: { level: LevelDef }) {
   }, [level, epoch, resetKey]);
 
   useEffect(() => subscribe(missionEvent), []);
+  // Level scripts react to finished objectives (open a path, change the tide...).
+  useEffect(
+    () =>
+      subscribe((e) => {
+        if (e.type === 'objective') level.onObjective?.(e.objId, e.missionId);
+      }),
+    [level],
+  );
 
   useFrame((_, dt) => {
     if (useGame.getState().result) return;

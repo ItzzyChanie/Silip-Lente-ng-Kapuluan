@@ -10,6 +10,7 @@ import { LENSES } from '@/photo/lenses';
 import { useGame } from '@/store/gameStore';
 
 export function PhotoBar() {
+  const doubleFirst = usePhotoUI((s) => s.doubleFirst);
   const slots = usePhotoUI((s) => s.slots);
   const selected = usePhotoUI((s) => s.selected);
   const film = usePhotoUI((s) => s.film);
@@ -54,6 +55,12 @@ export function PhotoBar() {
                 <span className="absolute left-0.5 top-0.5 rounded px-1 text-[9px] font-bold text-ink" style={{ background: LENSES[meta.lens].color }}>
                   {LENSES[meta.lens].name.slice(0, 4).toUpperCase()}
                 </span>
+              )}
+              {meta?.source === 'double' && (
+                <span className="absolute right-0.5 top-0.5 rounded bg-[#ff7aa8] px-1 text-[9px] font-bold text-white">2×</span>
+              )}
+              {meta && meta.id === doubleFirst && (
+                <span className="absolute inset-x-0 bottom-0 bg-[#ff7aa8]/90 text-center text-[9px] font-extrabold text-white">1ST EXPOSURE</span>
               )}
               {meta?.source === 'poster' && (
                 <span className="absolute right-0.5 top-0.5 rounded bg-jeep-blue px-1 text-[9px] font-bold text-white">POSTER</span>

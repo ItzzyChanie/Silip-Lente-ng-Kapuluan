@@ -36,6 +36,8 @@ export const playerState = {
   shake: 0,
   /** Movement disabled (dialogue, cutscenes). */
   frozen: false,
+  /** Seat position (feet) while riding a vehicle; the vehicle updates it every frame. */
+  ride: null as THREE.Vector3 | null,
 };
 
 /** Teleport the player (feet position) on the next physics frame. */

@@ -15,6 +15,7 @@ import { Backdrop, MenuButton, MenuCard } from '../kit';
 import { STR } from '@/i18n/strings';
 import { formatPlayTime, totalStars } from '../screens/saveFormat';
 import { BoardPanel } from './BoardPanel';
+import { STORY_PAGES } from '@/game/story';
 import { StorePanel } from './StorePanel';
 import { StudioPanel } from './StudioPanel';
 import { WorkshopPanel } from './WorkshopPanel';
@@ -95,11 +96,23 @@ function ChurchPanel() {
         <p className="font-display font-bold text-narra">
           <BookOpen className="mr-1 inline h-4 w-4" /> {STR.lobby.storySoFar}
         </p>
-        {STR.story.recap.slice(0, Math.max(1, pages + 1)).map((t, i) => (
+        {STR.story.recap.map((t, i) => (
           <p key={i} className="mt-1 italic">
             {t}
           </p>
         ))}
+      </div>
+      <div className="mt-2 max-h-48 overflow-y-auto rounded-2xl bg-[#fff6e0] p-3 text-sm" data-album-pages>
+        <p className="font-display font-bold text-narra">Mga pahina ng album: {pages}/{STORY_PAGES.length}</p>
+        {STORY_PAGES.filter((p) => save?.storyPages.includes(p.levelId)).map((p) => (
+          <div key={p.levelId} className="mt-1.5">
+            <p className="font-display text-xs font-extrabold">
+              {p.title} · <span className="text-jeep-blue">{p.spirit}</span>
+            </p>
+            <p className="text-xs italic leading-snug">{p.text}</p>
+          </div>
+        ))}
+        {pages === 0 && <p className="text-xs italic opacity-70">Wala pa. Tapusin ang unang biyahe para maibalik ang unang pahina!</p>}
       </div>
       {save && (
         <div className="mt-3 flex items-center justify-between rounded-2xl bg-jeep-yellow/25 p-3 font-display font-bold">

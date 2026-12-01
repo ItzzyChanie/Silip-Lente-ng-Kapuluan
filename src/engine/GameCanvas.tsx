@@ -27,6 +27,10 @@ import { DialogueController } from '@/game/DialogueController';
 import { MissionSystem } from '@/game/MissionSystem';
 import { AchievementSystem } from '@/game/AchievementSystem';
 import { HiddenTarsi, TikbalangLoop, ZoneMarkers } from '@/game/LevelFeatures';
+import { LevelHazards } from '@/game/LevelHazards';
+import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
+import { NunoSystem } from '@/game/Nuno';
+import { Vehicle } from '@/game/Vehicle';
 import { HintSystem } from '@/game/HintSystem';
 import { HudController } from '@/game/HudController';
 import { WorldPopups } from '@/game/WorldPopups';
@@ -149,6 +153,8 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
           {play && <PlayerController />}
           {play && <PhotoSystem />}
           {play && <GhostPreview />}
+          {play && <DiwataPaths level={level} />}
+          {play && level.ride && <Vehicle level={level} />}
           <LevelActors level={level} play={play} />
         </Physics>
         {play ? (
@@ -161,6 +167,10 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <HiddenTarsi level={level} />
             <ZoneMarkers />
             <TikbalangLoop level={level} />
+            <LevelHazards level={level} />
+            <LightZones level={level} />
+            <FlashLights />
+            <NunoSystem level={level} />
             <DialogueController />
             <HintSystem level={level} />
             <HudController level={level} />
@@ -171,7 +181,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
         ) : (
           <FlyoverCamera />
         )}
-        {level.posters && <Posters defs={level.posters} />}
+        {level.posters && <Posters key={level.id} defs={level.posters} />}
         {level.goal && <LiwanagPortal position={level.goal.pos} />}
         <Lighting preset={lightPreset} graphics={graphics} />
         <SkyDome />

@@ -1,0 +1,248 @@
+/** World tests 5–8: Mayon, Underground River, Boracay, Manila (+ the ending). */
+/* eslint-disable no-unused-vars */
+import {
+  ONLY,
+  DIFF,
+  page,
+  sleep,
+  S,
+  check,
+  tap,
+  tp,
+  lens,
+  idle,
+  snap,
+  selectByTag,
+  selectLast,
+  place,
+  walk,
+  walkUntil,
+  pos,
+  objDone,
+  talkThrough,
+  shot,
+  start,
+  finish,
+  flagOn,
+  waitFor,
+  trySnap,
+  look,
+} from '../lib/worldHarness.mjs';
+
+export async function mayon() {
+  await start('mayon');
+  await shot('mayon-start');
+  await tp([0, 0.3, 9], 0, 0, 1500);
+  check((await pos()).z > 30, `mayon: stepping into lava sends you back (z=${(await pos()).z})`);
+  await tp([0, 0.3, 24], Math.PI, -0.2);
+  await snap();
+  await tp([0, 0.3, 17], 0, -0.2); // a few steps back from the edge: the photo's ground starts ~2 m ahead
+  await selectLast();
+  await place();
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walk(4200);
+  check(await objDone('main', 'lava1'), `mayon: walked over the copied road across the first lava flow (${JSON.stringify(await pos())})`);
+  await shot('mayon-lava1');
+  // Snapping the Nuno's mound without asking fogs the lens.
+  await tp([0.5, 0.3, -13], Math.PI / 2, -0.15);
+  const film0 = await S(() => window.__silip.photoUI.getState().film);
+  await trySnap();
+  const fog = await S(() => window.__silip.photoUI.getState().fogUntil - performance.now());
+  check(fog > 25000 && (await S(() => window.__silip.photoUI.getState().film)) === film0 && (await flagOn('nuno_angry')), `mayon: the Nuno got angry: lens fogged ${Math.round(fog / 1000)}s, no film used`);
+  await shot('mayon-fog');
+  await S(() => window.__silip.photoUI.setState({ fogUntil: 0 })); // skip the 30 s wait in the test
+  await tp([-14, 0.3, -3.5], 0, 0);
+  await tap('KeyE');
+  await sleep(600);
+  check(await objDone('main', 'nuno'), 'mayon: "Tabi-tabi po!" (the Nuno gave permission)');
+  await tp([2.8, 0.3, -13], Math.PI / 2, -0.15);
+  await snap();
+  await tp([5.2, 0.3, -13], -Math.PI / 2, -0.15);
+  await selectByTag('stairs');
+  await place();
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walk(5000);
+  const p = await pos();
+  check(p.y > 3 && (await objDone('main', 'evac')), `mayon: crossed the second lava flow and climbed the kamalig stairs to the evacuation center (${JSON.stringify(p)})`);
+  await shot('mayon-evac');
+  await finish('mayon', [30, 3.6, -5.5]);
+}
+
+export async function underground() {
+  await start('underground');
+  check((await S(() => window.__silip.photoUI.getState().lens)) === 'flash', 'underground: Flash lens unlocked and equipped');
+  await shot('underground-start');
+  await tp([0, 0.3, 40], 0, 1.0);
+  await snap(); // a daylight Flash photo of the sky
+  await tp([0, 0.3, 25.5], 0, 0);
+  await tap('KeyE');
+  await sleep(1500);
+  check(await objDone('main', 'board'), "underground: boarded Mang Islaw's bangka");
+  await waitFor(() => window.__silip.playerState.position.z < 11.5, null, 20000);
+  await sleep(1500);
+  const stopped = (await pos()).z;
+  await sleep(1000);
+  check(Math.abs((await pos()).z - stopped) < 0.05 && !(await flagOn('lit_river')), `underground: the bangka waits at the dark stretch (z=${stopped})`);
+  await look(0, 0);
+  await sleep(300);
+  await selectLast();
+  await place();
+  await sleep(800);
+  check(await objDone('main', 'light'), 'underground: the Flash photo lit the river and the bangka goes on');
+  await shot('underground-river');
+  await waitFor(() => window.__silip.levelFlags.getState().flags.includes('ride_done'), null, 60000);
+  await sleep(1000);
+  check(await objDone('main', 'arrive'), `underground: arrived in the balete chamber (${JSON.stringify(await pos())})`);
+  await tp([5.5, 0.3, -88.5], -0.64, 0);
+  await talkThrough();
+  check(await objDone('main', 'talk'), 'underground: talked to the Kapre');
+  await tp([-12, 0.3, -80], 0, 1.0);
+  await snap(); // Flash photo in the sunbeam
+  await tp([-19.4, 0.3, -86], Math.PI / 2, 0);
+  await selectLast();
+  await place();
+  await sleep(1200);
+  await shot('underground-diwata');
+  await walk(5200);
+  const g = await pos();
+  check(g.x < -38 && g.y > -0.2, `underground: crossed the pool on the Diwata stones (${JSON.stringify(g)})`);
+  await lens('standard');
+  await tp([-41, 0.3, -84], Math.PI / 2, -0.15);
+  await snap();
+  await tp([-39, 0.3, -86], -Math.PI / 2, 0);
+  await walk(5200);
+  check((await pos()).x > -20, `underground: walked back over the stones (${JSON.stringify(await pos())})`);
+  await selectByTag('fireflies');
+  await tp([5.5, 0.3, -88.5], -0.64, 0);
+  await talkThrough();
+  check(await objDone('main', 'gift'), 'underground: showed the Kapre the fireflies photo');
+  check(await S(() => !window.__silip.world.pieces.some((p) => p.tags.includes('kapre_roots'))), 'underground: the Kapre pulled back the roots');
+  await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
+  await tp([0, 0.3, -100], 0, 0);
+  await walk(2500);
+  check((await pos()).z < -106, `underground: walked through the opened passage (${JSON.stringify(await pos())})`);
+  await finish('underground', [0, 0.4, -116]);
+}
+
+export async function boracay() {
+  await start('boracay');
+  check((await S(() => window.__silip.photoUI.getState().lens)) === 'mirror', 'boracay: Salamin lens unlocked and equipped');
+  await shot('boracay-start');
+  await tp([0, 0.3, 0], 0, 0, 1500);
+  check((await pos()).z > 30, `boracay: the sandbar is under deep water at high tide (sent back to z=${(await pos()).z})`);
+  await tp([-14, 0.3, 31.8], 0, -0.05);
+  await tap('KeyE');
+  await sleep(800);
+  await tp([0, 0.3, 14], 0, -0.1);
+  await place();
+  await sleep(800);
+  check((await objDone('main', 'tide')) && (await S(() => window.__silip.game.getState().lightPreset)) === 'sunset', 'boracay: the sunset postcard brought the sunset and the low tide');
+  await shot('boracay-sunset');
+  await lens('standard');
+  await tp([0.5, 0.3, 33], 0, 0);
+  await snap();
+  await tp([0, 0.3, 8], 0, 0);
+  await walkUntil(() => window.__silip.playerState.position.z < -18);
+  check(await objDone('main', 'cross'), `boracay: crossed the sandbar at low tide (${JSON.stringify(await pos())})`);
+  // Unmirrored, the stairs climb toward the wrong side...
+  await tp([5, 0.0, -16], 0, 0);
+  await selectByTag('stairs');
+  await place();
+  await tp([9.0, 0.0, -29], Math.PI / 2, 0);
+  await walk(2500);
+  await look(0, 0);
+  await walk(1500);
+  check(!(await objDone('main', 'climb')), `boracay: unmirrored stairs don't reach the notch (${JSON.stringify(await pos())})`);
+  await tp([5, 0.0, -16], 0, 0);
+  await tap('KeyR');
+  await sleep(900);
+  // ...mirrored (Salamin lens), they climb right into it.
+  await lens('mirror');
+  await tp([5, 0.0, -16], 0, 0);
+  await selectByTag('stairs');
+  await place();
+  await tp([-0.8, 0.0, -29], -Math.PI / 2, 0); // just before the bottom step (x≈0.5)
+  await walkUntil(() => window.__silip.playerState.position.x > 6.2); // up to the top step, beside the notch opening
+  await look(0, 0);
+  await walkUntil(() => window.__silip.playerState.position.z < -33, 3000);
+  const p = await pos();
+  check(p.y > 5.5 && (await objDone('main', 'climb')), `boracay: mirrored stairs lead up into the notch (${JSON.stringify(p)})`);
+  await shot('boracay-islet');
+  await finish('boracay', [8, 6.5, -40.5]);
+}
+
+export async function manila() {
+  await start('manila');
+  check((await S(() => window.__silip.photoUI.getState().lens)) === 'double', 'manila: Double Exposure lens unlocked and equipped');
+  await shot('manila-start');
+  await lens('standard');
+  await tp([0, 0.3, 59], 0, 0);
+  await tap('KeyE');
+  await sleep(1500);
+  check(await objDone('main', 'board'), "manila: boarded Mang Kanor's jeepney");
+  await waitFor(() => window.__silip.playerState.position.z < 10.5, null, 20000);
+  await sleep(1500);
+  await look(Math.PI, -0.25); // look back down the road
+  await snap();
+  await look(0, -0.25);
+  await selectLast();
+  await place();
+  await sleep(1000);
+  check(await objDone('main', 'bridge'), 'manila: placed the road over the Pasig while riding and the jeep rolls on');
+  await shot('manila-bridge');
+  await waitFor(() => window.__silip.playerState.position.z < -56, null, 30000);
+  await sleep(1500);
+  await look(0, 1.25); // nothing but sky
+  await snap();
+  await look(0, 0);
+  await selectLast();
+  await place();
+  await sleep(1000);
+  check(await objDone('main', 'clear'), 'manila: a sky photo carved the barricade away');
+  await waitFor(() => window.__silip.levelFlags.getState().flags.includes('ride_done'), null, 40000);
+  await sleep(800);
+  check(await objDone('main', 'arrive'), `manila: arrived at Plaza Liwanag (${JSON.stringify(await pos())})`);
+  await tp([6, 0.3, -104.2], 0, -0.05);
+  await tap('KeyE');
+  await sleep(1000);
+  // Regression: posters used to vanish when a poster level followed another (Boracay → Manila).
+  const gotLola = await S(() => window.__silip.photoUI.getState().slots.some((m) => m.source === 'lola'));
+  check(gotLola, "manila: picked up Lola's photo of the Arko");
+  if (!gotLola) throw new Error("Lola's photo missing");
+  await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
+  await tp([-14, 0.3, -104], 0, 0.25);
+  await snap();
+  await lens('double');
+  await S(() => { const i = window.__silip.photoUI.getState().slots.findIndex((m) => m.source === 'lola'); window.__silip.photoUI.setState({ selected: i, mode: 'hold' }); });
+  await sleep(500);
+  await tap('Mouse0');
+  await sleep(600);
+  check(!!(await S(() => window.__silip.photoUI.getState().doubleFirst)), "manila: Lola's photo set as the first exposure");
+  await tp([0, 0.3, -108], 0, 0.05);
+  await selectByTag('parol');
+  await place();
+  await sleep(800);
+  check(await objDone('main', 'spirit'), 'manila: Double Exposure: the Arko and the parol together freed the last spirit');
+  await shot('manila-spirit');
+  await tp([0, 0.5, -129.5], 0, 0, 2500);
+  const res = await S(() => window.__silip.game.getState().result);
+  check(!!res?.ending && res.storyPage === 'manila', `manila: finale complete, ending unlocked (stars ${res?.stars})`);
+  const sv = await S(() => { const s = window.__silip.save.getState(); return s.slots[s.active]; });
+  check(sv.stats.campaign_done === 1 && (DIFF !== 'batikan' || sv.achievements.includes('batikan')), 'manila: campaign marked complete (Batikan unlocks the golden camera achievement)');
+  await shot('manila-complete');
+  await page.getByRole('button', { name: /Continue/ }).first().click();
+  await sleep(1200);
+  check((await S(() => window.__silip.game.getState().screen)) === 'ending', 'ending: the ending plays after the finale');
+  await sleep(5500);
+  await shot('ending-album');
+  await page.getByRole('button', { name: 'Ituloy' }).click();
+  for (let i = 0; i < 5; i++) {
+    await sleep(400);
+    await page.getByRole('button', { name: 'Sunod' }).click();
+  }
+  await sleep(800);
+  await shot('ending-wakas');
+  await page.getByRole('button', { name: /Bumalik sa Plaza Silip/ }).click();
+  await waitFor(() => window.__silip.game.getState().levelId === 'lobby', null, 30000);
+  check(true, 'ending: back to Plaza Silip after "Wakas"');
+}

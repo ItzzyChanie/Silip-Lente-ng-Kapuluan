@@ -31,6 +31,10 @@ export interface PhotoUIState {
   canUndo: boolean;
   /** A placement is being computed. */
   busy: boolean;
+  /** Lens fogged by an angry Nuno until this time (performance.now ms). */
+  fogUntil: number;
+  /** Double Exposure: id of the photo chosen as the first exposure. */
+  doubleFirst: string | null;
   toast: { key: number; text: string } | null;
   set: (patch: Partial<PhotoUIState>) => void;
   showToast: (text: string) => void;
@@ -53,6 +57,8 @@ export const usePhotoUI = create<PhotoUIState>()((set) => ({
   undoKey: 0,
   canUndo: false,
   busy: false,
+  fogUntil: 0,
+  doubleFirst: null,
   toast: null,
   set: (patch) => set(patch),
   showToast: (text) => toast('warning', text),

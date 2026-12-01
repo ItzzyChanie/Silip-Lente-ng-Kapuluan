@@ -7,6 +7,10 @@ import { intramuros } from './intramuros';
 import { banaue } from './banaue';
 import { bohol } from './bohol';
 import { vigan } from './vigan';
+import { mayon } from './mayon';
+import { underground } from './underground';
+import { boracay } from './boracay';
+import { manila } from './manila';
 
 lobby.npcs = LOBBY_NPCS;
 
@@ -17,6 +21,10 @@ export const LEVELS: Record<string, LevelDef> = {
   [banaue.id]: banaue,
   [bohol.id]: bohol,
   [vigan.id]: vigan,
+  [mayon.id]: mayon,
+  [underground.id]: underground,
+  [boracay.id]: boracay,
+  [manila.id]: manila,
 };
 
 /** Level used behind the title screen and menus. */

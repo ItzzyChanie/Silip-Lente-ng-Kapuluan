@@ -25,6 +25,8 @@ class PhotoSession {
   readonly pinned = new Set<string>();
   initial: WorldPiece[] = [];
   stack: Snapshot[] = [];
+  /** Tags of pieces removed by level scripts (filtered out of undo snapshots). */
+  readonly removedTags = new Set<string>();
   /** Bumped on level reset/restart so stale async results are discarded. */
   epoch = 0;
   private tracked = new Set<THREE.BufferGeometry>();
@@ -40,6 +42,7 @@ class PhotoSession {
     this.disposeAll();
     this.initial = initial;
     this.stack = [];
+    this.removedTags.clear();
     initial.forEach((p) => this.tracked.add(p.geometry));
   }
 

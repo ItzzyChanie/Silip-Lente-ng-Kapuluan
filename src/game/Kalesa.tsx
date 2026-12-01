@@ -15,7 +15,7 @@ import { BlockyRig } from '@/characters/rig';
 import { NPC_OUTFITS } from '@/characters/outfits';
 import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 
-function meshFrom(build: (b: ModelBuilder) => void) {
+export function meshFrom(build: (b: ModelBuilder) => void) {
   const b = new ModelBuilder(5);
   build(b);
   const g = new THREE.Group();

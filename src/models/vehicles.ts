@@ -75,3 +75,21 @@ export function buildTricycle(b: ModelBuilder, body: number = PAL.jeepBlue) {
     b.box(1.2, 0.18, 0.08, { color: PAL.offWhite, r: 0.03 }, { pos: [0, 1.7, 0.74] });
   });
 }
+
+/** Bangka (outrigger boat), ~6 m long, front +Z, waterline at y = 0. Seats at y ≈ 0.45. */
+export function buildBangka(b: ModelBuilder) {
+  // Hull: a long rounded box with tapered bow and stern.
+  b.box(1.3, 0.55, 4.4, { color: PAL.offWhite, r: 0.25 }, { pos: [0, 0.05, 0] });
+  b.box(1.36, 0.14, 4.46, { color: PAL.jeepBlue, r: 0.06 }, { pos: [0, 0.32, 0] });
+  for (const s of [-1, 1]) b.add(S.wedge(1.1, 0.5, 1.0), { color: PAL.offWhite }, { pos: [0, 0.07, s * 2.65], rot: [0, s > 0 ? 0 : Math.PI, 0] });
+  b.box(0.12, 0.5, 0.12, { color: PAL.jeepRed, r: 0.04 }, { pos: [0, 0.55, 3.05] });
+  // Benches.
+  for (const z of [-1.2, 0, 1.2]) b.box(1.2, 0.08, 0.35, { color: PAL.narra, pattern: Pattern.planks, r: 0.03 }, { pos: [0, 0.42, z] });
+  // Outriggers (katig) on bamboo arms.
+  for (const s of [-1, 1]) {
+    b.cyl(0.09, 4.6, { color: PAL.bamboo, bevel: 0.03, radial: 8 }, { pos: [s * 2.2, -0.05, 0], rot: [Math.PI / 2, 0, 0] });
+    for (const z of [-1.3, 1.3]) b.box(2.2, 0.08, 0.1, { color: PAL.bamboo, r: 0.03 }, { pos: [s * 1.1, 0.35, z], rot: [0, 0, s * -0.15] });
+  }
+  // Little lantern at the bow (it's dark in the cave).
+  b.box(0.22, 0.26, 0.22, { color: PAL.glowWarm, mat: 'glow', r: 0.05, jitter: 0, collide: false }, { pos: [0, 0.92, 3.05] });
+}

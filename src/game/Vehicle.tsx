@@ -1,0 +1,194 @@
+/**
+ * Rideable vehicle (Underground River bangka, Manila jeepney). Board with E;
+ * the vehicle follows the level's path carrying the player (who can still
+ * look around and use the camera). At each stop it waits until the way ahead
+ * is clear (nothing solid in front) or has ground (a gap was filled by a
+ * photo), checked with physics raycasts, then carries on.
+ */
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useRapier } from '@react-three/rapier';
+import * as THREE from 'three';
+import { buildJeepney } from '@/models/jeepney';
+import { buildBangka } from '@/models/vehicles';
+import { registerInteractable } from '@/engine/interact';
+import { playerState, teleportPlayer } from '@/engine/playerState';
+import { timeScale } from '@/engine/timeScale';
+import { useGame } from '@/store/gameStore';
+import { toast } from '@/store/hudStore';
+import { sfx } from '@/audio/sfx';
+import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
+import { meshFrom } from './Kalesa';
+import { hasFlag, setFlag } from './levelScript';
+import { useFlashLights } from './LightSystems';
+import type { LevelDef, RideDef, RideStop } from '@/levels/types';
+
+/** Arc-length parametrized polyline. */
+class Path {
+  pts: THREE.Vector3[];
+  cum: number[] = [0];
+  constructor(points: [number, number, number][]) {
+    this.pts = points.map((p) => new THREE.Vector3(...p));
+    for (let i = 1; i < this.pts.length; i++) this.cum.push(this.cum[i - 1] + this.pts[i].distanceTo(this.pts[i - 1]));
+  }
+  get length() {
+    return this.cum[this.cum.length - 1];
+  }
+  at(d: number, out: THREE.Vector3, dir?: THREE.Vector3) {
+    d = THREE.MathUtils.clamp(d, 0, this.length);
+    let i = 1;
+    while (i < this.cum.length - 1 && this.cum[i] < d) i++;
+    const a = this.pts[i - 1];
+    const b = this.pts[i];
+    const seg = this.cum[i] - this.cum[i - 1] || 1;
+    out.lerpVectors(a, b, (d - this.cum[i - 1]) / seg);
+    if (dir) dir.subVectors(b, a).normalize();
+    return out;
+  }
+}
+
+/** Distance from the vehicle origin to its front bumper/bow. */
+const FRONT = { jeepney: 3.6, bangka: 3.3 };
+
+const _p = new THREE.Vector3();
+const _d = new THREE.Vector3();
+const _seat = new THREE.Vector3();
+
+export function Vehicle({ level }: { level: LevelDef }) {
+  const def = level.ride!;
+  return <VehicleInner def={def} />;
+}
+
+function VehicleInner({ def }: { def: RideDef }) {
+  const { world, rapier } = useRapier();
+  const epoch = useGame((s) => s.levelEpoch);
+  const resetKey = useGame((s) => s.resetKey);
+  const path = useMemo(() => new Path(def.path), [def]);
+  const model = useMemo(() => {
+    const g = meshFrom((b) => (def.model === 'jeepney' ? buildJeepney(b) : buildBangka(b)));
+    g.traverse((o) => o.layers.set(LAYER_NO_PHOTO));
+    return g;
+  }, [def]);
+  const st = useRef({ state: 'idle' as 'idle' | 'boarding' | 'riding' | 'done', d: 0, yaw: 0, wait: 0, check: 0, stopMsg: -1, t: 0 });
+
+  // Reset on (re)start.
+  useEffect(() => {
+    const s = st.current;
+    s.state = 'idle';
+    s.d = 0;
+    s.wait = 0;
+    s.stopMsg = -1;
+    playerState.ride = null;
+    path.at(0, _p, _d);
+    s.yaw = Math.atan2(_d.x, _d.z);
+    model.position.copy(_p);
+    model.rotation.y = s.yaw;
+    return () => {
+      playerState.ride = null;
+    };
+  }, [epoch, resetKey, path, model]);
+
+  // Board with E while the vehicle waits at the start.
+  useEffect(() => {
+    const start = path.at(0, new THREE.Vector3());
+    return registerInteractable({
+      id: 'vehicle',
+      position: start,
+      radius: 4.5,
+      prompt: def.prompt,
+      enabled: () => st.current.state === 'idle',
+      onInteract: () => {
+        const s = st.current;
+        if (s.state !== 'idle') return;
+        s.state = 'boarding';
+        s.wait = 1.2;
+        playerState.ride = new THREE.Vector3();
+        playerState.yaw = s.yaw + Math.PI; // the player's yaw 0 looks toward -Z; the model's front is +Z
+        sfx.pickup();
+        setFlag('boarded');
+        toast('info', def.model === 'jeepney' ? 'Sakay na!' : 'Sakay sa bangka!', 'Puwede kang kumuha at maglagay ng litrato habang umaandar.');
+      },
+    });
+  }, [def, path]);
+
+  /** Is the stretch after a stop passable yet? */
+  const wayOpen = (stop: RideStop) => {
+    const from = stop.at + FRONT[def.model];
+    if (stop.check === 'lit') {
+      path.at(from, _p);
+      return useFlashLights.getState().lights.some((l) => _p.distanceTo(new THREE.Vector3(...l.pos)) < stop.len);
+    }
+    if (stop.check === 'clear') {
+      path.at(from, _p, _d);
+      for (const h of [0.6, 1.5, 2.4]) {
+        const ray = new rapier.Ray({ x: _p.x, y: _p.y + h, z: _p.z }, { x: _d.x, y: 0, z: _d.z });
+        if (world.castRay(ray, stop.len, true)) return false;
+      }
+      return true;
+    }
+    for (let x = 0; x <= stop.len; x += 1) {
+      path.at(from + x, _p);
+      const ray = new rapier.Ray({ x: _p.x, y: _p.y + 2, z: _p.z }, { x: 0, y: -1, z: 0 });
+      const hit = world.castRay(ray, 3, true);
+      if (!hit || 2 - hit.timeOfImpact < -0.6) return false;
+    }
+    return true;
+  };
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.1);
+    const s = st.current;
+    s.t += dt;
+    if (s.state === 'boarding') {
+      s.wait -= dt;
+      if (s.wait <= 0) s.state = 'riding';
+    }
+    if (s.state === 'riding' && !useGame.getState().result) {
+      const stop = def.stops?.find((x) => s.d < x.at + 0.01 && s.d + def.speed * dt >= x.at - 0.01 && !hasFlag(x.flag));
+      if (stop) {
+        s.d = stop.at;
+        const idx = def.stops!.indexOf(stop);
+        if (s.stopMsg !== idx) {
+          s.stopMsg = idx;
+          sfx.error();
+          toast('warning', stop.msg[0], stop.msg[1]);
+        }
+        s.check -= dt;
+        if (s.check <= 0) {
+          s.check = 0.3;
+          if (wayOpen(stop)) {
+            setFlag(stop.flag);
+            sfx.pickup();
+            toast('reward', 'Tuloy ang biyahe!', 'Nabuksan mo ang daan.');
+          }
+        }
+      } else {
+        s.d += def.speed * dt * timeScale.value;
+      }
+      if (s.d >= path.length) {
+        s.state = 'done';
+        playerState.ride = null;
+        teleportPlayer(new THREE.Vector3(...def.exit.pos), def.exit.yaw);
+        setFlag('ride_done');
+        sfx.pickup();
+      }
+    }
+    // Pose: follow the path, turning smoothly; the rider's view turns along.
+    path.at(s.d, _p, _d);
+    const target = Math.atan2(_d.x, _d.z);
+    let dy = target - s.yaw;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const turn = dy * (1 - Math.exp(-dt * 4));
+    s.yaw += turn;
+    model.position.copy(_p);
+    if (def.model === 'bangka') model.position.y += Math.sin(s.t * 1.7) * 0.04;
+    model.rotation.y = s.yaw;
+    if (playerState.ride && (s.state === 'boarding' || s.state === 'riding')) {
+      if (s.state === 'riding') playerState.yaw += turn;
+      _seat.set(...def.seat).applyAxisAngle(THREE.Object3D.DEFAULT_UP, s.yaw).add(model.position);
+      playerState.ride.copy(_seat);
+    }
+  });
+
+  return <primitive object={model} />;
+}

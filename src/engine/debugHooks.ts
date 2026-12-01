@@ -18,6 +18,7 @@ import { useLobby } from '@/store/lobbyStore';
 import { session } from '@/photo/session';
 import { lastStats, restartLevel, undoPlacement } from '@/photo/actions';
 import { ghostState } from '@/photo/GhostPreview';
+import { useLevelFlags } from '@/game/levelScript';
 import { timeScale } from './timeScale';
 
 export function installDebugHooks() {
@@ -41,6 +42,7 @@ export function installDebugHooks() {
     debugCompleteMain,
     missions: useMissions,
     ghostState,
+    levelFlags: useLevelFlags,
     timeScale,
     /** Skip menus: new save in slot 3 and straight into a level. */
     quickStart(levelId = 'test-plaza', difficulty: 'chill' | 'normal' | 'mahirap' | 'batikan' = 'normal') {

@@ -62,6 +62,43 @@ export const DIALOGUES: Record<string, DialogueScript> = {
       { id: 'b', speaker: 'Kapitana Rosa', color: '#c8553d', text: 'Kung may litrato ka ng kalesa, hawakan mo at ipakita sa akin! Ipapa-print ko para sa poster ng pista.' },
     ],
   },
+  celso: {
+    id: 'celso',
+    nodes: [
+      { id: 'a', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Iho! Pumutok ang Mayon! Hinarangan ng lava ang daan papunta sa evacuation center sa talampas." },
+      { id: 'b', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "Ang kamera mo... gumagawa ng lupa? Kung gano'n, gumawa ka ng ligtas na daan sa ibabaw ng lava!" },
+      { id: 'c', speaker: 'Kapitan Celso', color: '#ff8a3d', text: "At tandaan: may Nuno sa punso malapit sa kamalig. Magpaalam ka muna — \"Tabi-tabi po!\" — bago mo siya kunan." },
+    ],
+  },
+  islaw: {
+    id: 'islaw',
+    nodes: [
+      { id: 'a', speaker: 'Mang Islaw', color: '#2bc4b4', text: 'Magandang araw! Ako ang bangkero dito. Ihahatid kita sa loob ng ilog, hanggang sa silid ng balete.' },
+      { id: 'b', speaker: 'Mang Islaw', color: '#2bc4b4', text: 'Pero sobrang dilim sa loob! Ang Flash lens mo — kumuha ka ng litrato habang maliwanag pa dito, kahit langit lang. Dadalhin nito ang sikat ng araw.' },
+    ],
+  },
+  kapre: {
+    id: 'kapre',
+    nodes: [
+      { id: 'a', speaker: 'Ang Kapre', color: '#4a6a3a', text: 'Hmmm... isang tao? Matagal na akong walang bisita sa ilalim ng lupa.' },
+      { id: 'b', speaker: 'Ang Kapre', color: '#4a6a3a', text: 'Nakulong ako sa lumang litrato ng punong ito. Hindi ko na nakikita ang mga alitaptap na dati kong kasama tuwing gabi...' },
+      { id: 'c', speaker: 'Ang Kapre', color: '#4a6a3a', text: 'May mga alitaptap daw sa kabila ng malalim na tubig. Kung maipapakita mo sila sa akin, hihilahin ko ang mga ugat na humaharang sa daan mo.' },
+    ],
+  },
+  joy: {
+    id: 'joy',
+    nodes: [
+      { id: 'a', speaker: 'Ate Joy', color: '#ff7aa8', text: 'Hello, suki! Ang ganda ng Boracay, ano? Pero high tide ngayon, kaya lubog ang sandbar papunta sa isla.' },
+      { id: 'b', speaker: 'Ate Joy', color: '#ff7aa8', text: 'Tuwing paglubog ng araw, bumababa ang tubig. Kunin mo ang postcard ko ng sunset — sabi ng mga matatanda, nagdadala raw ito ng dapithapon!' },
+    ],
+  },
+  'kanor-rush': {
+    id: 'kanor-rush',
+    nodes: [
+      { id: 'a', speaker: 'Mang Kanor', color: C.kanor, text: "Boss! Huling biyahe na natin 'to: Plaza Liwanag! Hinihintay ka raw doon ni Lola." },
+      { id: 'b', speaker: 'Mang Kanor', color: C.kanor, text: 'Pero sira ang tulay sa Pasig at grabe ang trapik. Habang umaandar tayo, gamitin mo ang kamera mo, ha? Ako na ang bahala sa manibela!' },
+    ],
+  },
   'lola-intro': {
     id: 'lola-intro',
     nodes: [

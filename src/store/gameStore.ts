@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import type { LightPresetId } from '@/art/lightPresets';
 
 export type CameraMode = 'first' | 'third';
-export type Screen = 'title' | 'menu' | 'newGame' | 'load' | 'settings' | 'album' | 'credits' | 'loading' | 'game';
+export type Screen = 'title' | 'menu' | 'newGame' | 'load' | 'settings' | 'album' | 'credits' | 'loading' | 'game' | 'ending';
 
 export interface LevelResult {
   levelId: string;
@@ -18,6 +18,10 @@ export interface LevelResult {
   liwanag: number;
   newBest: boolean;
   challenges?: { title: string; done: boolean; ever: boolean }[];
+  /** First clear of a world: the album page it restored. */
+  storyPage?: string;
+  /** The finale was just completed for the first time: show the ending. */
+  ending?: boolean;
 }
 
 interface GameState {

@@ -22,6 +22,10 @@ import { toast } from '@/store/hudStore';
 import { FILM_REFUND_CHANCE, hasSkill, lensDef } from '@/game/skills';
 import { equippedNow } from '@/game/cosmetics';
 import { applyFrame } from './frames';
+import { withoutRemoved } from '@/game/levelScript';
+import { nunoBlocksSnap, nunoState } from '@/game/Nuno';
+import { worldFrustum } from './frustum';
+import { inDaylight } from '@/game/LightSystems';
 
 export const lastStats: { capture: CaptureStats; place: CaptureStats; placeCam: number[] } = {
   capture: { ms: 0, tested: 0, cut: 0 },
@@ -71,10 +75,17 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     toast('warning', 'Lumang Litrato lens', 'Pang-lagay lang ito ng mga lumang litrato ni Lola. Pindutin ang C para magpalit.');
     return null;
   }
+  if (performance.now() < ui.fogUntil) {
+    sfx.error();
+    toast('warning', 'Malabo pa ang lente!', `${Math.ceil((ui.fogUntil - performance.now()) / 1000)} segundo pa bago luminaw.`);
+    return null;
+  }
   const lens = lensDef(ui.lens);
   camera.updateMatrixWorld();
   const camWorld = camera.matrixWorld.clone();
   const params = { vFov: lens.vFov, aspect: lens.aspect, near: PHOTO_NEAR, far: lens.range };
+  // "Tabi-tabi po": photographing the Nuno's mound without permission fogs the lens.
+  if (nunoState.pos && nunoBlocksSnap(worldFrustum(params, camWorld).containsPoint(nunoState.pos))) return null;
 
   photoCam.fov = lens.vFov;
   photoCam.aspect = lens.aspect;
@@ -103,6 +114,13 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
     tags: [],
     source: 'camera',
   };
+  // A sunbeam in a cave counts as daylight.
+  if ((photo.timeOfDay === 'cave' || photo.timeOfDay === 'night') && inDaylight(new THREE.Vector3().setFromMatrixPosition(camWorld))) photo.timeOfDay = 'noon';
+  // Flash lens: only daylight can be carried into dark places.
+  if (lens.id === 'flash') {
+    photo.flash = photo.timeOfDay !== 'night' && photo.timeOfDay !== 'cave';
+    if (!photo.flash) toast('info', 'Walang liwanag ng araw dito', 'Kumuha ng Flash photo sa maliwanag na lugar para magdala ng ilaw.');
+  }
   // Geometry is captured in the background while the print animation plays.
   photo.ready = capturePieces(world.pieces, camWorld, params, lastStats.capture).then((pieces) => {
     photo.pieces = pieces;
@@ -132,20 +150,88 @@ export function snapPhoto(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: T
   return photo;
 }
 
+/** Double Exposure: one photo made of two (both contents, one placement). */
+function mergePhotos(a: Photo, b: Photo): Photo {
+  const w = Math.round(Math.max(a.canvas.width, b.canvas.width));
+  const h = Math.round(Math.max(a.canvas.height, b.canvas.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(a.canvas, 0, 0, w, h);
+  ctx.globalAlpha = 0.55;
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(b.canvas, 0, 0, w, h);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  const merged: Photo = {
+    id: session.newId(),
+    pieces: [],
+    ready: Promise.resolve(),
+    thumb: canvas.toDataURL('image/jpeg', 0.85),
+    canvas,
+    lens: 'double',
+    vFov: Math.max(a.vFov, b.vFov),
+    aspect: Math.max(a.aspect, b.aspect),
+    far: Math.max(a.far * a.scale, b.far * b.scale),
+    scale: 1,
+    timeOfDay: b.timeOfDay,
+    tags: [...new Set([...a.tags, ...b.tags])],
+    source: 'double',
+    title: 'Double Exposure',
+    flash: a.flash || b.flash,
+  };
+  // Zoomed parts keep their size: bake each photo's scale into its copy.
+  merged.ready = Promise.all([a.ready, b.ready]).then(() => {
+    merged.pieces = [a, b].flatMap((ph) =>
+      ph.pieces.map((pp) => {
+        const g = pp.geometry.clone();
+        if (ph.scale !== 1) g.applyMatrix4(new THREE.Matrix4().makeScale(ph.scale, ph.scale, ph.scale));
+        return { ...pp, geometry: g };
+      }),
+    );
+    merged.tags = [...new Set([...a.tags, ...b.tags])];
+  });
+  return merged;
+}
+
 /** Start placing the held photo. Returns false if nothing could be placed. */
 export function placeSelected(camera: THREE.PerspectiveCamera) {
   const ui = usePhotoUI.getState();
   if (busy || ui.selected === null) return false;
-  const slot = ui.selected;
+  let slot = ui.selected;
   const meta = ui.slots[slot];
-  const photo = meta && session.photos.get(meta.id);
+  let photo = meta && session.photos.get(meta.id);
   if (!photo) return false;
-  // Lola's old photos only come to life through the Lumang Litrato lens.
-  if (photo.source === 'lola' && ui.lens !== 'old') {
+  const double = ui.lens === 'double';
+  // Lola's old photos only come to life through the Lumang Litrato lens (or in a double exposure).
+  if (photo.source === 'lola' && ui.lens !== 'old' && !double) {
     sfx.error();
     toast('warning', 'Lumang litrato ito!', ui.unlockedLenses.includes('old') ? 'Pindutin ang C para gamitin ang Lumang Litrato lens.' : 'Kailangan mo ang Lumang Litrato lens.');
     return false;
   }
+  let slots = ui.slots.filter((_, i) => i !== slot);
+  if (double) {
+    const first = ui.doubleFirst && ui.slots.some((m) => m.id === ui.doubleFirst) ? session.photos.get(ui.doubleFirst) : undefined;
+    if (!first) {
+      // First exposure: remember it, then pick the second photo.
+      usePhotoUI.setState({ doubleFirst: photo.id, selected: null, mode: 'idle' });
+      sfx.select();
+      toast('info', 'Unang exposure!', 'Pumili ng pangalawang litrato (1–5) at ilagay para pagsamahin.');
+      return true;
+    }
+    if (first.id === photo.id) {
+      sfx.error();
+      toast('warning', 'Parehong litrato', 'Pumili ng IBANG litrato para sa pangalawang exposure.');
+      return false;
+    }
+    const merged = mergePhotos(first, photo);
+    session.addPhoto(merged);
+    slots = slots.filter((m) => m.id !== first.id);
+    slot = Math.min(slot, slots.length);
+    photo = merged;
+  }
+  const placing = photo;
 
   camera.updateMatrixWorld();
   const camWorld = camera.matrixWorld.clone();
@@ -153,25 +239,27 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
   const player = { pos: playerState.position.clone(), yaw: playerState.yaw, pitch: playerState.pitch };
   const mirror = ui.lens === 'mirror';
   const epoch = session.epoch;
+  const placedMeta = metaOf(placing);
 
   // Instant feedback; the world swaps in when the geometry is ready.
-  const slots = ui.slots.filter((_, i) => i !== slot);
-  usePhotoUI.setState((s) => ({ slots, selected: null, mode: 'idle', placeFx: { key: (s.placeFx?.key ?? 0) + 1, meta } }));
+  usePhotoUI.setState((s) => ({ slots, selected: null, mode: 'idle', doubleFirst: null, placeFx: { key: (s.placeFx?.key ?? 0) + 1, meta: placedMeta } }));
   sfx.place();
   setBusy(true);
-  session.pinned.add(photo.id); // not in slots or history yet: protect from GC
+  session.pinned.add(placing.id); // not in slots or history yet: protect from GC
 
   void (async () => {
     try {
-      await photo.ready;
+      await placing.ready;
       const current = world.pieces;
-      const res = await placePhoto(photo, camWorld, current, mirror, lastStats.place);
+      const res = await placePhoto(placing, camWorld, current, mirror, lastStats.place);
       if (session.epoch !== epoch) return; // level changed meanwhile
-      session.push({ pieces: current, player, photo, slot });
+      session.push({ pieces: current, player, photo: placing, slot });
       session.trackPieces(res.pieces);
       world.setPieces(res.pieces);
-      const safe = findSafeSpot(playerState.position, res.added);
-      if (safe) teleportPlayer(safe);
+      if (!playerState.ride) {
+        const safe = findSafeSpot(playerState.position, res.added);
+        if (safe) teleportPlayer(safe);
+      }
       usePhotoUI.setState({ canUndo: true });
       session.collect(world.pieces, heldIds());
       levelClock.photosPlaced++;
@@ -179,13 +267,20 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
         const b = p.geometry.boundingBox!;
         return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z];
       });
-      emit({ type: 'photoPlaced', tags: photo.tags, boxes, source: photo.source, scale: photo.scale, lens: photo.lens });
+      // A daylight Flash photo brings its light: a glowing volume a few meters ahead.
+      let light: [number, number, number] | undefined;
+      if (placing.flash) {
+        const fwd = new THREE.Vector3(0, 0, -1).transformDirection(camWorld);
+        const at = new THREE.Vector3().setFromMatrixPosition(camWorld).addScaledVector(fwd, 7);
+        light = [at.x, at.y, at.z];
+      }
+      emit({ type: 'photoPlaced', tags: placing.tags, boxes, source: placing.source, scale: placing.scale, lens: placing.lens, light, timeOfDay: placing.timeOfDay });
     } catch (e) {
       console.warn('[silip] placement failed', e);
-      if (session.epoch === epoch) givePhoto(photo);
+      if (session.epoch === epoch) givePhoto(placing);
       sfx.error();
     } finally {
-      session.pinned.delete(photo.id);
+      session.pinned.delete(placing.id);
       setBusy(false);
     }
   })();
@@ -201,8 +296,8 @@ export function undoPlacement() {
     ui.showToast('Wala nang ma-undo.');
     return false;
   }
-  world.setPieces(s.pieces);
-  teleportPlayer(s.player.pos, s.player.yaw);
+  world.setPieces(withoutRemoved(s.pieces));
+  if (!playerState.ride) teleportPlayer(s.player.pos, s.player.yaw);
   playerState.pitch = s.player.pitch;
   let slots = ui.slots;
   if (s.photo && session.photos.has(s.photo.id) && !slots.some((m) => m.id === s.photo!.id)) {
@@ -223,6 +318,7 @@ export function restartLevel() {
   setBusy(false);
   world.setPieces(session.initial);
   session.stack = [];
+  session.removedTags.clear();
   const ui = usePhotoUI.getState();
   ui.set({ slots: [], selected: null, mode: 'idle', film: ui.filmMax, canUndo: false });
   respawnPlayer();

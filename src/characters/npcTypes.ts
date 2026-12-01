@@ -24,4 +24,6 @@ export interface NpcDef {
   marker?: '!' | '?';
   /** Show the floating name tag. */
   nameTag?: boolean;
+  /** Size multiplier (the Kapre is a giant). */
+  scale?: number;
 }

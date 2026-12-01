@@ -2,6 +2,7 @@
  * Viewfinder overlay while the camera is raised: framed area (outside darkened),
  * rule-of-thirds grid, corner brackets, focus box and lens/film info.
  */
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Aperture, BatteryFull, Film } from 'lucide-react';
 import { usePhotoUI } from '@/store/photoStore';
@@ -25,6 +26,14 @@ export function Viewfinder() {
   const unlimited = usePhotoUI((s) => s.unlimitedFilm);
   const zoom = usePhotoUI((s) => s.zoom);
   const slowmo = useSave((s) => !!(s.active !== null && s.slots[s.active]?.skills.includes('body-slowmo')));
+  const fogUntil = usePhotoUI((s) => s.fogUntil);
+  const [, tick] = useState(0);
+  const fogLeft = Math.max(0, Math.ceil((fogUntil - performance.now()) / 1000));
+  useEffect(() => {
+    if (fogLeft <= 0) return;
+    const t = window.setTimeout(() => tick((n) => n + 1), 500);
+    return () => window.clearTimeout(t);
+  });
   if (mode !== 'aim') return null;
   const L = LENSES[lens];
   const corner = 'absolute h-8 w-8 border-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]';
@@ -37,6 +46,13 @@ export function Viewfinder() {
       transition={{ duration: 0.15 }}
     >
       <div className="absolute rounded-md" style={{ ...frameStyle(frame.hw, frame.hh), boxShadow: '0 0 0 9999px rgba(20,14,10,0.45)' }}>
+        {fogLeft > 0 && (
+          <div className="absolute inset-0 flex items-center justify-center rounded-md bg-[radial-gradient(circle,rgba(235,240,245,0.75),rgba(200,210,220,0.95))] backdrop-blur-md">
+            <span className="rounded-xl bg-white/70 px-3 py-1 text-center font-display text-lg font-extrabold text-ink">
+              🍄 Malabo ang lente… {fogLeft}s
+            </span>
+          </div>
+        )}
         {/* thirds grid */}
         <div className="absolute inset-y-0 left-1/3 w-px bg-white/30" />
         <div className="absolute inset-y-0 left-2/3 w-px bg-white/30" />

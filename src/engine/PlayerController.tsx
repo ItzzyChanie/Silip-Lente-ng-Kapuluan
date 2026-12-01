@@ -175,93 +175,106 @@ export function PlayerController() {
       if (input.pressed('toggleView')) game.toggleCameraMode();
     }
 
-    // ----- Move -----
-    const axes = input.locked && !playerState.frozen ? input.moveAxes() : { x: 0, y: 0 };
-    const yaw = playerState.yaw;
-    _wish.set(axes.x * Math.cos(yaw) - axes.y * Math.sin(yaw), 0, -axes.x * Math.sin(yaw) - axes.y * Math.cos(yaw));
-    if (_wish.lengthSq() > 1) _wish.normalize();
-    const running = input.isDown('run');
-    const speed = running ? RUN_SPEED : WALK_SPEED;
-    const v = playerState.velocity;
-    const accel = playerState.grounded ? 14 : 4.5;
-    const k = 1 - Math.exp(-accel * dt);
-    v.x += (_wish.x * speed - v.x) * k;
-    v.z += (_wish.z * speed - v.z) * k;
-
-    t.sinceGrounded = playerState.grounded ? 0 : t.sinceGrounded + dt;
-    t.sinceJumpPress = input.pressed('jump') ? 0 : t.sinceJumpPress + dt;
-    let jumped = false;
-    if (t.sinceJumpPress < JUMP_BUFFER && t.sinceGrounded < COYOTE) {
-      v.y = JUMP_VELOCITY;
-      t.sinceJumpPress = 10;
-      t.sinceGrounded = 10;
-      jumped = true;
-    }
-    v.y += GRAVITY * dt;
-    if (playerState.grounded && !jumped && v.y < -2) v.y = -2;
-
-    const collider = rb.collider(0);
-    const desired = { x: v.x * dt, y: v.y * dt, z: v.z * dt };
-    controller.computeColliderMovement(collider, desired);
-    const mv = controller.computedMovement();
-    const wasGrounded = playerState.grounded;
-    playerState.grounded = controller.computedGrounded() && !jumped;
-    if (playerState.grounded && v.y < 0) v.y = -2;
-    // Bonk head on ceilings.
-    if (v.y > 0 && mv.y < desired.y * 0.5) v.y = 0;
-    // Step assist: photo seams leave small lips/wedges the auto-step can't climb.
-    // If we're pushing into something low with a walkable top, hop onto it.
-    const blocked = Math.hypot(mv.x, mv.z) < Math.hypot(desired.x, desired.z) * 0.35;
-    let stepped: { x: number; y: number; z: number } | null = null;
-    if (playerState.grounded && blocked && _wish.lengthSq() > 0.25 && v.y <= 0) {
-      const top = ledgeTop(world, rapier, rb, _wish);
-      if (top !== null) stepped = stepUpTarget(world, rapier, rb, _wish, top);
-    }
-    // Kill horizontal velocity into walls so we don't "stick" with stored speed.
-    if (Math.abs(mv.x) < Math.abs(desired.x) * 0.5) v.x *= 0.5;
-    if (Math.abs(mv.z) < Math.abs(desired.z) * 0.5) v.z *= 0.5;
-
-    const cur = rb.translation();
-    const next = stepped ?? { x: cur.x + mv.x, y: cur.y + mv.y, z: cur.z + mv.z };
-    if (next.y < KILL_Y) {
-      respawnPlayer();
-    } else {
-      rb.setNextKinematicTranslation(next);
-      playerState.position.set(next.x, next.y - CENTER_OFFSET, next.z);
-      playerState.focus.copy(playerState.position);
-    }
-
-    // ----- Locomotion state for animation -----
-    const hSpeed = Math.hypot(v.x, v.z);
-    playerState.speed01 = Math.min(1, hSpeed / RUN_SPEED * (running ? 1 : 1.3));
-    if (!playerState.grounded) t.airTime += dt;
-    if (playerState.grounded && !wasGrounded && t.airTime > 0.25) playerState.sinceLand = 0;
-    if (playerState.grounded) t.airTime = 0;
-    playerState.sinceLand += dt;
-    playerState.locomotion = !playerState.grounded
-      ? v.y > 0
-        ? 'jump'
-        : t.airTime > 0.2
-          ? 'fall'
-          : 'idle'
-      : hSpeed > 0.4
-        ? running && hSpeed > WALK_SPEED * 0.9
-          ? 'run'
-          : 'walk'
-        : 'idle';
-
-    // Body faces movement in third person, look direction in first person.
-    const third = game.cameraMode === 'third';
-    if (third && hSpeed > 0.4) {
-      const target = Math.atan2(-v.x, -v.z);
-      let d = target - playerState.bodyYaw;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      playerState.bodyYaw += d * (1 - Math.exp(-dt * 12));
-    } else if (!third) {
+    // ----- Riding (boat, jeepney): carried by the vehicle, camera still free -----
+    if (playerState.ride) {
+      const r = playerState.ride;
+      playerState.velocity.set(0, 0, 0);
+      rb.setNextKinematicTranslation({ x: r.x, y: r.y + CENTER_OFFSET, z: r.z });
+      playerState.position.copy(r);
+      playerState.focus.copy(r);
+      playerState.grounded = true;
+      playerState.locomotion = 'idle';
+      playerState.speed01 = 0;
       playerState.bodyYaw = playerState.yaw;
+    } else {
+      // ----- Move -----
+      const axes = input.locked && !playerState.frozen ? input.moveAxes() : { x: 0, y: 0 };
+      const yaw = playerState.yaw;
+      _wish.set(axes.x * Math.cos(yaw) - axes.y * Math.sin(yaw), 0, -axes.x * Math.sin(yaw) - axes.y * Math.cos(yaw));
+      if (_wish.lengthSq() > 1) _wish.normalize();
+      const running = input.isDown('run');
+      const speed = running ? RUN_SPEED : WALK_SPEED;
+      const v = playerState.velocity;
+      const accel = playerState.grounded ? 14 : 4.5;
+      const k = 1 - Math.exp(-accel * dt);
+      v.x += (_wish.x * speed - v.x) * k;
+      v.z += (_wish.z * speed - v.z) * k;
+
+      t.sinceGrounded = playerState.grounded ? 0 : t.sinceGrounded + dt;
+      t.sinceJumpPress = input.pressed('jump') ? 0 : t.sinceJumpPress + dt;
+      let jumped = false;
+      if (t.sinceJumpPress < JUMP_BUFFER && t.sinceGrounded < COYOTE) {
+        v.y = JUMP_VELOCITY;
+        t.sinceJumpPress = 10;
+        t.sinceGrounded = 10;
+        jumped = true;
+      }
+      v.y += GRAVITY * dt;
+      if (playerState.grounded && !jumped && v.y < -2) v.y = -2;
+
+      const collider = rb.collider(0);
+      const desired = { x: v.x * dt, y: v.y * dt, z: v.z * dt };
+      controller.computeColliderMovement(collider, desired);
+      const mv = controller.computedMovement();
+      const wasGrounded = playerState.grounded;
+      playerState.grounded = controller.computedGrounded() && !jumped;
+      if (playerState.grounded && v.y < 0) v.y = -2;
+      // Bonk head on ceilings.
+      if (v.y > 0 && mv.y < desired.y * 0.5) v.y = 0;
+      // Step assist: photo seams leave small lips/wedges the auto-step can't climb.
+      // If we're pushing into something low with a walkable top, hop onto it.
+      const blocked = Math.hypot(mv.x, mv.z) < Math.hypot(desired.x, desired.z) * 0.35;
+      let stepped: { x: number; y: number; z: number } | null = null;
+      if (playerState.grounded && blocked && _wish.lengthSq() > 0.25 && v.y <= 0) {
+        const top = ledgeTop(world, rapier, rb, _wish);
+        if (top !== null) stepped = stepUpTarget(world, rapier, rb, _wish, top);
+      }
+      // Kill horizontal velocity into walls so we don't "stick" with stored speed.
+      if (Math.abs(mv.x) < Math.abs(desired.x) * 0.5) v.x *= 0.5;
+      if (Math.abs(mv.z) < Math.abs(desired.z) * 0.5) v.z *= 0.5;
+
+      const cur = rb.translation();
+      const next = stepped ?? { x: cur.x + mv.x, y: cur.y + mv.y, z: cur.z + mv.z };
+      if (next.y < KILL_Y) {
+        respawnPlayer();
+      } else {
+        rb.setNextKinematicTranslation(next);
+        playerState.position.set(next.x, next.y - CENTER_OFFSET, next.z);
+        playerState.focus.copy(playerState.position);
+      }
+
+      // ----- Locomotion state for animation -----
+      const hSpeed = Math.hypot(v.x, v.z);
+      playerState.speed01 = Math.min(1, hSpeed / RUN_SPEED * (running ? 1 : 1.3));
+      if (!playerState.grounded) t.airTime += dt;
+      if (playerState.grounded && !wasGrounded && t.airTime > 0.25) playerState.sinceLand = 0;
+      if (playerState.grounded) t.airTime = 0;
+      playerState.sinceLand += dt;
+      playerState.locomotion = !playerState.grounded
+        ? v.y > 0
+          ? 'jump'
+          : t.airTime > 0.2
+            ? 'fall'
+            : 'idle'
+        : hSpeed > 0.4
+          ? running && hSpeed > WALK_SPEED * 0.9
+            ? 'run'
+            : 'walk'
+          : 'idle';
+
+      // Body faces movement in third person, look direction in first person.
+      if (game.cameraMode === 'third' && hSpeed > 0.4) {
+        const target = Math.atan2(-v.x, -v.z);
+        let d = target - playerState.bodyYaw;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        playerState.bodyYaw += d * (1 - Math.exp(-dt * 12));
+      } else if (game.cameraMode !== 'third') {
+        playerState.bodyYaw = playerState.yaw;
+      }
     }
 
     // ----- Camera -----
+    const third = game.cameraMode === 'third';
     const fov = playerState.fovOverride ?? (third ? settings.fov - 5 : settings.fov);
     if (Math.abs(camera.fov - fov) > 0.02) {
       camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * (playerState.fovOverride ? 16 : 8)));

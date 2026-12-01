@@ -30,6 +30,7 @@ import { LoadGame } from '@/ui/screens/LoadGame';
 import { SettingsScreen } from '@/ui/screens/SettingsScreen';
 import { AlbumScreen } from '@/ui/screens/AlbumScreen';
 import { Credits } from '@/ui/screens/Credits';
+import { EndingScreen } from '@/ui/screens/EndingScreen';
 import { LoadingScreen } from '@/ui/screens/LoadingScreen';
 import { PauseMenu } from '@/ui/screens/PauseMenu';
 import { LevelComplete } from '@/ui/screens/LevelComplete';
@@ -126,6 +127,7 @@ export default function App() {
         {screen === 'settings' && <SettingsScreen key="settings" />}
         {screen === 'album' && <AlbumScreen key="album" />}
         {screen === 'credits' && <Credits key="credits" />}
+        {screen === 'ending' && <EndingScreen key="ending" />}
         {screen === 'loading' && <LoadingScreen key="loading" />}
       </AnimatePresence>
       {screen === 'game' && <PauseMenu />}

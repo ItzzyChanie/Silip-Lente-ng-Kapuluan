@@ -115,6 +115,8 @@ function buildFar(def: SceneryDef) {
         const a = (i / 12) * Math.PI * 2;
         b.box(V.radius * 0.05, V.height * 0.5, V.radius * 0.55, { color: 0x7a7468, r: 0.5 }, { pos: [V.pos[0] + Math.cos(a) * V.radius * 0.33, V.pos[1] + V.height * 0.45, V.pos[2] + Math.sin(a) * V.radius * 0.33], rot: [0.55, -a + Math.PI / 2, 0] });
       }
+      // Just a subtle orange glow in the crater (glow materials brighten at night).
+      if (V.glow !== false) b.add(S.roundedCylinder(V.radius * 0.05, V.height * 0.015, 0.2, 16), { color: 0xff8a3a, jitter: 0, collide: false }, { pos: [V.pos[0], V.pos[1] + V.height * 0.995, V.pos[2]] });
     }
     const g = b.build()[0]?.geometry;
     if (g) {
@@ -160,7 +162,7 @@ export function Scenery({ def }: { def: SceneryDef }) {
   const smokeRef = useRef<THREE.InstancedMesh>(null);
   const smoke = useMemo(() => {
     const geo = S.blob(1, 1, 0.15, 3);
-    const mat = new THREE.MeshToonMaterial({ color: 0xf4f1ec, emissive: 0xb9b3ad, emissiveIntensity: 0.45, gradientMap: toonGradient(), transparent: true, opacity: 0.85, fog: false });
+    const mat = new THREE.MeshToonMaterial({ color: 0xe8e6e2, emissive: 0x9a958e, emissiveIntensity: 0.4, gradientMap: toonGradient(), transparent: true, opacity: 0.55, depthWrite: false, fog: false });
     return { geo, mat, n: 12 };
   }, []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -182,11 +184,11 @@ export function Scenery({ def }: { def: SceneryDef }) {
     const V = def.volcano;
     const mesh = smokeRef.current;
     if (V?.smoke && mesh) {
-      smoke.mat.emissive.copy(skyUniforms.uHorizon.value).multiplyScalar(0.6);
+      smoke.mat.emissive.setRGB(0.55, 0.53, 0.5).lerp(skyUniforms.uHorizon.value, 0.15);
       for (let i = 0; i < smoke.n; i++) {
         const life = (t * 0.03 + i / smoke.n) % 1;
         dummy.position.set(V.pos[0] + life * V.radius * 0.6 + Math.sin(i * 3 + t * 0.2) * 3, V.pos[1] + V.height + life * V.height * 0.55, V.pos[2] + life * V.radius * 0.15);
-        dummy.scale.setScalar(V.radius * (0.035 + life * 0.13));
+        dummy.scale.setScalar(V.radius * (0.02 + life * 0.06)); // a thin, light plume (not a blanket)
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       }

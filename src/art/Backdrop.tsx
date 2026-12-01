@@ -34,6 +34,7 @@ function buildBackdrop(hills: boolean, volcano: boolean) {
   if (volcano) {
     b.add(S.cone(70, 62, 28), { color: 0x6f8f62, pattern: Pattern.grass }, { pos: [-60, 26, -170] });
     b.add(S.cone(25, 22.2, 20), { color: 0x8a8578 }, { pos: [-60, 46.2, -170] });
+    b.add(S.roundedCylinder(3, 0.6, 0.1, 14), { color: 0xff8a3a, jitter: 0, collide: false }, { pos: [-60, 56.9, -170] }); // crater glow
   }
   const g = b.build()[0]?.geometry ?? null;
   if (g) {
@@ -61,7 +62,7 @@ export function Backdrop({ hills = true, volcano = false }: Props) {
   const smokeRef = useRef<THREE.InstancedMesh>(null);
   const smoke = useMemo(() => {
     const g = S.blob(1, 1, 0.15, 3);
-    const m = new THREE.MeshToonMaterial({ color: 0xf4f1ec, emissive: 0xb9b3ad, emissiveIntensity: 0.45, gradientMap: toonGradient(), transparent: true, opacity: 0.88, fog: false });
+    const m = new THREE.MeshToonMaterial({ color: 0xe8e6e2, emissive: 0x9a958e, emissiveIntensity: 0.4, gradientMap: toonGradient(), transparent: true, opacity: 0.55, depthWrite: false, fog: false });
     return { g, m, n: 10 };
   }, []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -70,11 +71,11 @@ export function Backdrop({ hills = true, volcano = false }: Props) {
     const mesh = smokeRef.current;
     if (!mesh) return;
     const t = clock.elapsedTime;
-    smoke.m.emissive.copy(skyUniforms.uHorizon.value).multiplyScalar(0.6);
+    smoke.m.emissive.setRGB(0.55, 0.53, 0.5).lerp(skyUniforms.uHorizon.value, 0.15);
     for (let i = 0; i < smoke.n; i++) {
       const life = ((t * 0.035 + i / smoke.n) % 1);
       dummy.position.set(-60 + life * 30 + Math.sin(i * 3 + t * 0.2) * 2, 58 + life * 45, -170 + life * 10);
-      dummy.scale.setScalar(4 + life * 14);
+      dummy.scale.setScalar(2.2 + life * 6); // a thin, light plume
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }

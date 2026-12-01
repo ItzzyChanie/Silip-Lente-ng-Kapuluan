@@ -207,7 +207,15 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   challenge, board at Mang Andoy on Calle del Cabildo), Guardia Civil patrols with slung rifles and
   shakos. Cathedral facade rebuilt (two tiers, volutes, solid pediment, closed gable roof); every
   hollow gable on the landmarks replaced with solid pediments.
-- ⬜ Vigan · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
+- ✅ **World 4: Vigan (present day)** — rebuilt from scratch (`src/levels/vigan/`), ~2× bigger on real terrain:
+  the Govantes river (strong current) with farmland south of it, Calle Crisologo between two closed blocks of
+  bahay na bato (the only way to the plaza), Plaza Salcedo with the long fountain, St. Paul Cathedral (earthquake
+  baroque buttresses) + octagonal belfry, Plaza Burgos empanadahan, the Pagburnayan (burnay kiln + jars), a
+  Syquia-style mansion, and Bantay hill (cliff-sided mesa) with its brick bell tower. Main progression through
+  3 gaps: Lola's 1958 photo of the kalesa bridge (Lumang Litrato lens), the stretch of Calle Crisologo the
+  Tikbalang tore out (over a void), the middle of the Bantay stairway (postcard) — then the portal on the hill.
+  Side missions: Ang Burnay ni Mang Pedring, Mga Pamana ng Vigan. Challenges: Paseo en Kalesa (ride),
+  St. Paul Cathedral, Kolektor, Matipid. Tricycles, kalesas, tourists, vendors, pigeons, goats, egrets. · ⬜ Banaue · ⬜ Chocolate Hills · ⬜ Mayon · ⬜ Underground River · ⬜ Boracay · ⬜ Manila
 
 ## Fix & Polish round 1 (playtest feedback) 🔄
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective

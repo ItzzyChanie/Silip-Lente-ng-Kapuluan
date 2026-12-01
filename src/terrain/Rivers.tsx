@@ -4,7 +4,10 @@
  * turns to white foam where it drops (rapids), and is swimmable everywhere
  * along it (registered as a curved water volume).
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { playerState, respawnSafe } from '@/engine/playerState';
+import { toast } from '@/store/hudStore';
 import * as THREE from 'three';
 import { ModelBuilder } from '@/art/builder';
 import { worldMaterials } from '@/art/materials';
@@ -133,6 +136,20 @@ function River({ def }: { def: RiverDef }) {
       off();
     };
   }, [def, samples]);
+  // A strong current (no swimming): falling in sends you back to safe ground.
+  const cool = useRef(0);
+  useFrame((_, dt) => {
+    if (def.swim !== false) return;
+    cool.current = Math.max(0, cool.current - dt);
+    const p = playerState.position;
+    if (cool.current > 0 || playerState.ride) return;
+    const n = nearest(samples, p.x, p.z);
+    if (n.d < def.width / 2 && p.y < n.s.y - 0.4) {
+      cool.current = 1.5;
+      toast('warning', 'Malakas ang agos!', 'Hindi ligtas lumangoy dito. Ibinalik kita sa pampang.');
+      respawnSafe();
+    }
+  });
   return <primitive object={mesh} />;
 }
 

@@ -79,6 +79,43 @@ export const DIALOGUES: Record<string, DialogueScript> = {
   'yapak-4': { id: 'yapak-4', nodes: [{ id: 'a', speaker: 'Yapak 4/6 · Sa Harap ng Katedral', color: '#c9962e', text: 'Dumaan siya malapit sa Katedral ng Maynila, ang puso ng lumang lungsod. Kunan ang Manila Cathedral.' }] },
   'yapak-5': { id: 'yapak-5', nodes: [{ id: 'a', speaker: 'Yapak 5/6 · San Agustin', color: '#c9962e', text: 'Ang San Agustin, ang pinakamatandang simbahang bato sa Maynila, ay saksi sa kasaysayan ng bayan. Kunan ang San Agustin Church.' }] },
   'yapak-6': { id: 'yapak-6', nodes: [{ id: 'a', speaker: 'Yapak 6/6 · Ang Muralla sa Silangan', color: '#c9962e', text: 'Mula sa muralla, tanaw ang Bagumbayan, kung saan siya binaril at naging bayani. Kunin ang lumang litrato ng garita at ibalik ito.' }] },
+  'ilo-tulay': {
+    id: 'ilo-tulay',
+    nodes: [
+      { id: 'a', speaker: 'Manong Ilo', color: '#8a5a3a', text: 'Naku, apo! Gumuho ang tulay ng kalesa noong bagyo. Malakas ang agos, kaya hindi puwedeng lumangoy.' },
+      { id: 'b', speaker: 'Manong Ilo', color: '#8a5a3a', text: 'Pero may lumang litrato ang Lola mo ng tulay noong 1958, nandiyan sa poster stand. Kunin mo (E).' },
+      { id: 'c', speaker: 'Manong Ilo', color: '#8a5a3a', text: 'Lumang litrato iyan, kaya pindutin ang C para gamitin ang Lumang Litrato lens. Tumayo sa kumikinang na bilog at ilagay!' },
+    ],
+  },
+  'bitoy-calle': {
+    id: 'bitoy-calle',
+    nodes: [
+      { id: 'a', speaker: 'Ka Bitoy', color: '#5e3a24', text: 'Magandang hapon! Nakita mo ba? Isang Tikbalang ang naligaw dito kagabi, at sa galit niya, pinunit niya ang isang bahagi ng Calle Crisologo!' },
+      { id: 'b', speaker: 'Ka Bitoy', color: '#5e3a24', text: 'Hindi ka makakadaan papuntang Plaza Salcedo. Pero heto: may lumang litrato ako ng kalye sa poster stand sa tapat ng tindahan ko.' },
+      { id: 'c', speaker: 'Ka Bitoy', color: '#5e3a24', text: 'Ibalik mo ang kalye, at baka makauwi na rin ang Tikbalang sa bundok.' },
+    ],
+  },
+  'kapitana-salamat': {
+    id: 'kapitana-salamat',
+    nodes: [
+      { id: 'a', speaker: 'Kapitana Rosa', color: '#c8553d', text: 'Ang ganda ng litrato ng kalesa! Ipapa-print ko ito para sa poster ng pista. Salamat!' },
+      { id: 'b', speaker: 'Kapitana Rosa', color: '#c8553d', text: 'Ang Liwanag Portal? Nasa tuktok ng burol ng Bantay, sa tabi ng kampanaryo. Pero gumuho ang gitna ng hagdan... Si Aling Cora sa paanan ng hagdan ay may postcard nito!' },
+    ],
+  },
+  'cora-hagdan': {
+    id: 'cora-hagdan',
+    nodes: [
+      { id: 'a', speaker: 'Aling Cora', color: '#2bb673', text: 'Gumuho ang gitna ng hagdan ng Bantay noong lindol. Pero tingnan mo ang postcard ko: kuha ito mula mismo sa hagdan, noong buo pa!' },
+      { id: 'b', speaker: 'Aling Cora', color: '#2bb673', text: 'Kunin mo sa stand (E), umakyat hanggang sa may sira, humarap pataas at ilagay. Kapag naging berde ang frame, tama ang puwesto mo!' },
+    ],
+  },
+  pedring: {
+    id: 'pedring',
+    nodes: [
+      { id: 'a', speaker: 'Mang Pedring', color: '#8a5a3a', text: 'Ito ang Pagburnayan! Dito ginagawa ang burnay, ang mga bangang luwad ng Vigan, sa loob ng mahabang pugon na parang dragon.' },
+      { id: 'b', speaker: 'Mang Pedring', color: '#8a5a3a', text: 'Puwede mo bang kunan ng litrato ang pugon at ang mga burnay? Ipakita mo sa akin ang litrato ng mga burnay, gusto kong itago!' },
+    ],
+  },
   tess: {
     id: 'tess',
     nodes: [

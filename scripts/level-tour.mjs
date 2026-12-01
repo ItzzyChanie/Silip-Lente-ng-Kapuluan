@@ -43,6 +43,19 @@ const SPOTS = {
   ],
 };
 
+SPOTS.vigan = [
+  ['spawn', 0, 132, 0, 0, 'first'],
+  ['gap-tulay', 0, 97, 0, -0.18, 'first'],
+  ['crisologo', 0, 44, 0, 0.02, 'first'],
+  ['gap-calle', 0, 23, 0, -0.24, 'first'],
+  ['plaza-salcedo', 0, -44, 0, 0.12, 'first'],
+  ['plaza-burgos', -96, -44, 0, 0, 'first'],
+  ['pagburnayan', -76, 12, Math.PI / 2, -0.05, 'first'],
+  ['bantay-foot', 45, -96, 0, 0.3, 'first'],
+  ['hilltop', 45, -152, Math.PI, -0.15, 'first', 16],
+  ['mansion', 74, 10, -Math.PI / 2, 0.1, 'first'],
+];
+
 const level = process.argv[2] ?? 'lobby';
 const spots = SPOTS[level];
 mkdirSync('test-shots', { recursive: true });

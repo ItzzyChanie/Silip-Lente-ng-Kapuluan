@@ -33,7 +33,7 @@ export const STORY_PAGES: StoryPage[] = [
     levelId: 'vigan',
     title: 'Pahina 4: Ang Ligaw na Tikbalang',
     spirit: 'Ang Tikbalang ng Calle Crisologo',
-    text: 'Hindi masama ang Tikbalang. Naligaw lang siya sa litrato ng kalye at paulit-ulit itong nilakad. Ngayon, nakauwi na siya sa kabundukan.',
+    text: 'Hindi masama ang Tikbalang. Naligaw lang siya sa Calle Crisologo, at sa takot ay napunit niya ang kalye. Nang maibalik mo ito gamit ang lumang litrato, nakauwi na siya sa kabundukan.',
   },
   {
     levelId: 'mayon',

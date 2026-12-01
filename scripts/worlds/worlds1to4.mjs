@@ -246,46 +246,92 @@ export async function vigan() {
   await start('vigan');
   check((await S(() => window.__silip.photoUI.getState().lens)) === 'old', 'vigan: Lumang Litrato lens unlocked and equipped');
   await shot('vigan-start');
-  await lens('standard');
-  await tp([-22, 0.3, 47], -Math.PI / 2, -0.1);
-  await snap();
-  await tp([4, 0.3, 46.3], 0, -0.05);
+  // Gap 1: Lola's photo of the kalesa bridge (needs the Lumang Litrato lens).
+  await tpG(4.8, 94, -Math.PI / 2, -0.05);
   await tap('KeyE');
-  await sleep(800);
-  await tp([0, 0.3, 43.2], 0, -0.3);
-  await place(); // standard lens: must be refused
+  await sleep(900);
+  check(await S(() => window.__silip.photoUI.getState().slots.some((m) => m.source === 'lola')), "vigan: picked up Lola's photo of the bridge");
+  await lens('standard');
+  await S(() => { const i = window.__silip.photoUI.getState().slots.findIndex((m) => m.source === 'lola'); window.__silip.photoUI.setState({ selected: i, mode: 'hold' }); });
+  await tpG(0.3, 97.4, 0.04, -0.2);
+  await place(); // standard lens: refused
   check(await S(() => window.__silip.photoUI.getState().slots.some((m) => m.source === 'lola')), "vigan: Lola's photo refused without the Lumang Litrato lens");
   await lens('old');
   await S(() => { const i = window.__silip.photoUI.getState().slots.findIndex((m) => m.source === 'lola'); window.__silip.photoUI.setState({ selected: i, mode: 'hold' }); });
   await sleep(500);
   await place();
-  check(await objDone('main', 'bridge'), 'vigan: old bridge restored with the Lumang Litrato lens');
+  await sleep(600);
+  check(await flagOn('gap:tulay'), 'vigan: kalesa bridge restored (gap 1, snap)');
   await shot('vigan-bridge');
   await S(() => (window.__silip.playerState.pitch = 0));
-  await walk(4000);
-  check((await pos()).z < 28, `vigan: crossed the restored bridge (${JSON.stringify(await pos())})`);
-  // The Tikbalang Loop: walking past z=-4 brings you back.
+  await walkUntil(() => window.__silip.playerState.position.z < 50, 12000);
+  check((await pos()).z < 52, `vigan: crossed the restored bridge (${JSON.stringify(await pos())})`);
+  // The strong current: falling into the river sends you back to the bank.
   await lens('standard');
-  await tp([0, 0.3, 0], 0, 0);
-  await walk(2000);
-  const looped = await pos();
-  check(looped.z > 5, `vigan: Tikbalang Loop sends you back (z=${looped.z})`);
-  await tp([0, 0.3, 4], 0, 0.05);
-  await snap();
-  await selectByTag('vigan_exit');
+  // Gap 2: the torn-out stretch of Calle Crisologo.
+  await tpG(4.2, 22, -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'vigan: picked up the old photo of Calle Crisologo');
+  await tpG(-0.3, 23.5, -0.05, -0.22);
   await place();
-  check(await objDone('main', 'loop'), 'vigan: loop broken by placing the exit photo');
-  await walk(9000);
-  const out = await pos();
-  check(out.z < -26, `vigan: walked out through the gate (z=${out.z})`);
-  await shot('vigan-fiesta');
+  await sleep(600);
+  check(await flagOn('gap:calle'), 'vigan: Calle Crisologo restored (gap 2, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < -30, 16000);
+  check((await pos()).z < -28, `vigan: walked the whole Calle Crisologo to the plaza (${JSON.stringify(await pos())})`);
+  // Kapitana Rosa + the kalesa photo.
+  await tpG(8, -47.6, 0, 0, 0.6);
+  await talkThrough();
+  check(await objDone('main', 'kapitana'), 'vigan: talked to Kapitana Rosa');
+  await tpG(-22, -54.5, Math.PI / 2, -0.12);
+  await snap();
   await selectByTag('kalesa');
-  await tp([6, 0.3, -32], 0, 0);
+  await tpG(8, -47.6, 0, 0, 0.6);
   await talkThrough();
   check(await objDone('main', 'kalesa'), 'vigan: showed Kapitana Rosa the kalesa photo');
   await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
-  await tp([-10, 0.3, -50], 0.785, 0.05);
+  // Gap 3: the middle of the Bantay stairway (postcard from Aling Cora's stand).
+  await tpG(48.8, -108, -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', "vigan: picked up Aling Cora's postcard");
+  await S(() => {
+    const g = window.__silip;
+    const z = -111 - 11.5 * 0.62;
+    g.teleportPlayer({ x: 45.2, y: g.groundAt(45, -111) + 12 * 0.32 + 0.3, z }, 0.03);
+    g.playerState.pitch = 0.24;
+  });
+  await sleep(900);
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:hagdan'), 'vigan: Bantay stairway restored (gap 3, snap)');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.y > 15.5, 14000);
+  let p = await pos();
+  check(p.y > 15.5, `vigan: climbed the whole Bantay stairway to the hilltop (${JSON.stringify(p)})`);
+  await shot('vigan-bantay');
+  // Side mission: Mang Pedring's burnay.
+  await tpG(-91.6, 4, Math.PI / 2, 0, 0.6);
+  await talkThrough();
+  await tpG(-100, 22, 0, -0.1);
   await snap();
-  check(await objDone('simbahan', 's'), 'vigan: Simbahan challenge');
-  await finish('vigan', [14, 0.4, -45.5]);
+  await tpG(-80, -4, Math.PI / 2, -0.15);
+  await snap();
+  await selectByTag('burnay');
+  await tpG(-91.6, 4, Math.PI / 2, 0, 0.6);
+  await talkThrough();
+  check(await S(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'burnay')?.done), 'vigan: Ang Burnay ni Mang Pedring (side mission) done');
+  await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
+  // Challenges: the cathedral + the kalesa tour.
+  await tpG(-10, -60, 0, 0.18);
+  await snap();
+  check(await objDone('simbahan', 's'), 'vigan: St. Paul Cathedral challenge');
+  await tpG(-27.5, -48.5, -Math.PI / 2, 0);
+  await tap('KeyE');
+  await sleep(4000);
+  p = await pos();
+  check((await flagOn('boarded')) && p.x > -22, `vigan: boarded the kalesa tour and it is moving (${JSON.stringify(p)})`);
+  await S(() => (window.__silip.playerState.ride = null));
+  await finish('vigan', [53, 16.6, -160]);
 }

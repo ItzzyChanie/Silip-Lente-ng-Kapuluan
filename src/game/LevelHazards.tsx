@@ -10,7 +10,8 @@ import { ModelBuilder } from '@/art/builder';
 import * as S from '@/art/shapes';
 import { worldMaterials } from '@/art/materials';
 import { globalUniforms } from '@/art/materials';
-import { playerState, teleportPlayer } from '@/engine/playerState';
+import { playerState, respawnSafe, teleportPlayer } from '@/engine/playerState';
+import { registerWater } from '@/engine/water';
 import { useGame } from '@/store/gameStore';
 import { toast } from '@/store/hudStore';
 import { sfx } from '@/audio/sfx';
@@ -76,6 +77,7 @@ function surfaceY(f: FluidDef) {
 function hazardAt(fluids: FluidDef[], p: THREE.Vector3) {
   for (const f of fluids) {
     if (!f.hazard || p.x < f.min[0] || p.x > f.max[0] || p.z < f.min[1] || p.z > f.max[1]) continue;
+    if (f.kind === 'water' && f.swim !== false) continue; // swimmable: the player swims instead
     const y = surfaceY(f);
     if (f.kind === 'lava' ? p.y < y + 0.12 : p.y < y - 0.35) return f;
   }
@@ -91,6 +93,11 @@ export function LevelHazards({ level }: { level: LevelDef }) {
   useFlagsRerender();
 
   useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes]);
+  // Water the player can swim in (deep enough for it).
+  useEffect(() => {
+    const offs = fluids.filter((f) => f.kind === 'water' && f.hazard).map((f) => registerWater({ min: f.min, max: f.max, surface: () => surfaceY(f), swim: f.swim !== false }));
+    return () => offs.forEach((o) => o());
+  }, [fluids]);
   // Start / restart: back to the level's own spawn.
   useEffect(() => {
     st.current.checkpoint = -1;
@@ -123,8 +130,9 @@ export function LevelHazards({ level }: { level: LevelDef }) {
       s.cooldown = 1.2;
       sfx.error();
       playerState.shake = 1;
-      toast('warning', f.kind === 'lava' ? 'Aray, mainit!' : 'Lumubog ka!', f.kind === 'lava' ? 'Huwag tumapak sa lava. Gumawa ng ligtas na daan gamit ang litrato.' : 'Masyadong malalim ang tubig dito.');
-      teleportPlayer(playerState.spawn, playerState.spawnYaw);
+      toast('warning', f.kind === 'lava' ? 'Aray, mainit!' : 'Malakas ang agos dito!', f.kind === 'lava' ? 'Huwag tumapak sa lava. Gumawa ng ligtas na daan gamit ang litrato.' : 'Hindi ligtas lumangoy dito. Gumawa ng daan gamit ang litrato.');
+      if (f.kind === 'lava') teleportPlayer(playerState.spawn, playerState.spawnYaw);
+      else respawnSafe();
     }
   });
 

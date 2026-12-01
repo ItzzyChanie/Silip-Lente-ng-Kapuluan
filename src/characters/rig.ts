@@ -14,7 +14,7 @@ import { DEFAULT_OUTFIT, type Outfit } from './outfits';
 import { EMOTES, type EmoteId, type JointTargets } from './poses';
 
 export interface RigAnimInput {
-  locomotion: 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land';
+  locomotion: 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land' | 'swim' | 'tread';
   speed01: number;
   sinceLand: number;
   dt: number;
@@ -240,6 +240,33 @@ export class BlockyRig {
       T.torso.y = s * 0.08;
       T.head.y = -s * 0.06;
       bob = Math.abs(Math.cos(this.phase)) * (run ? 0.07 : 0.04);
+    } else if (locomotion === 'swim') {
+      // Freestyle: body flat, alternating overhead arm strokes, flutter kick.
+      this.phase += dt * 4.2;
+      const p = this.phase;
+      T.torso.x = 1.25;
+      T.head.x = -0.9;
+      T.armL.x = -Math.PI + ((p % (Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
+      T.armR.x = -Math.PI + (((p + Math.PI) % (Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
+      T.elbowL.x = -0.2;
+      T.elbowR.x = -0.2;
+      T.legL.x = 1.25 + Math.sin(p * 3) * 0.3;
+      T.legR.x = 1.25 - Math.sin(p * 3) * 0.3;
+      bob = -0.55;
+    } else if (locomotion === 'tread') {
+      // Treading water: upright, arms sculling, legs cycling.
+      const p = this.time * 3.2;
+      T.armL.z = -1.0 + Math.sin(p) * 0.35;
+      T.armR.z = 1.0 - Math.sin(p) * 0.35;
+      T.armL.x = -0.5;
+      T.armR.x = -0.5;
+      T.elbowL.x = -0.6;
+      T.elbowR.x = -0.6;
+      T.legL.x = -0.4 + Math.sin(p) * 0.5;
+      T.legR.x = -0.4 - Math.sin(p) * 0.5;
+      T.kneeL.x = 0.6 + Math.cos(p) * 0.3;
+      T.kneeR.x = 0.6 - Math.cos(p) * 0.3;
+      bob = Math.sin(p * 0.7) * 0.05;
     } else if (locomotion === 'jump') {
       T.legL.x = -0.9;
       T.kneeL.x = 1.3;

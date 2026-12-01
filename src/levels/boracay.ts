@@ -87,7 +87,7 @@ export const boracay: LevelDef = {
   goal: { pos: [8, 6.15, -41], radius: 2.2 },
   tarsiSpot: [30, 0.2, 50],
   sunsetTide: true,
-  fluids: [{ kind: 'water', min: [-60, -80], max: [60, 10], y: 0.35, yLow: -1.0, lowFlag: 'lowtide', hazard: true }],
+  fluids: [{ kind: 'water', min: [-60, -80], max: [60, 10], y: 0.35, yLow: -1.0, lowFlag: 'lowtide', hazard: true, swim: false }],
   checkpoints: [{ pos: [2, -0.1, -18], radius: 4, yaw: 0 }],
   onStart: () => useGame.getState().setLightPreset('noon'),
   posters: [

@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 
-export type Locomotion = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land';
+export type Locomotion = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land' | 'swim' | 'tread';
 
 export const playerState = {
   /** Feet position (bottom of the capsule). */
@@ -38,6 +38,13 @@ export const playerState = {
   frozen: false,
   /** Seat position (feet) while riding a vehicle; the vehicle updates it every frame. */
   ride: null as THREE.Vector3 | null,
+  /** Swimming (in a water volume deeper than the player). */
+  swimming: false,
+  /** The camera is below a water surface (blue tint, muffled sound). */
+  underwater: false,
+  /** Last place the player stood on solid ground (respawn after falling out of the world / getting stuck). */
+  safe: null as THREE.Vector3 | null,
+  safeYaw: Math.PI,
 };
 
 /** Teleport the player (feet position) on the next physics frame. */
@@ -56,6 +63,15 @@ export const PLAYER_RADIUS = 0.35;
 export const PLAYER_HALF_HEIGHT = 0.5; // capsule cylinder half-length
 export const PLAYER_HEIGHT = PLAYER_HALF_HEIGHT * 2 + PLAYER_RADIUS * 2; // 1.7m
 
+/** Back to the last checkpoint (level spawn or the last checkpoint reached). */
 export function respawnPlayer() {
+  playerState.swimming = false;
   teleportPlayer(playerState.spawn, playerState.spawnYaw);
+}
+
+/** Back to the last safe ground the player stood on (falls / stuck), else the checkpoint. */
+export function respawnSafe() {
+  playerState.swimming = false;
+  if (playerState.safe) teleportPlayer(playerState.safe, playerState.safeYaw);
+  else respawnPlayer();
 }

@@ -105,7 +105,8 @@ export function Viewmodel() {
 
   useFrame((_, dt) => {
     const ui = usePhotoUI.getState();
-    const fp = useGame.getState().cameraMode === 'first';
+    // The camera is put away while swimming.
+    const fp = useGame.getState().cameraMode === 'first' && !playerState.swimming;
     rig.root.visible = fp;
     if (!fp) return;
     rig.root.position.copy(camera.position);

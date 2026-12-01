@@ -122,6 +122,8 @@ export interface FluidDef {
   hazard: boolean;
   /** Hazard only, not drawn (e.g. under a scenery sea plane at the same level). */
   hidden?: boolean;
+  /** Water: false = strong current, no swimming (back to safe ground). Default: swimmable. */
+  swim?: boolean;
 }
 
 export interface RideStop {

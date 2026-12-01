@@ -14,7 +14,8 @@
     "test:missions": "node scripts/mission-test.mjs",
     "test:worlds": "node scripts/world-test.mjs",
     "test:shop": "node scripts/shop-test.mjs",
-    "test:lobby": "node scripts/lobby-test.mjs"
+    "test:lobby": "node scripts/lobby-test.mjs",
+    "test:swim": "node scripts/swim-test.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",

@@ -24,6 +24,7 @@ import { Wallet } from '@/ui/hud/Wallet';
 import { Crosshair, PhotoBar } from '@/ui/hud/PhotoBar';
 import { InteractPrompt } from '@/ui/hud/InteractPrompt';
 import { ObjectiveArrow } from '@/ui/hud/ObjectiveArrow';
+import { UnderwaterTint } from '@/ui/hud/UnderwaterTint';
 import { TitleScreen } from '@/ui/screens/TitleScreen';
 import { MainMenu } from '@/ui/screens/MainMenu';
 import { NewGame } from '@/ui/screens/NewGame';
@@ -86,6 +87,7 @@ function Hud() {
   const hudScale = useSettings((s) => s.hudScale);
   return (
     <div className="pointer-events-none absolute inset-0 origin-center" style={{ transform: hudScale !== 1 ? `scale(${hudScale})` : undefined }}>
+      <UnderwaterTint />
       <ObjectiveArrow />
       <Viewfinder />
       <HeldPhoto />

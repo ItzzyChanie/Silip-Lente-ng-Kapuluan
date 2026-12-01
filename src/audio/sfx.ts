@@ -7,13 +7,18 @@ import { useSettings } from '@/store/settingsStore';
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
+/** Low-pass between the master and the speakers (muffles sound underwater). */
+let muffle: BiquadFilterNode | null = null;
 
 export function audio() {
   if (!ctx) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new AC();
     master = ctx.createGain();
-    master.connect(ctx.destination);
+    muffle = ctx.createBiquadFilter();
+    muffle.type = 'lowpass';
+    muffle.frequency.value = 20000;
+    master.connect(muffle).connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -21,6 +26,12 @@ export function audio() {
   if (ctx.state === 'suspended') void ctx.resume();
   master!.gain.value = useSettings.getState().sfxVolume;
   return { ctx, out: master! };
+}
+
+/** Underwater: everything sounds muffled. */
+export function setMuffled(on: boolean) {
+  if (!ctx || !muffle) return;
+  muffle.frequency.setTargetAtTime(on ? 600 : 20000, ctx.currentTime, 0.08);
 }
 
 /** The audio context, only if it already exists and is running (never creates one). */

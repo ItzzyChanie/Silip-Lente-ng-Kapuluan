@@ -139,8 +139,8 @@ export const underground: LevelDef = {
   lightZones: [{ min: [-40, -10, 9], max: [40, 40, 80], preset: 'noon' }],
   daylight: [{ min: [-14, -1, -82], max: [-10, 8, -78] }],
   fluids: [
-    { kind: 'water', min: [-30, -66], max: [30, 26], y: -0.3, hazard: true },
-    { kind: 'water', min: [-38, -106], max: [-20, -66], y: -0.4, hazard: true },
+    { kind: 'water', min: [-30, -66], max: [30, 26], y: -0.3, hazard: true, swim: false },
+    { kind: 'water', min: [-38, -106], max: [-20, -66], y: -0.4, hazard: true, swim: false },
   ],
   diwata: [0, 1, 2, 3, 4].map((i) => ({ pos: [-21.8 - i * 3.6, -0.2, -86] as [number, number, number], size: [3.4, 0.4, 2.4] as [number, number, number] })),
   checkpoints: [{ pos: [0, 0.2, -71], radius: 4, yaw: 0 }],

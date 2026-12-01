@@ -8,7 +8,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { input } from './input';
-import { playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS, respawnPlayer } from './playerState';
+import { respawnSafe, playerState, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from './playerState';
 import { createCamRigState, updateCamera } from './cameraRig';
 import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
@@ -22,6 +22,10 @@ import { useSave } from '@/store/saveStore';
 import { lookKey, playerOutfit } from '@/game/cosmetics';
 import { hasSkill, STEADY_FACTOR } from '@/game/skills';
 import { usePhotoUI } from '@/store/photoStore';
+import { toast } from '@/store/hudStore';
+import { sfx } from '@/audio/sfx';
+import { sparkleBurst } from '@/game/Sparkles';
+import { waterAt } from './water';
 
 const WALK_SPEED = 4.4;
 const RUN_SPEED = 7.4;
@@ -44,15 +48,16 @@ function ledgeTop(
   rapier: ReturnType<typeof useRapier>['rapier'],
   rb: RapierRigidBody,
   dir: THREE.Vector3,
+  maxH = STEP_ASSIST_MAX,
 ): number | null {
   const c = rb.translation();
   const feetY = c.y - CENTER_OFFSET;
   const d = new THREE.Vector3(dir.x, 0, dir.z).normalize();
-  const probe = { x: c.x + d.x * (PLAYER_RADIUS + 0.25), y: feetY + STEP_ASSIST_MAX + 0.05, z: c.z + d.z * (PLAYER_RADIUS + 0.25) };
+  const probe = { x: c.x + d.x * (PLAYER_RADIUS + 0.25), y: feetY + maxH + 0.05, z: c.z + d.z * (PLAYER_RADIUS + 0.25) };
   const down = new rapier.Ray(probe, { x: 0, y: -1, z: 0 });
-  const hit = physics.castRay(down, STEP_ASSIST_MAX + 0.05, true, undefined, undefined, undefined, rb);
+  const hit = physics.castRay(down, maxH + 0.05, true, undefined, undefined, undefined, rb);
   if (!hit || hit.timeOfImpact < 0.01) return null; // probe started inside geometry: too tall
-  const top = STEP_ASSIST_MAX + 0.05 - hit.timeOfImpact;
+  const top = maxH + 0.05 - hit.timeOfImpact;
   if (top < 0.03) return null;
   // Headroom check above the ledge.
   const up = new rapier.Ray({ x: probe.x, y: feetY + top + 0.05, z: probe.z }, { x: 0, y: 1, z: 0 });
@@ -90,7 +95,7 @@ export function PlayerController() {
     return r;
   }, [look]); // eslint-disable-line react-hooks/exhaustive-deps
   const cam = useMemo(() => createCamRigState(), []);
-  const timers = useRef({ sinceGrounded: 0, sinceJumpPress: 10, airTime: 0 });
+  const timers = useRef({ sinceGrounded: 0, sinceJumpPress: 10, airTime: 0, swimTime: 0, safeT: 0, tip: false });
   const wheel = useRef({ open: false, vx: 0, vy: 0 });
 
   const controllerRef = useRef<ReturnType<typeof world.createCharacterController> | null>(null);
@@ -175,6 +180,89 @@ export function PlayerController() {
       if (input.pressed('toggleView')) game.toggleCameraMode();
     }
 
+    /**
+     * Swimming: in water deeper than the player, float at the surface, move with
+     * WASD, Space to rise / climb out at a low edge, Ctrl/C to dive a little.
+     * Returns true when this frame was a swimming frame.
+     */
+    const swimUpdate = () => {
+      const p = playerState.position;
+      const water = waterAt(p.x, p.z);
+      const surf = water && water.swim ? water.surface() : -Infinity;
+      const depth = surf - p.y;
+      if (!playerState.swimming) {
+        if (!water?.swim || depth < 1.25) return false;
+        playerState.swimming = true;
+        t.swimTime = 0;
+        sparkleBurst(new THREE.Vector3(p.x, surf + 0.1, p.z), 0xd8f4ff, 36);
+        sfx.place();
+        if (usePhotoUI.getState().mode !== 'idle') usePhotoUI.setState({ mode: 'idle' });
+        if (!t.tip) {
+          t.tip = true;
+          toast('info', 'Lumalangoy ka!', 'WASD lumangoy · Space pataas / umakyat sa gilid · Ctrl o C sumisid.');
+        }
+      } else if (!water?.swim || depth < 0.7) {
+        playerState.swimming = false;
+        return false;
+      }
+      t.swimTime += dt;
+      const axes = input.locked && !playerState.frozen ? input.moveAxes() : { x: 0, y: 0 };
+      const yaw = playerState.yaw;
+      _wish.set(axes.x * Math.cos(yaw) - axes.y * Math.sin(yaw), 0, -axes.x * Math.sin(yaw) - axes.y * Math.cos(yaw));
+      if (_wish.lengthSq() > 1) _wish.normalize();
+      const fast = input.isDown('run');
+      const sp = fast ? 4.0 : 2.8;
+      const v = playerState.velocity;
+      const k = 1 - Math.exp(-3 * dt);
+      v.x += (_wish.x * sp - v.x) * k;
+      v.z += (_wish.z * sp - v.z) * k;
+      // Float with the head above water; dive while holding the dive key.
+      const floatY = surf - 1.3 + Math.sin(t.swimTime * 2) * 0.05;
+      const diving = input.locked && input.isDown('dive');
+      const up = input.locked && input.isDown('jump');
+      const targetVy = diving ? -2.2 : THREE.MathUtils.clamp((floatY + (up ? 0.25 : 0) - p.y) * 3, -2.5, 2.5);
+      v.y += (targetVy - v.y) * (1 - Math.exp(-5 * dt));
+      // Climb out over a low edge: Space while swimming into it.
+      if (up && _wish.lengthSq() > 0.25) {
+        const top = ledgeTop(world, rapier, rb, _wish, Math.max(0.6, depth + 1.15));
+        if (top !== null) {
+          const tgt = stepUpTarget(world, rapier, rb, _wish, top + 0.05);
+          if (tgt) {
+            rb.setNextKinematicTranslation(tgt);
+            playerState.position.set(tgt.x, tgt.y - CENTER_OFFSET, tgt.z);
+            playerState.swimming = false;
+            v.set(0, 0, 0);
+            sfx.place();
+            return true;
+          }
+        }
+      }
+      const collider = rb.collider(0);
+      const desired = { x: v.x * dt, y: v.y * dt, z: v.z * dt };
+      controller.computeColliderMovement(collider, desired);
+      const mv = controller.computedMovement();
+      const cur = rb.translation();
+      const next = { x: cur.x + mv.x, y: Math.min(cur.y + mv.y, surf - 1.0 + CENTER_OFFSET), z: cur.z + mv.z };
+      rb.setNextKinematicTranslation(next);
+      p.set(next.x, next.y - CENTER_OFFSET, next.z);
+      playerState.focus.copy(p);
+      playerState.grounded = false;
+      const hSpeed = Math.hypot(v.x, v.z);
+      playerState.speed01 = Math.min(1, hSpeed / 4);
+      playerState.locomotion = hSpeed > 0.5 ? 'swim' : 'tread';
+      if (game.cameraMode === 'third' && hSpeed > 0.4) {
+        let d = Math.atan2(-v.x, -v.z) - playerState.bodyYaw;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        playerState.bodyYaw += d * (1 - Math.exp(-dt * 8));
+      } else if (game.cameraMode !== 'third') playerState.bodyYaw = playerState.yaw;
+      // Stuck in the water for too long (no way out): back to safe ground.
+      if (t.swimTime > 75) {
+        toast('warning', 'Pagod ka na sa paglangoy!', 'Ibabalik kita sa huling ligtas na lugar.');
+        respawnSafe();
+      }
+      return true;
+    };
+
     // ----- Riding (boat, jeepney): carried by the vehicle, camera still free -----
     if (playerState.ride) {
       const r = playerState.ride;
@@ -186,6 +274,8 @@ export function PlayerController() {
       playerState.locomotion = 'idle';
       playerState.speed01 = 0;
       playerState.bodyYaw = playerState.yaw;
+    } else if (swimUpdate()) {
+      // (swimming handled above)
     } else {
       // ----- Move -----
       const axes = input.locked && !playerState.frozen ? input.moveAxes() : { x: 0, y: 0 };
@@ -236,7 +326,9 @@ export function PlayerController() {
       const cur = rb.translation();
       const next = stepped ?? { x: cur.x + mv.x, y: cur.y + mv.y, z: cur.z + mv.z };
       if (next.y < KILL_Y) {
-        respawnPlayer();
+        // Fell out of the world: back to the last safe ground.
+        toast('warning', 'Nahulog ka!', 'Ibinalik kita sa huling ligtas na lugar.');
+        respawnSafe();
       } else {
         rb.setNextKinematicTranslation(next);
         playerState.position.set(next.x, next.y - CENTER_OFFSET, next.z);
@@ -249,6 +341,13 @@ export function PlayerController() {
       if (!playerState.grounded) t.airTime += dt;
       if (playerState.grounded && !wasGrounded && t.airTime > 0.25) playerState.sinceLand = 0;
       if (playerState.grounded) t.airTime = 0;
+      // Remember safe ground (solid, not water) every half second.
+      t.safeT += dt;
+      if (playerState.grounded && t.safeT > 0.5 && !waterAt(playerState.position.x, playerState.position.z)) {
+        t.safeT = 0;
+        playerState.safe = (playerState.safe ?? new THREE.Vector3()).copy(playerState.position).add(new THREE.Vector3(0, 0.3, 0));
+        playerState.safeYaw = playerState.yaw;
+      }
       playerState.sinceLand += dt;
       playerState.locomotion = !playerState.grounded
         ? v.y > 0
@@ -282,6 +381,8 @@ export function PlayerController() {
       camera.updateProjectionMatrix();
     }
     updateCamera(camera, cam, dt, third, settings.reduceMotion, world, rapier, rb);
+    const wcam = waterAt(camera.position.x, camera.position.z);
+    playerState.underwater = !!wcam && camera.position.y < wcam.surface() - 0.05;
 
     // ----- Avatar -----
     rig.root.position.copy(playerState.position);

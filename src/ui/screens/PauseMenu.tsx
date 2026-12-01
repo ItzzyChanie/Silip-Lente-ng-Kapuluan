@@ -3,7 +3,8 @@
  * the controls, afterwards the Pause menu (Resume, Settings, Album, Restart, Quit).
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookImage, Bus, Home, MousePointerClick, Play, RotateCcw, Settings } from 'lucide-react';
+import { BookImage, Bus, Flag, Home, MousePointerClick, Play, RotateCcw, Settings } from 'lucide-react';
+import { respawnPlayer } from '@/engine/playerState';
 import { useLobby } from '@/store/lobbyStore';
 import { useHud } from '@/store/hudStore';
 import { useSettings } from '@/store/settingsStore';
@@ -73,6 +74,16 @@ export function PauseMenu() {
             <MenuCard title={STR.paused} subtitle={`${getLevel(levelId).name} · ${formatTime(levelClock.time)}`} onBack={resume} width="w-[min(94vw,400px)]">
               <div className="flex flex-col gap-2.5">
                 <MenuButton variant="primary" icon={<Play className="h-6 w-6" />} label={STR.resume} onClick={resume} />
+                {!level.hub && (
+                  <MenuButton
+                    icon={<Flag className="h-6 w-6" />}
+                    label="Bumalik sa Checkpoint"
+                    onClick={() => {
+                      respawnPlayer();
+                      resume();
+                    }}
+                  />
+                )}
                 <MenuButton icon={<Settings className="h-6 w-6" />} label={STR.menu.settings} onClick={() => useGame.getState().go('settings', 'game')} />
                 <MenuButton icon={<BookImage className="h-6 w-6" />} label={STR.menu.album} onClick={() => useGame.getState().go('album', 'game')} />
                 <MenuButton

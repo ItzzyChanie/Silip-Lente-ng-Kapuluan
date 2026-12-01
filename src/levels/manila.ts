@@ -102,7 +102,7 @@ export const manila: LevelDef = {
   lenses: ['double'],
   goal: { pos: [0, 0.2, -130], radius: 2.2 },
   tarsiSpot: [-26, 0.2, 40],
-  fluids: [{ kind: 'water', min: [-60, -8], max: [60, 4], y: -0.6, hazard: true }],
+  fluids: [{ kind: 'water', min: [-60, -8], max: [60, 4], y: -0.6, hazard: true, swim: false }],
   ride: {
     model: 'jeepney',
     path: [

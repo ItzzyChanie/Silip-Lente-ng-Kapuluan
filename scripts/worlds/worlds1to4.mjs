@@ -252,39 +252,74 @@ export async function banaue() {
 export async function bohol() {
   await start('bohol');
   check((await S(() => window.__silip.photoUI.getState().lens)) === 'zoom', 'bohol: Zoom lens unlocked and equipped');
-  await sleep(3000);
+  await sleep(2000);
   check(!(await S(() => { const s = window.__silip.save.getState(); return s.slots[s.active].owned.join(','); })).includes('lens:wide'), 'bohol: a fresh save only gets the Zoom lens (no stale Wide unlock)');
   await shot('bohol-start');
+  // The river: Ranger Liza's toy bridge, 3× with the Zoom lens.
   await lens('zoom', 3);
-  await tp([0, 0.3, 26.1], 0, -0.22);
+  await tpG(20, 65.4, 0, -0.22);
   await snap();
-  await tp([0, 0.3, 0.3], 0, -0.22);
+  await tpG(20, 54.1, 0, -0.22);
   await selectByTag('toy_bridge');
   await place();
+  await sleep(600);
   check(await objDone('higante', 'g'), 'bohol: Higante challenge (placed at 3×)');
+  check(await objDone('main', 'tulay'), 'bohol: the giant toy bridge spans the river');
   await shot('bohol-toybridge');
   await S(() => (window.__silip.playerState.pitch = 0));
-  await walk(3500);
-  check(await objDone('main', 't1'), `bohol: walked the giant toy bridge to the island tarsier (${JSON.stringify(await pos())})`);
+  await walkUntil(() => window.__silip.playerState.position.z < 32, 9000);
+  let p = await pos();
+  check(p.z < 33 && p.y > -0.5, `bohol: walked across the giant toy bridge (${JSON.stringify(p)})`);
   await lens('standard', 1);
-  await tp([30, 0.3, 30], 0, -0.2);
+  // Gap 1: the sanctuary boardwalk over the ravine.
+  await tpG(-30, 2.4, Math.PI, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'bohol: picked up the old photo of the boardwalk');
+  await toGapView('boardwalk');
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:boardwalk'), 'bohol: boardwalk restored (gap 1, snap)');
+  await S(() => { const g = window.__silip; const v = g.currentLevel().gaps.find((x) => x.id === 'boardwalk').view; g.teleportPlayer({ x: v.pos[0], y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: 0 }, Math.PI / 2); g.playerState.pitch = 0; });
+  await sleep(600);
+  await walkUntil(() => window.__silip.playerState.position.x < -84, 12000);
+  p = await pos();
+  check(p.x < -80, `bohol: crossed the ravine on the boardwalk (${JSON.stringify(p)})`);
+  await tpG(-98, -15.6, 0, 0);
+  await sleep(800);
+  check(await objDone('main', 't1'), 'bohol: rescued the baby tarsier in the forest');
+  // Gap 2: the middle of the Chocolate Hills stairway.
+  await tpG(3, -53.7, -Math.PI / 2, -0.05);
+  await tap('KeyE');
+  await sleep(900);
+  check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'bohol: picked up the stairway postcard');
+  await toGapView('hagdan', 0, 0.02);
+  await place();
+  await sleep(600);
+  check(await flagOn('gap:hagdan'), 'bohol: hill stairway restored (gap 2, snap)');
+  await S(() => { const g = window.__silip; const v = g.currentLevel().gaps.find((x) => x.id === 'hagdan').view; g.teleportPlayer({ x: 0, y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: v.pos[2] }, 0); g.playerState.pitch = 0; });
+  await sleep(600);
+  await walkUntil(() => window.__silip.playerState.position.y > 29.5, 32000);
+  p = await pos();
+  check(p.y > 29.5, `bohol: climbed the stairway to the viewing deck (${JSON.stringify(p)})`);
+  await S(() => { const g = window.__silip; g.teleportPlayer({ x: -2, y: 30.8, z: -97.6 }, 0); });
+  await sleep(900);
+  check(await objDone('main', 't2'), 'bohol: rescued the baby tarsier on the viewing deck');
+  await S(() => { const g = window.__silip; g.teleportPlayer({ x: 0, y: 30.8, z: -96 }, -2.38); g.playerState.pitch = -0.2; });
+  await sleep(900);
   await snap();
-  await tp([-30, 0.3, 2], 0, -0.2);
+  check(await objDone('burol', 'b'), 'bohol: photographed the Chocolate Hills from the deck');
+  // Side: the boulder cave (place a photo of empty air over the boulder).
+  await tpG(60, 26, Math.PI, -0.2);
+  await snap();
+  await tpG(60, 1.0, 0, -0.2);
   await selectLast();
   await place();
-  check(await objDone('main', 'boulder'), 'bohol: boulder carved away');
-  await walkUntil(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'main')?.objectives.find((o) => o.id === 't2')?.done, 8000);
-  check(await objDone('main', 't2'), `bohol: reached the cave tarsier (${JSON.stringify(await pos())})`);
-  await shot('bohol-cave');
-  await tp([20, 0.3, 37.5], 0, 0);
-  await snap();
-  await tp([24, 0.3, 9], 0, 0);
-  await selectByTag('stairs');
-  await place();
-  await walk(3000);
-  check(await objDone('main', 't3'), `bohol: climbed the copied porch stairs to the rock tarsier (${JSON.stringify(await pos())})`);
-  await shot('bohol-rock');
-  await finish('bohol', [0, 0.4, -43.5]);
+  await sleep(600);
+  check(await objDone('kweba', 'bato'), 'bohol: boulder carved away');
+  await walkUntil(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'kweba')?.objectives.find((o) => o.id === 't3')?.done, 8000);
+  check(await objDone('kweba', 't3'), `bohol: reached the cave tarsier (${JSON.stringify(await pos())})`);
+  await finish('bohol', [3, 30.9, -93]);
 }
 
 export async function vigan() {

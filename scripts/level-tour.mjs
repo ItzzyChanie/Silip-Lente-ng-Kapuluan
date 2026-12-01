@@ -66,6 +66,17 @@ SPOTS.banaue = [
   ['gorge', -40, 118, 0, -0.4, 'first'],
 ];
 
+SPOTS.bohol = [
+  ['spawn', 20, 120, 0, 0.05, 'first'],
+  ['table', 20, 65.4, 0, -0.22, 'first'],
+  ['river', 20, 55, 0, -0.1, 'first'],
+  ['sanctuary', -30, 0, Math.PI / 2, 0, 'first'],
+  ['boardwalk-gap', -44.4, 0, Math.PI / 2, -0.08, 'first', 2.3],
+  ['hill-foot', 0, -52, 0, 0.35, 'first'],
+  ['stair-gap', 0, -66.4, 0, 0.1, 'first', 0.6],
+  ['deck', 0, -92, Math.PI, -0.15, 'first', 0.1],
+];
+
 const level = process.argv[2] ?? 'lobby';
 const spots = SPOTS[level];
 mkdirSync('test-shots', { recursive: true });

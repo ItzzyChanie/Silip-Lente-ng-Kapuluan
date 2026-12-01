@@ -138,6 +138,13 @@ export const DIALOGUES: Record<string, DialogueScript> = {
       { id: 'c', speaker: 'Apo Dulnuan', color: '#c9362e', text: 'Heto ang lumang litrato ng patubig, nasa stand. Maglakad sa daluyan hanggang sa sira, humarap sa unahan at ilagay.' },
     ],
   },
+  'liza-bohol': {
+    id: 'liza-bohol',
+    nodes: [
+      { id: 'a', speaker: 'Ranger Liza', color: '#2fae66', text: 'Mabuhay! Ako si Ranger Liza. Dalawang batang tarsier ang naiwan sa kabila: isa sa gubat ng Tarsier Sanctuary, at isa sa viewing deck ng Chocolate Hills.' },
+      { id: 'b', speaker: 'Ranger Liza', color: '#2fae66', text: 'Pero gumuho ang tulay sa ilog. Heto, ang laruan kong tulay sa mesa! Kunan mo gamit ang Zoom lens sa 3×, at ilagay sa pampang. Magiging higante ito!' },
+    ],
+  },
   tess: {
     id: 'tess',
     nodes: [

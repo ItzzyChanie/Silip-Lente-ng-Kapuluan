@@ -403,6 +403,55 @@ export async function vigan() {
   await talkThrough();
   check(await S(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'burnay')?.done), 'vigan: Ang Burnay ni Mang Pedring (side mission) done');
   await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
+  // The new areas need more film/slots than Batikan's 8 shots allow; this run tests them, not the economy.
+  const roomForPhotos = () => S(() => { const ui = window.__silip.photoUI.getState(); window.__silip.photoUI.setState({ film: Math.max(ui.film, 8), slots: ui.slots.slice(-2), selected: null, mode: 'idle' }); });
+  await roomForPhotos();
+  await lens('standard');
+  // Side: the night fountain show (Lola's Orasan skips to Gabi).
+  const npcAt = (id) => S((id) => window.__silip.currentLevel().npcs.find((n) => n.id === id).pos, id);
+  let q = await npcAt('ramon');
+  await S(([x, y, z]) => { const g = window.__silip; g.teleportPlayer({ x, y: y + 0.3, z: z - 2.2 }, Math.PI); g.playerState.pitch = 0; }, q);
+  await sleep(700);
+  await talkThrough();
+  check(await objDone('palabas', 'kausap'), 'vigan: talked to Manong Ramon about the night show');
+  const oras = await S(() => window.__silip.currentLevel().orasan);
+  for (let k = 0; k < 4 && (await S(() => window.__silip.time.getState().period)) !== 'gabi'; k++) {
+    await S(([x, y, z]) => window.__silip.teleportPlayer({ x: x + 1.6, y: y + 0.3, z }, Math.PI / 2), oras);
+    await sleep(600);
+    await tap('KeyE');
+    await sleep(1200);
+  }
+  await tpG(0, -44, 0, 0.12);
+  await sleep(1500);
+  await snap();
+  check(await objDone('palabas', 'kuha'), 'vigan: photographed the night fountain show at Plaza Salcedo (side done)');
+  await shot('vigan-night-show');
+  // Side: Manang Loleng's abel brochure, with the canal crossing (copy the farm ditch's bamboo bridge).
+  await roomForPhotos();
+  q = await npcAt('loleng');
+  await S(([x, y, z]) => { const g = window.__silip; g.teleportPlayer({ x: x + 2.2, y: y + 0.3, z }, Math.PI / 2); g.playerState.pitch = 0; }, q);
+  await sleep(700);
+  await talkThrough();
+  check(await objDone('abel', 'kausap'), 'vigan: talked to Manang Loleng');
+  await tpG(-80, 33, Math.PI, -0.25);
+  await snap();
+  check(await objDone('abel', 'habi'), 'vigan: photographed the abel loom');
+  await tpG(36, 110, Math.PI / 2, -0.15);
+  await snap();
+  await tpG(-86, 110, Math.PI / 2, -0.15);
+  await selectByTag('bamboo_bridge');
+  await place();
+  await sleep(600);
+  check(await objDone('abel', 'tawid'), 'vigan: placed the copied bamboo bridge over the canal');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.x < -99, 8000);
+  p = await pos();
+  check(p.x < -98 && p.y > -0.3, `vigan: walked over the copied bridge into the tobacco fields (${JSON.stringify(p)})`);
+  await tpG(-104, 116, 0.3, -0.12);
+  await snap();
+  check(await objDone('abel', 'tabako'), 'vigan: photographed the tobacco fields (side done)');
+  await shot('vigan-tobacco');
+  await roomForPhotos();
   // Challenges: the cathedral + the kalesa tour.
   await tpG(-10, -60, 0, 0.18);
   await snap();

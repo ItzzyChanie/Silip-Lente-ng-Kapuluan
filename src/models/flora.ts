@@ -126,3 +126,30 @@ export function buildBoulder(b: ModelBuilder, size = 1.5, seed = 1, mossy = fals
 export function buildPilapil(b: ModelBuilder, len: number) {
   b.box(len, 0.35, 0.6, { color: 0x7a6a4a, pattern: Pattern.grass, r: 0.12 }, { pos: [len / 2, 0.17, 0] });
 }
+
+/** Kalachuchi (frangipani): a short, forking grey trunk with clusters of white-and-yellow blossoms. */
+export function buildKalachuchi(b: ModelBuilder, seed = 1) {
+  const r = rng(seed);
+  b.cyl(0.22, 1.8, { color: 0x9a8f80, bevel: 0.06, radial: 8 }, { pos: [0, 0.9, 0] });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + r();
+    const tip: [number, number, number] = [Math.sin(a) * 1.1, 2.9 + r() * 0.4, Math.cos(a) * 1.1];
+    b.cyl(0.1, 1.6, { color: 0x9a8f80, bevel: 0.03, radial: 6 }, { pos: [tip[0] / 2, 2.2, tip[2] / 2], rot: [Math.cos(a) * 0.7, 0, -Math.sin(a) * 0.7] });
+    b.add(S.blob(0.7, 1, 0.15, seed + i), { color: LEAF[i % 4], collide: false, sway: 0.15 }, { pos: tip, scale: [1, 0.55, 1] });
+    for (let k = 0; k < 4; k++) b.add(S.sphere(0.13, 6, 4), { color: k % 2 ? 0xfff6d8 : 0xffffff, collide: false }, { pos: [tip[0] + Math.sin(k * 1.6) * 0.4, tip[1] + 0.35, tip[2] + Math.cos(k * 1.6) * 0.4], scale: [1, 0.5, 1] });
+    b.add(S.sphere(0.06, 5, 4), { color: 0xffd23c, collide: false }, { pos: [tip[0], tip[1] + 0.42, tip[2]] });
+  }
+}
+
+/** Tobacco: a stalk with big pale-green leaves and a few pink flowers on top. */
+export function buildTobacco(b: ModelBuilder, seed = 1, x = 0, z = 0) {
+  const r = rng(seed);
+  const h = 1.3 + r() * 0.5;
+  b.cyl(0.04, h, { color: 0x7aa04a, bevel: 0, radial: 5, collide: false }, { pos: [x, h / 2, z] });
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4 + r();
+    const y = 0.25 + (i / 6) * (h - 0.3);
+    b.box(0.34, 0.03, 0.7 - i * 0.06, { color: i % 2 ? 0x8cc05a : 0x7ab04a, r: 0.01, collide: false, sway: [0.2, 0.6] }, { pos: [x + Math.sin(a) * 0.3, y, z + Math.cos(a) * 0.3], rot: [0.35, a, 0] });
+  }
+  for (let k = 0; k < 3; k++) b.add(S.sphere(0.06, 5, 4), { color: 0xf0a0c0, collide: false }, { pos: [x + (k - 1) * 0.08, h + 0.08, z], scale: [1, 1.4, 1] });
+}

@@ -112,3 +112,66 @@ export function buildEmpanadaKiosk(b: ModelBuilder) {
   b.box(3.4, 0.1, 2, { color: 0xff8a3d, r: 0.02 }, { pos: [0, 2.45, 0.1], rot: [0.12, 0, 0] });
   b.box(2.6, 0.5, 0.06, { color: 0xffffff, r: 0, collide: false }, { pos: [0, 2.0, -0.72] });
 }
+
+/** An abel (Ilocano woven cloth) loom: a wooden frame, warp threads and a striped cloth roll. Front +Z. */
+export function buildAbelLoom(b: ModelBuilder) {
+  const wood = { color: 0x7a5232, r: 0.03 } as const;
+  for (const x of [-1, 1]) for (const z of [-0.9, 0.9]) b.box(0.12, 1.5, 0.12, wood, { pos: [x, 0.75, z] });
+  for (const z of [-0.9, 0.9]) b.box(2.2, 0.1, 0.12, wood, { pos: [0, 1.45, z] });
+  for (const y of [0.9, 0.45]) b.box(2.2, 0.08, 0.1, wood, { pos: [0, y, -0.9] });
+  b.box(1.9, 0.02, 1.6, { color: 0xf4ead2, r: 0, collide: false }, { pos: [0, 0.92, 0] }); // warp threads
+  const stripes = [0xc9362e, 0xf4ead2, 0x2f6fdb, 0xf4ead2, 0x2a2a30, 0xc9362e];
+  stripes.forEach((c, i) => b.cyl(0.14, 0.3, { color: c, bevel: 0.01, radial: 10, collide: false }, { pos: [-0.75 + i * 0.3, 0.92, 0.95], rot: [0, 0, Math.PI / 2] }));
+  b.box(1.9, 0.22, 0.18, wood, { pos: [0, 0.6, 1.05] }); // bench
+}
+
+/** Woven abel blankets hung on a bamboo rail to show off. */
+export function buildAbelRack(b: ModelBuilder) {
+  for (const x of [-1.6, 1.6]) b.cyl(0.05, 2, { color: PAL.bamboo, bevel: 0.01, radial: 6 }, { pos: [x, 1, 0] });
+  b.cyl(0.05, 3.4, { color: PAL.bamboo, bevel: 0.01, radial: 6 }, { pos: [0, 1.95, 0], rot: [0, 0, Math.PI / 2] });
+  [[0xc9362e, 0xf4ead2], [0x2f6fdb, 0xffffff], [0x2a2a30, 0xf0c020]].forEach(([a, c], i) => {
+    b.box(0.95, 1.3, 0.04, { color: a, r: 0.01, collide: false, sway: [0, 0.3] }, { pos: [-1.05 + i * 1.05, 1.25, 0] });
+    for (let k = 0; k < 3; k++) b.box(0.96, 0.08, 0.05, { color: c, r: 0, collide: false, sway: [0, 0.3] }, { pos: [-1.05 + i * 1.05, 0.8 + k * 0.4, 0.005] });
+  });
+}
+
+/** Tobacco drying barn (camarin): tall, open-slatted walls, steep thatch roof. */
+export function buildTobaccoBarn(b: ModelBuilder) {
+  const W = 8;
+  const D = 6;
+  for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) b.box(0.25, 5, 0.25, { color: 0x6a4a32, r: 0.03 }, { pos: [x, 2.5, z] });
+  for (let y = 0.6; y < 5; y += 0.55) {
+    for (const z of [-D / 2, D / 2]) b.box(W, 0.3, 0.08, { color: 0x8a6a48, r: 0.01 }, { pos: [0, y, z] });
+    for (const x of [-W / 2, W / 2]) b.box(0.08, 0.3, D, { color: 0x8a6a48, r: 0.01 }, { pos: [x, y, 0] });
+  }
+  // Leaves hung to dry inside.
+  for (let i = 0; i < 12; i++) b.box(0.3, 0.7, 0.04, { color: [0xb08a3a, 0x9a7030, 0xc8a050][i % 3], r: 0.01, collide: false }, { pos: [-3.3 + i * 0.6, 3.4, 0] });
+  b.add(S.hipRoof(W + 1.4, D + 1.4, 2.6), { color: PAL.thatch, pattern: Pattern.thatch }, { pos: [0, 5, 0] });
+}
+
+/** Mirador: a brick-and-wood riverside viewing tower (stairs up one side, toward −Z). Top deck at y = 6. */
+export function buildMirador(b: ModelBuilder) {
+  const top = 6;
+  b.box(4.4, top, 4.4, { color: BRICK, pattern: Pattern.brick, r: 0.08 }, { pos: [0, top / 2, 0] });
+  b.box(5, 0.3, 5, { color: 0x8a6a48, pattern: Pattern.planks, r: 0.04 }, { pos: [0, top + 0.15, 0] });
+  for (const [x, z, w, d] of [[2.4, 0, 0.15, 5], [-2.4, 0, 0.15, 5], [0, -2.4, 5, 0.15]] as const) b.box(w, 1, d, { color: 0x6a4a32, r: 0.02 }, { pos: [x, top + 0.8, z] });
+  b.box(2.2, 1, 0.15, { color: 0x6a4a32, r: 0.02 }, { pos: [1.4, top + 0.8, 2.4] });
+  for (const [x, z] of [[2.3, 2.3], [-2.3, 2.3], [2.3, -2.3], [-2.3, -2.3]] as const) b.box(0.15, 2.6, 0.15, { color: 0x6a4a32, r: 0.02 }, { pos: [x, top + 1.3, z] });
+  b.add(S.hipRoof(5.6, 5.6, 1.6), { color: PAL.roofTile, pattern: Pattern.tiles }, { pos: [0, top + 2.6, 0] });
+  // Stairs along the +Z face, rising toward −X; the top step meets the deck's open part (x < 0.3).
+  const n = 20;
+  for (let i = 0; i < n; i++) {
+    const h = (i + 1) * (top / n);
+    b.box(0.45, h, 1.3, { color: 0x9a8466, pattern: Pattern.cobble, r: 0.02 }, { pos: [-1.3 + (n - 1 - i) * 0.45, h / 2, 2.85] });
+  }
+}
+
+/** A farm footbridge of lashed bamboo poles with a rail on each side, spanning along X (centered). */
+export function buildBambooBridge(b: ModelBuilder, len = 9, w = 1.8) {
+  for (let i = 0; i < 7; i++) b.cyl(0.11, len, { color: i % 2 ? PAL.bamboo : 0xc8b060, bevel: 0.02, radial: 7 }, { pos: [0, 0.12, -w / 2 + 0.13 + i * ((w - 0.26) / 6)], rot: [0, 0, Math.PI / 2] });
+  for (const x of [-len / 2 + 0.4, 0, len / 2 - 0.4]) b.box(0.12, 0.08, w + 0.3, { color: 0x8a6a3a, r: 0.02 }, { pos: [x, 0.24, 0] });
+  for (const s of [-1, 1]) {
+    b.cyl(0.05, len, { color: PAL.bamboo, bevel: 0.01, radial: 6, collide: false }, { pos: [0, 1.05, s * (w / 2 + 0.05)], rot: [0, 0, Math.PI / 2] });
+    for (const x of [-len / 2 + 0.4, -len / 6, len / 6, len / 2 - 0.4]) b.cyl(0.05, 1, { color: PAL.bamboo, bevel: 0.01, radial: 6, collide: false }, { pos: [x, 0.55, s * (w / 2 + 0.05)] });
+  }
+}

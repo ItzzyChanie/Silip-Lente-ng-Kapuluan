@@ -14,9 +14,9 @@ import type { SceneryDef } from '@/terrain/Scenery';
 import type { PosterDef } from '@/photo/posters';
 import type { GapDef } from '@/game/gaps';
 import type { LevelDef, PlaceDef } from '../types';
-import { buildVigan, stageBantayStairs, stageCrisologo, stageViganBridge, STAIR_GAP, stepZ, stairFootY } from './town';
+import { ABELAN, MIRADOR, buildVigan, stageBantayStairs, stageCrisologo, stageViganBridge, STAIR_GAP, stepZ, stairFootY } from './town';
 import { VIGAN_LIFE, VIGAN_NPCS, VIGAN_TRAFFIC } from './life';
-import { HILL, HILL_TOP, RIVER_LINE, STAIRS, STREET_GAP, WATER_Y, vH, viganTerrain } from './terrain';
+import { CANAL, DITCH, HILL, HILL_TOP, RIVER_LINE, STAIRS, STREET_GAP, WATER_Y, vH, viganTerrain } from './terrain';
 
 const g = (x: number, z: number, h: number): [number, number, number] => [x, vH(x, z) + h, z];
 const eye = (x: number, z: number): [number, number, number] => [x, vH(x, z) + 1.55, z];
@@ -63,6 +63,12 @@ const places: PlaceDef[] = [
   { id: 'bantay_stairs', name: 'Hagdan ng Bantay', icon: 'climb', pos: g(STAIRS.x + 4, STAIRS.z0 - 2, 4), desc: 'Akyatan papunta sa Bantay Bell Tower' },
   { id: 'poster_hagdan', name: 'Postcard: Hagdan ng Bantay', icon: 'photo', pos: g(50.6, -108, 4.2), desc: '[E] Kunin ang postcard ni Aling Cora' },
   { id: 'gap_hagdan', name: 'Puwang: Hagdan ng Bantay', icon: 'slot', pos: [STAIRS.x, stairFootY() + 10, stepZ(25)] },
+  { id: 'abelan', name: 'Abelan ni Manang Loleng', icon: 'shop', pos: g(ABELAN.x, ABELAN.z, 6), desc: 'Habihan ng abel Iloko (inabel)', view: g(ABELAN.x + 12, ABELAN.z + 8, 3) },
+  { id: 'mirador', name: 'Mirador sa Ilog', icon: 'viewpoint', pos: g(MIRADOR.x, MIRADOR.z, MIRADOR.top + 5), desc: 'Tanaw ang ilog at ang Calle Crisologo', travel: [MIRADOR.x - 1, vH(MIRADOR.x, MIRADOR.z) + MIRADOR.top + 0.5, MIRADOR.z] },
+  { id: 'tulay_kawayan', name: 'Tulay na Kawayan (sa tuyong kanal)', icon: 'photo', pos: g(DITCH.x, DITCH.crossZ, 3.5), desc: 'Buo pa ang tulay na ito. Kunan mo!' },
+  { id: 'kanal', name: 'Puwang: Kanal sa Tabakuhan', icon: 'slot', pos: g(CANAL.x, CANAL.crossZ, 3), desc: 'Inanod ang tulay na kawayan' },
+  { id: 'tabakuhan', name: 'Taniman ng Tabako', icon: 'nature', pos: g(-124, 100, 5), desc: 'Tabako ng Ilocos, may kamalig na patuyuan', view: g(-80, 96, 5) },
+  { id: 'orasan', name: 'Orasan ni Lola', icon: 'star', pos: g(14, -46, 3.4), minor: true, desc: '[E] Palipasin ang oras' },
   { id: 'bantay', name: 'Bantay Bell Tower', icon: 'tower', pos: [HILL.x - 7, HILL_TOP + 25, HILL.z - 4], desc: 'Tanaw ang buong Vigan', travel: [HILL.x, HILL_TOP + 0.2, HILL.z + 8], view: g(20, -100, 6) },
 ];
 
@@ -102,10 +108,10 @@ export const vigan: LevelDef = {
   welcome: {
     title: 'Vigan',
     subtitle: 'Calle Crisologo · Ilocos Sur',
-    about: 'Ang Vigan ay kilala sa Calle Crisologo: isang kalye ng mga lumang bahay na bato at mga kalesa, sa piling ng St. Paul Cathedral at ng Bantay Bell Tower. Pista ngayon, pero tatlong bahagi ng bayan ang nawawala!',
+    about: 'Ang Vigan ay kilala sa Calle Crisologo: isang kalye ng mga lumang bahay na bato at mga kalesa, sa piling ng St. Paul Cathedral at ng Bantay Bell Tower. May burnay, abel na hinabi, tabako, at palabas ng tubig at ilaw sa Plaza Salcedo tuwing gabi. Pista ngayon, pero tatlong bahagi ng bayan ang nawawala!',
     goal: 'Ibalik ang tulay, ang Calle Crisologo at ang hagdan ng Bantay, dalhin ang litrato ng kalesa kay Kapitana Rosa, at umakyat sa portal.',
     steps: ['Kunin ang litrato ni Lola ng tulay (E), pindutin ang C para sa Lumang Litrato lens, at ilagay ito mula sa kumikinang na bilog.', 'Sa Calle Crisologo, kunin ang lumang larawan ng kalye kay Ka Bitoy at ibalik ang pinunit na bahagi.', 'Sundan ang ilaw. M = Mapa, H = Gabay, T = hint.'],
-    landmarks: ['gap_tulay', 'crisologo', 'plaza_salcedo', 'bantay'],
+    landmarks: ['gap_tulay', 'crisologo', 'plaza_salcedo', 'abelan', 'mirador', 'bantay'],
   },
   lighting: 'sunset',
   spawn: { pos: [0, vH(0, 132) + 0.4, 132], yaw: 0 },
@@ -117,9 +123,15 @@ export const vigan: LevelDef = {
   traffic: VIGAN_TRAFFIC,
   npcs: VIGAN_NPCS,
   ambience: ['town', 'birds', 'bells', 'crowd', 'roosters', 'river'],
-  rivers: [{ line: RIVER_LINE, width: 18, surface: () => WATER_Y, ground: vH, swim: false }],
+  rivers: [
+    { line: RIVER_LINE, width: 18, surface: () => WATER_Y, ground: vH, swim: false },
+    // The canal flows into the river at the river's own level (fast water: no swimming).
+    { line: [[CANAL.x, CANAL.z0], [CANAL.x, CANAL.z1]], width: CANAL.w - 1, surface: () => WATER_Y, ground: vH, swim: false },
+  ],
   lenses: ['old'],
   goal: { pos: [HILL.x + 8, HILL_TOP + 0.15, HILL.z + 2], radius: 2.2 },
+  orasan: g(14, -46, 0),
+  nightShows: [{ pos: g(0, -60, 0.7), length: 30, width: 4.4, tag: 'fountain_show', name: 'Palabas sa Plaza Salcedo' }],
   tarsiSpot: [-106, vH(-106, -14) + 0.2, -14],
   checkpoints: [{ pos: [0, vH(0, 50) + 0.2, 50], radius: 5, yaw: 0 }],
   walls: [
@@ -156,6 +168,9 @@ export const vigan: LevelDef = {
     { id: 'p6', kind: 'piso', pos: [HILL.x + 10, HILL_TOP + 0.3, HILL.z] },
     { id: 'p7', kind: 'piso', pos: g(0, -70, 0.3) },
     { id: 'p8', kind: 'piso', pos: g(-110, -62, 0.3) },
+    { id: 'p9', kind: 'piso', pos: g(-130, 104, 0.3) },
+    { id: 'p10', kind: 'piso', pos: [MIRADOR.x - 1.5, vH(MIRADOR.x, MIRADOR.z) + MIRADOR.top + 0.5, MIRADOR.z - 1.5] },
+    { id: 'orb2', kind: 'liwanag', pos: g(-140, 120, 0.6) },
     { id: 'orb', kind: 'liwanag', pos: [HILL.x - 12, HILL_TOP + 0.6, HILL.z - 10] },
     { id: 'film', kind: 'film', pos: g(14, 124, 0.3) },
   ],
@@ -164,6 +179,8 @@ export const vigan: LevelDef = {
     'Pinunit ng Tikbalang ang Calle Crisologo. May lumang larawan ng kalye si Ka Bitoy.',
     'Kumuha ng litrato ng kalesa sa Plaza Salcedo, hawakan ito, at kausapin si Kapitana Rosa.',
     'Ang postcard ni Aling Cora ay kuha mula sa gitna ng hagdan ng Bantay.',
+    'Sa gabi, sumasayaw ang tubig sa Plaza Salcedo. Ang Orasan ni Lola ay nagpapalipas ng oras.',
+    'Walang tulay sa kanal ng tabakuhan? Kunan ang buong tulay na kawayan sa tuyong kanal, at ilagay sa kanal mula sa parehong layo.',
   ],
   missions: [
     {
@@ -204,6 +221,33 @@ export const vigan: LevelDef = {
         { id: 'bantay', kind: 'photograph', text: 'Kunan ang Bantay Bell Tower', tag: 'bantay_tower', at: 'bantay' },
       ],
     },
+    {
+      id: 'palabas',
+      title: 'Ang Palabas ng Plaza Salcedo',
+      kind: 'side',
+      desc: 'Kunan ang palabas ng tubig at ilaw ng fountain sa gabi.',
+      reward: { piso: 100 },
+      objectives: [
+        { id: 'kausap', kind: 'talk', text: 'Kausapin si Manong Ramon sa Plaza Salcedo', npc: 'ramon', at: 'plaza_salcedo' },
+        { id: 'kuha', kind: 'photograph', text: 'Kunan ang palabas ng fountain sa gabi (Orasan ni Lola: E)', tag: 'fountain_show', at: 'plaza_salcedo', hints: ['Nasa Plaza Salcedo ang mahabang fountain.', 'Sa gabi lang ang palabas. Gamitin ang Orasan ni Lola (E) para lumipas ang oras.', 'Itaas ang kamera at kunan ang sumasayaw na tubig.'] },
+      ],
+    },
+    {
+      id: 'abel',
+      title: 'Ang Abel ni Manang Loleng',
+      kind: 'side',
+      desc: 'Kunan ang habihan at ang taniman ng tabako para sa brochure ni Manang Loleng.',
+      reward: { piso: 120 },
+      objectives: [
+        { id: 'kausap', kind: 'talk', text: 'Kausapin si Manang Loleng sa Abelan', npc: 'loleng', at: 'abelan' },
+        { id: 'habi', kind: 'photograph', text: 'Kunan ang habihan (loom) ng abel', tag: 'abel_loom', at: 'abelan' },
+        { id: 'tawid', kind: 'placeInZone', text: 'Tumawid sa kanal: kunan ang buong tulay na kawayan sa tuyong kanal at ilagay ito sa kanal ng tabakuhan', tag: 'bamboo_bridge', zone: { pos: g(CANAL.x, CANAL.crossZ, 0.3), radius: 3.5 }, at: 'kanal', from: 'tulay_kawayan', subject: 'Tulay na Kawayan', hints: ['Inanod ang tulay sa kanal papunta sa tabakuhan.', 'May kaparehong tulay na kawayan sa tuyong kanal sa silangan ng mga bahay-bukid. Kunan ito mula sa gilid ng kanal, nakaharap sa tulay.', 'Tumayo sa gilid ng kanal sa parehong layo, humarap sa kanal, at ilagay ang litrato.'] },
+        { id: 'tabako', kind: 'photograph', text: 'Kunan ang taniman ng tabako', tag: 'tobacco', at: 'tabakuhan' },
+      ],
+    },
+    { id: 'tanaw', title: 'Tanaw sa Ilog', kind: 'challenge', objectives: [{ id: 't', kind: 'reach', text: 'Umakyat sa Mirador sa Ilog', zone: { pos: [MIRADOR.x, vH(MIRADOR.x, MIRADOR.z) + MIRADOR.top + 0.5, MIRADOR.z], radius: 2.6 } }] },
+    { id: 'salaksak', title: 'Salaksak', kind: 'challenge', objectives: [{ id: 's', kind: 'photograph', text: 'Kunan ang isang kingfisher (salaksak) sa ilog', tag: 'kingfisher' }] },
+    { id: 'kalachuchi', title: 'Bulaklak ng Kalachuchi', kind: 'challenge', objectives: [{ id: 'k', kind: 'photograph', text: 'Kunan ang isang puno ng kalachuchi', tag: 'kalachuchi' }] },
     { id: 'paseo', title: 'Paseo en Kalesa', kind: 'challenge', objectives: [{ id: 'p', kind: 'flag', text: 'Sumakay sa kalesa at libutin ang Vigan', flag: 'ride_done' }] },
     { id: 'simbahan', title: 'St. Paul Cathedral', kind: 'challenge', objectives: [{ id: 's', kind: 'photograph', text: 'Kunan ng litrato ang katedral', tag: 'cathedral' }] },
     { id: 'kolektor', title: 'Kolektor ng Piso', kind: 'challenge', objectives: [{ id: 'c', kind: 'collect', text: 'Pulutin ang 5 Piso', what: 'piso', count: 5 }] },

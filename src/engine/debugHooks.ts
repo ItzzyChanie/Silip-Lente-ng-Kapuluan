@@ -21,6 +21,7 @@ import { ghostState } from '@/photo/GhostPreview';
 import { activeGround } from '@/terrain/activeGround';
 import { useLevelFlags } from '@/game/levelScript';
 import { timeScale } from './timeScale';
+import { useTime } from '@/game/timeWeather';
 import { floatingPieces, validateLevel } from './validate';
 import { getLevel } from '@/levels/registry';
 
@@ -52,6 +53,8 @@ export function installDebugHooks() {
     floating: () => floatingPieces(),
     levelFlags: useLevelFlags,
     timeScale,
+    /** Time of day + weather store. */
+    time: useTime,
     /** Skip menus: new save in slot 3 and straight into a level. */
     quickStart(levelId = 'test-plaza', difficulty: 'chill' | 'normal' | 'mahirap' | 'batikan' = 'normal') {
       useSave.getState().create(2, 'Tester', difficulty);

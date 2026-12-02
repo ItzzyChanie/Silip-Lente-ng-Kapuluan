@@ -6,13 +6,43 @@ import type { Outfit } from '@/characters/outfits';
 import type { NpcDef } from '@/characters/npcTypes';
 import type { LifeDef } from '@/life/Animals';
 import type { TrafficDef } from '@/life/Traffic';
-import { HILL, HILL_TOP, vH } from './terrain';
+import { DITCH, HILL, HILL_TOP, vH } from './terrain';
 
 const O = NPC_OUTFITS;
 const at = (x: number, z: number): [number, number, number] => [x, vH(x, z), z];
 const TOURIST = (shirt: number, pants = 0x3a5a8a): Outfit => ({ ...O.kid1, shirt, pants, hat: 'cap', hatColor: 0xffffff, hairStyle: 'short' });
 
 export const VIGAN_NPCS: NpcDef[] = [
+  {
+    id: 'ramon',
+    name: 'Manong Ramon (Plaza Salcedo)',
+    outfit: { ...O.kutsero, shirt: 0x2f6fdb, hat: 'cap', hatColor: 0x2f6fdb },
+    pos: at(10, -48),
+    yaw: Math.PI,
+    routine: { kind: 'idle' },
+    nameTag: true,
+    chatter: ['Tuwing gabi, sumasayaw ang tubig dito!', 'Ang ganda ng ilaw ng fountain sa gabi.'],
+    interact: { prompt: 'Kausapin si Manong Ramon', line: 'Magandang araw!' },
+    talk: [
+      { id: 'done', done: ['palabas'], line: 'Ang ganda ng kuha mo! Ipapakita ko sa mga turista.', marker: null },
+      { id: 'ask', line: 'Pagsapit ng gabi, may palabas ng tubig at ilaw ang fountain. Kunan mo kaya? Kung naiinip ka, nandiyan ang Orasan ni Lola: pindutin ang E para lumipas ang oras.', track: 'palabas' },
+    ],
+  },
+  {
+    id: 'loleng',
+    name: 'Manang Loleng (Manghahabi)',
+    outfit: { ...O.alingNena, shirt: 0xc9362e, hairStyle: 'bun' },
+    pos: at(-77, 37),
+    yaw: Math.PI / 2,
+    routine: { kind: 'idle', emote: 'think' },
+    nameTag: true,
+    chatter: ['Abel Iloko, hinabi ng kamay!', 'Nasira ang tulay na kawayan papunta sa taniman ng tabako...'],
+    interact: { prompt: 'Kausapin si Manang Loleng', line: 'Halika, tingnan mo ang habi ko!' },
+    talk: [
+      { id: 'done', done: ['abel'], line: 'Salamat, iho! Maganda ang mga litrato para sa brochure ko.', marker: null },
+      { id: 'ask', line: 'Gumagawa ako ng brochure: kailangan ko ng litrato ng habihan at ng taniman ng tabako. Pero inanod ang tulay na kawayan sa kanal! May kaparehong tulay sa tuyong kanal malapit sa mga bahay-bukid.', track: 'abel' },
+    ],
+  },
   {
     id: 'manong',
     name: 'Manong Ilo',
@@ -107,6 +137,9 @@ export const VIGAN_LIFE: LifeDef[] = [
   { kind: 'carabao', behavior: 'wander', count: 1, area: [70, 136, 8], speed: 0.25, tags: ['kalabaw'] },
   { kind: 'egret', behavior: 'wander', count: 4, area: [-90, 138, 14] },
   { kind: 'bird', behavior: 'flock', count: 8, area: [HILL.x, HILL.z, 18], y: HILL_TOP + 12 },
+  // Kingfishers along the river and the farm ditch.
+  { kind: 'bird', behavior: 'flock', count: 3, area: [-40, 68, 10], y: 2.5, tints: [0x2f8fdb, 0x1fb0c8], tags: ['kingfisher', 'salaksak'] },
+  { kind: 'bird', behavior: 'flock', count: 2, area: [DITCH.x, 112, 6], y: 2, tints: [0x2f8fdb], tags: ['kingfisher', 'salaksak'] },
 ];
 
 export const VIGAN_TRAFFIC: TrafficDef[] = [

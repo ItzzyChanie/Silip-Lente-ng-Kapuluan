@@ -33,6 +33,9 @@ interface Sample {
   nz: number;
   y: number;
   foam: number;
+  /** Half-widths of the water to the +normal / −normal side (reach the banks). */
+  hl: number;
+  hr: number;
 }
 
 function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
@@ -43,11 +46,11 @@ function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
     const len = Math.hypot(bx - ax, bz - az);
     const dx = (bx - ax) / len;
     const dz = (bz - az) / len;
-    for (let d = 0; d < len - 1e-6; d += step) out.push({ x: ax + dx * d, z: az + dz * d, nx: dz, nz: -dx, y: 0, foam: 0 });
+    for (let d = 0; d < len - 1e-6; d += step) out.push({ x: ax + dx * d, z: az + dz * d, nx: dz, nz: -dx, y: 0, foam: 0, hl: 0, hr: 0 });
   }
   const [lx, lz] = r.line[r.line.length - 1];
   const p = out[out.length - 1];
-  out.push({ x: lx, z: lz, nx: p.nx, nz: p.nz, y: 0, foam: 0 });
+  out.push({ x: lx, z: lz, nx: p.nx, nz: p.nz, y: 0, foam: 0, hl: 0, hr: 0 });
   // Surface: wanted height, clamped below both banks.
   for (const s of out) {
     const bank = Math.min(r.ground(s.x + s.nx * r.width * 0.55, s.z + s.nz * r.width * 0.55), r.ground(s.x - s.nx * r.width * 0.55, s.z - s.nz * r.width * 0.55));
@@ -62,15 +65,30 @@ function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
   for (const s of out) s.y = Math.max(s.y, r.ground(s.x, s.z) + 0.25);
   // Spread the foam a little downstream.
   for (let i = seq.length - 1; i > 1; i--) seq[i].foam = Math.max(seq[i].foam, seq[i - 1].foam * 0.7, seq[i - 2].foam * 0.4);
+  // Reach the banks: on each side, the water spreads until the ground rises above it, and tucks
+  // a little under the bank. No dry strip below the waterline, no floating sheet edge.
+  const maxHalf = r.width / 2 + 10;
+  for (const s of out) {
+    for (const side of [1, -1] as const) {
+      let half = maxHalf;
+      for (let t = 0.5; t <= maxHalf; t += 0.5) {
+        if (r.ground(s.x + s.nx * t * side, s.z + s.nz * t * side) >= s.y + 0.02) {
+          half = t + 0.5;
+          break;
+        }
+      }
+      if (side > 0) s.hl = Math.max(half, 1);
+      else s.hr = Math.max(half, 1);
+    }
+  }
   return out;
 }
 
-function ribbonGeometry(r: RiverDef, samples: Sample[]) {
+function ribbonGeometry(samples: Sample[]) {
   // Three columns across (bank, center, bank): the water shader reads `sway`
   // as foam, so banks get a soft edge and rapids turn white.
   const pos: number[] = [];
   const foam: number[] = [];
-  const half = r.width / 2;
   const across = [1, 0, -1];
   for (let i = 0; i < samples.length - 1; i++) {
     const a = samples[i];
@@ -78,7 +96,7 @@ function ribbonGeometry(r: RiverDef, samples: Sample[]) {
     for (let c = 0; c < 2; c++) {
       const u0 = across[c];
       const u1 = across[c + 1];
-      const v = (s: Sample, u: number) => [s.x + s.nx * half * u, s.y, s.z + s.nz * half * u, Math.min(1, Math.abs(u) * 0.4 + s.foam)];
+      const v = (s: Sample, u: number) => { const h = u > 0 ? s.hl : s.hr; return [s.x + s.nx * h * u, s.y, s.z + s.nz * h * u, Math.min(1, Math.abs(u) * 0.4 + s.foam)]; };
       const quad = [v(a, u0), v(a, u1), v(b, u0), v(b, u1)];
       for (const k of [0, 1, 2, 1, 3, 2]) {
         pos.push(quad[k][0], quad[k][1], quad[k][2]);
@@ -98,6 +116,13 @@ function ribbonGeometry(r: RiverDef, samples: Sample[]) {
   return built;
 }
 
+/** Is (x, z) over the water (within the sample's half-width on that side)? */
+function inWater(samples: Sample[], x: number, z: number) {
+  const n = nearest(samples, x, z);
+  const side = (x - n.s.x) * n.s.nx + (z - n.s.z) * n.s.nz;
+  return { n, inside: Math.abs(side) <= (side >= 0 ? n.s.hl : n.s.hr) };
+}
+
 function nearest(samples: Sample[], x: number, z: number) {
   let best = 0;
   let bd = Infinity;
@@ -114,7 +139,7 @@ function nearest(samples: Sample[], x: number, z: number) {
 function River({ def }: { def: RiverDef }) {
   const samples = useMemo(() => sampleRiver(def), [def]);
   const mesh = useMemo(() => {
-    const m = new THREE.Mesh(ribbonGeometry(def, samples), worldMaterials().water);
+    const m = new THREE.Mesh(ribbonGeometry(samples), worldMaterials().water);
     m.layers.set(LAYER_NO_PHOTO);
     m.receiveShadow = true;
     return m;
@@ -123,13 +148,13 @@ function River({ def }: { def: RiverDef }) {
   useEffect(() => {
     const xs = samples.map((s) => s.x);
     const zs = samples.map((s) => s.z);
-    const pad = def.width;
+    const pad = def.width / 2 + 11;
     const off = registerWater({
       min: [Math.min(...xs) - pad, Math.min(...zs) - pad],
       max: [Math.max(...xs) + pad, Math.max(...zs) + pad],
       surface: () => samples[0].y,
       swim: def.swim !== false,
-      contains: (x, z) => nearest(samples, x, z).d < def.width / 2,
+      contains: (x, z) => inWater(samples, x, z).inside,
       surfaceAt: (x, z) => nearest(samples, x, z).s.y,
     });
     return () => {
@@ -143,8 +168,8 @@ function River({ def }: { def: RiverDef }) {
     cool.current = Math.max(0, cool.current - dt);
     const p = playerState.position;
     if (cool.current > 0 || playerState.ride) return;
-    const n = nearest(samples, p.x, p.z);
-    if (n.d < def.width / 2 && p.y < n.s.y - 0.4) {
+    const { n, inside } = inWater(samples, p.x, p.z);
+    if (inside && p.y < n.s.y - 0.4) {
       cool.current = 1.5;
       toast('warning', 'Malakas ang agos!', 'Hindi ligtas lumangoy dito. Ibinalik kita sa pampang.');
       respawnSafe();

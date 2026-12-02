@@ -151,6 +151,14 @@ export function Scenery({ def }: { def: SceneryDef }) {
       b.add(S.slab(1600, 0.1, 1600, 80, 80), { color: 0x2f9fc8, mat: 'water', collide: false, swayFn: () => 0 });
       const sea = new THREE.Mesh(b.build()[0].geometry, worldMaterials().water);
       sea.position.set(def.center?.[0] ?? 0, def.sea.y - 0.05, def.center?.[1] ?? 0);
+      sea.name = 'scenery-sea';
+      // A seabed under it, so past the map's own sea floor the water never looks over a void.
+      const bed = new ModelBuilder(4);
+      bed.add(S.slab(1600, 0.1, 1600, 1, 1), { color: 0x3a8a9a, collide: false, outline: false, jitter: 0 });
+      const seabed = new THREE.Mesh(bed.build()[0].geometry, worldMaterials().toon);
+      seabed.position.set(def.center?.[0] ?? 0, def.sea.y - 3.2, def.center?.[1] ?? 0);
+      seabed.layers.set(LAYER_NO_PHOTO);
+      g.add(seabed);
       sea.layers.set(LAYER_NO_PHOTO);
       sea.renderOrder = 1;
       g.add(sea);

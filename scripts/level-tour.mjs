@@ -56,6 +56,11 @@ SPOTS.vigan = [
   ['bantay-foot', 45, -96, 0, 0.3, 'first'],
   ['hilltop', 45, -152, Math.PI, -0.15, 'first', 16],
   ['mansion', 74, 10, -Math.PI / 2, 0.1, 'first'],
+  ['abelan', -68, 46, Math.PI / 2 + 0.5, -0.1, 'first'],
+  ['tobacco', -86, 106, Math.PI / 2, -0.1, 'first'],
+  ['ditch-bridge', 38, 110, Math.PI / 2, -0.15, 'first'],
+  ['mirador', 64, 48, -2.6, -0.15, 'first', 6.2],
+  ['canal-junction', -84, 96, 2.6, -0.25, 'first'],
 ];
 
 SPOTS.banaue = [

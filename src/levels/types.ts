@@ -79,6 +79,8 @@ export interface LevelDef {
   rivers?: import('@/terrain/Rivers').RiverDef[];
   /** Lola's Orasan (an old clock): [E] skips to the next part of the day. */
   orasan?: [number, number, number];
+  /** Night-only fountain light shows (photo subjects while running). */
+  nightShows?: import('@/game/NightShows').NightShowDef[];
   /** Gaps (missing parts) restored with pre-made photos. */
   gaps?: import('@/game/gaps').GapDef[];
   /** The location registry: every named place, landmark and establishment. */

@@ -4,7 +4,7 @@
  * water sends the player back to the last checkpoint reached.
  */
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ModelBuilder } from '@/art/builder';
 import * as S from '@/art/shapes';
@@ -88,9 +88,22 @@ function laharMaterial() {
   return laharMat;
 }
 
-function fluidMesh(f: FluidDef) {
-  const w = f.max[0] - f.min[0];
-  const d = f.max[1] - f.min[1];
+/**
+ * The drawn part of a fluid: its rectangle clipped to the terrain's bounds, so no
+ * flat slab ever hangs over the void past the map's ground. (The hazard keeps the full rectangle.)
+ */
+function drawnRect(f: FluidDef, bounds?: [number, number, number, number]) {
+  if (!bounds) return { min: f.min, max: f.max };
+  return {
+    min: [Math.max(f.min[0], bounds[0]), Math.max(f.min[1], bounds[1])] as [number, number],
+    max: [Math.min(f.max[0], bounds[2]), Math.min(f.max[1], bounds[3])] as [number, number],
+  };
+}
+
+function fluidMesh(f: FluidDef, bounds?: [number, number, number, number]) {
+  const r = drawnRect(f, bounds);
+  const w = Math.max(0.1, r.max[0] - r.min[0]);
+  const d = Math.max(0.1, r.max[1] - r.min[1]);
   let mesh: THREE.Mesh;
   if (f.kind === 'lava' || f.kind === 'lahar') {
     mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d, Math.ceil(w / 2), Math.ceil(d / 2)).rotateX(-Math.PI / 2), f.kind === 'lava' ? lavaMaterial() : laharMaterial());
@@ -99,7 +112,7 @@ function fluidMesh(f: FluidDef) {
     b.add(S.slab(w, 0.1, d, Math.ceil(w / 3), Math.ceil(d / 3)), { color: 0x5fd3e6, mat: 'water', collide: false, swayFn: () => 0 });
     mesh = new THREE.Mesh(b.build()[0].geometry, worldMaterials().water);
   }
-  mesh.position.set((f.min[0] + f.max[0]) / 2, f.y, (f.min[1] + f.max[1]) / 2);
+  mesh.position.set((r.min[0] + r.max[0]) / 2, f.y, (r.min[1] + r.max[1]) / 2);
   mesh.layers.set(LAYER_NO_PHOTO);
   mesh.renderOrder = 1;
   return mesh;
@@ -124,7 +137,12 @@ export function LevelHazards({ level }: { level: LevelDef }) {
   const epoch = useGame((s) => s.levelEpoch);
   const resetKey = useGame((s) => s.resetKey);
   const fluids = useMemo(() => level.fluids ?? [], [level]);
-  const meshes = useMemo(() => fluids.map((f) => { const m = fluidMesh(f); m.visible = !f.hidden; return m; }), [fluids]);
+  // A sea area at the scenery sea's level is drawn by the scenery sea itself (one continuous sea,
+  // no seams); the scenery plane then follows its tide.
+  const seaY = level.scenery?.sea?.y;
+  const isSea = (f: FluidDef) => f.kind === 'water' && seaY !== undefined && Math.abs(f.y - seaY) < 0.3;
+  const meshes = useMemo(() => fluids.map((f) => { const m = fluidMesh(f, isSea(f) ? undefined : (level.terrain?.bounds as [number, number, number, number] | undefined)); m.visible = !f.hidden && !isSea(f); return m; }), [fluids, level]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scene = useThree((st) => st.scene);
   const st = useRef({ cooldown: 0, checkpoint: -1 });
   useFlagsRerender();
 
@@ -146,6 +164,10 @@ export function LevelHazards({ level }: { level: LevelDef }) {
     fluids.forEach((f, i) => {
       const m = meshes[i];
       m.position.y += (surfaceY(f) - m.position.y) * (1 - Math.exp(-dt * 1.5));
+      if (isSea(f)) {
+        const sea = scene.getObjectByName('scenery-sea');
+        if (sea) sea.position.y = m.position.y - 0.05;
+      }
     });
     const s = st.current;
     s.cooldown = Math.max(0, s.cooldown - dt);

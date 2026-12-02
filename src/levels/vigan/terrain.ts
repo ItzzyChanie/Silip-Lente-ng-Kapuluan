@@ -28,6 +28,10 @@ export const HILL_TOP = 16;
 /** The stairway up the hill (from its foot on the plaza side to the mesa edge). */
 export const STAIRS = { x: 45, z0: -111, w: 4.4, stepH: 0.32, stepD: 0.62 };
 
+/** Irrigation: the canal that cuts the tobacco fields off (its bridge is gone) and a dry farm ditch with an intact one. */
+export const CANAL = { x: -92, z0: 86, z1: 170, w: 6, y: -0.8, crossZ: 110, gateZ: 86 };
+export const DITCH = { x: 30, z0: 90, z1: 135, w: 4, y: -0.5, crossZ: 110 };
+
 function land(x: number, z: number) {
   let h = fbm(x * 0.03, z * 0.03, 3, 61) * 0.6;
   if (z > 84) h += 0.4 + fbm(x * 0.02, z * 0.02, 2, 62) * 1.2; // farmland south of the river rolls a little
@@ -53,6 +57,9 @@ const features: Feature[] = [
   { kind: 'path', line: [[80, -40], [80, 30]], width: 5, blend: 1.5, mat: 'adoquin' }, // to the mansion
   // Bantay hill: a mesa with cliffs all round (the stairway is the only way up).
   { kind: 'flat', shape: { circle: [HILL.x, HILL.z, HILL.r] }, h: HILL_TOP, blend: 3, mat: 'grassDark' },
+  // Irrigation canal (fast water) and a farm ditch.
+  { kind: 'river', line: [[CANAL.x, CANAL.z0], [CANAL.x, CANAL.z1]], width: CANAL.w, bank: 0.6, bed: [-2.6, -2.6], mat: 'riverbed' },
+  { kind: 'river', line: [[DITCH.x, DITCH.z0], [DITCH.x, DITCH.z1]], width: DITCH.w, bank: 0.5, bed: [-1.4, -1.4], mat: 'dirt' },
   // Rice paddies south of the river.
   { kind: 'paint', shape: { rect: [-150, 116, -20, 160] }, mat: 'paddy' },
   { kind: 'paint', shape: { rect: [20, 116, 150, 160] }, mat: 'paddy' },

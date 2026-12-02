@@ -12,6 +12,8 @@ export interface ObjectiveGuide {
   from?: string;
   /** Display name of the thing involved ("Fuente"), used in labels like "Ilagay dito ang litrato ng Fuente". */
   subject?: string;
+  /** "mission:objective" that must be done before this one shows labels/waypoints (it can still complete). */
+  after?: string;
 }
 
 export type ObjectiveDef = ObjectiveGuide & (

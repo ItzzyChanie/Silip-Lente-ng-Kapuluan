@@ -142,6 +142,12 @@ export const sfx = {
     for (let i = 0; i < 6; i++) tone(140 + (i % 2) * 30, 0.05, 'sawtooth', 0.04, 0.15 + i * 0.06);
     noise(0.4, 0.06, 900, 'lowpass', 0.15);
   }),
+  /** A deep volcanic rumble (low rolling noise + a sub tone). */
+  rumble: safe(() => {
+    noise(2.2, 0.35, 120, 'lowpass', 0, 0.7);
+    noise(1.4, 0.2, 260, 'lowpass', 0.5, 0.7);
+    tone(42, 2.0, 'sine', 0.25, 0, 34);
+  }),
   place: safe(() => {
     [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.5, 'sine', 0.12, i * 0.05));
     noise(0.7, 0.08, 6000, 'highpass', 0.05);

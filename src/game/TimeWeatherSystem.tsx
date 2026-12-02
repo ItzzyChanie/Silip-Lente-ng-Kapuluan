@@ -17,6 +17,7 @@ import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { sfx } from '@/audio/sfx';
 import type { LevelDef } from '@/levels/types';
 import { NightShows } from './NightShows';
+import { Volcanic } from './Volcanic';
 import { PERIOD_NAME, PERIOD_PRESET, PERIOD_START, nextPeriod, periodAt, presetToPeriod, setPeriod, useTime, weatherFx, type Period, type Weather } from './timeWeather';
 
 const ANNOUNCE: Record<Period, [string, string]> = {
@@ -99,6 +100,7 @@ export function TimeWeatherSystem({ level }: { level: LevelDef }) {
       <Rain />
       {level.orasan && <Orasan pos={level.orasan} />}
       <NightShows level={level} />
+      {level.volcanic && <Volcanic level={level} />}
     </>
   );
 }

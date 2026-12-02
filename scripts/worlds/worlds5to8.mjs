@@ -65,6 +65,54 @@ export async function mayon() {
   await walkUntil(() => window.__silip.playerState.position.z < 64, 14000);
   p = await pos();
   check(p.z < 66 && p.y > -0.5, `mayon: crossed the lahar channel on the bridge (${JSON.stringify(p)})`);
+  // Side: Mang Tonyo's livestock. Photograph the restored bridge from its south end, place the copy
+  // from the same spot at the farm crossing, walk over it, and Dodong leads the herd across.
+  const room = () => S(() => { const ui = window.__silip.photoUI.getState(); window.__silip.photoUI.setState({ film: Math.max(ui.film, 8), slots: ui.slots.slice(-2), selected: null, mode: 'idle' }); });
+  const npcPos = (id) => S((id) => window.__silip.currentLevel().npcs.find((x) => x.id === id).pos, id);
+  const talkTo = async (id, dz = 2.2) => {
+    const q = await npcPos(id);
+    await S(([[x, y, z], dz]) => { const g = window.__silip; g.teleportPlayer({ x, y: y + 0.3, z: z + dz }, dz > 0 ? 0 : Math.PI); g.playerState.pitch = -0.1; }, [q, dz]);
+    await sleep(800);
+    await talkThrough();
+    await sleep(400);
+  };
+  await room();
+  const V1 = await S(() => window.__silip.currentLevel().gaps.find((x) => x.id === 'tulay').view);
+  const FZ = await S(() => window.__silip.currentLevel().missions.find((m) => m.id === 'hayop').objectives.find((x) => x.id === 'tulay').zone.pos);
+  await tpG(V1.pos[0], V1.pos[2], 0, V1.pitch);
+  await snap();
+  await tpG(FZ[0], V1.pos[2] - 3, 0, V1.pitch);
+  await selectByTag('bridge');
+  await place();
+  await sleep(700);
+  check(await objDone('hayop', 'tulay'), 'mayon: copied the restored bridge onto the farm crossing (side)');
+  await shot('mayon-farm-bridge');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await walkUntil(() => window.__silip.playerState.position.z < 62, 14000);
+  p = await pos();
+  check(p.z < 64 && p.y > -0.5, `mayon: walked over the copied bridge to the pasture (${JSON.stringify(p)})`);
+  await talkTo('dodong');
+  check(await objDone('hayop', 'dala'), 'mayon: Dodong leads the livestock to the crossing');
+  await tpG(FZ[0] + 16, FZ[2] + 16, 0.97, -0.12);
+  // Mid-crossing: some of the herd on the copied bridge.
+  await page.waitForFunction(() => window.__silip.subjects('alaga').some(([x, y, z]) => z > 68 && z < 86 && y > 0.5), null, { timeout: 40000, polling: 200 }).catch(() => {});
+  const mid = await S(() => window.__silip.subjects('alaga'));
+  check(mid.some(([, y, z]) => z > 68 && z < 86 && y > 0.5), `mayon: the herd walks over the copied bridge (${JSON.stringify(mid)})`);
+  await shot('mayon-herd-bridge');
+  await page.waitForFunction(() => { const a = window.__silip.subjects('alaga'); return a.length > 0 && a.every(([, , z]) => z > 88); }, null, { timeout: 60000, polling: 300 }).catch(() => {});
+  const herd = await S(() => window.__silip.subjects('alaga'));
+  check(herd.length > 0 && herd.every(([, , z]) => z > 88), `mayon: all ${herd.length} animals crossed to the corral side (${JSON.stringify(herd)})`);
+  await shot('mayon-herd-corral');
+  await talkTo('tonyo');
+  check(await objDone('hayop', 'ligtas'), 'mayon: the livestock reached the corral, Mang Tonyo thanked you (side done)');
+  // Challenges in the barrio: the sili ice cream stall and the carabao with its kariton.
+  await room();
+  await tpG(53, 119.6, Math.PI, 0.05);
+  await snap();
+  check(await objDone('sili', 's'), 'mayon: Anghang ng Bicol challenge (sili ice cream stall)');
+  await tpG(62, 114.5, Math.PI, 0);
+  await snap();
+  check(await objDone('kariton', 'k'), 'mayon: Kalabaw at Kariton challenge');
   // Gap 2: the road the lava buried.
   await pickPoster('mayon-kalsada', 'mayon: picked up the postcard of the road');
   await toGapView('kalsada');
@@ -121,6 +169,37 @@ export async function mayon() {
   check(await objDone('main', 'lola'), 'mayon: gave Lola Iska the photo of Cagsawa');
   check(await objDone('aso', 'balita'), 'mayon: told Nonoy that Bantay is safe (side done)');
   await shot('mayon-church');
+  // Side: Lola's album. Mayon right behind the Cagsawa belfry at sunset (the Orasan brings the afternoon back).
+  await room();
+  const oras = await S(() => window.__silip.currentLevel().orasan);
+  for (let k = 0; k < 4 && (await S(() => window.__silip.time.getState().period)) !== 'hapon'; k++) {
+    await S(([x, y, z]) => window.__silip.teleportPlayer({ x: x + 1.6, y: y + 0.3, z }, Math.PI / 2), oras);
+    await sleep(600);
+    await tap('KeyE');
+    await sleep(1200);
+  }
+  check((await S(() => window.__silip.time.getState().period)) === 'hapon', 'mayon: the Orasan brought back the afternoon');
+  await tpG(40, 4, 0, 0.32);
+  await sleep(800);
+  await snap();
+  check(await objDone('album', 'kuha'), 'mayon: photographed Mayon behind the Cagsawa belfry at sunset');
+  await shot('mayon-album');
+  const iska = await npcPos('iska');
+  await S(([x, y, z]) => { const g = window.__silip; g.teleportPlayer({ x, y: y + 0.3, z: z + 2.2 }, 0); g.playerState.pitch = -0.1; }, iska);
+  await sleep(800);
+  await selectByTag('mayon_cagsawa_sunset');
+  await talkThrough();
+  await sleep(400);
+  check(await objDone('album', 'bigay'), "mayon: gave Lola Iska the sunset photo for her album (side done)");
+  // Challenge: Mayon from the observatory on Burol Tanawan. The hill is walkable straight up (the trail spirals round it).
+  await tpG(-96, -56, 0, 0);
+  await walkUntil(() => window.__silip.playerState.position.y > 20.6, 60000);
+  p = await pos();
+  check(p.y > 20.6, `mayon: walked up Burol Tanawan to the observatory (${JSON.stringify(p)})`);
+  await tpG(-95, -103, -0.17, 0.3);
+  await snap();
+  check(await objDone('tanaw', 't'), 'mayon: Tanaw-Mayon challenge (from the observatory)');
+  await shot('mayon-tanawan');
   const goal = await S(() => window.__silip.currentLevel().goal.pos);
   await finish('mayon', [goal[0], goal[1] + 0.3, goal[2] + 0.5]);
 }

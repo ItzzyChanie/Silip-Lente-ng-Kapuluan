@@ -39,7 +39,8 @@ export interface SceneryDef {
   /** Sea plane to the horizon (water level). */
   sea?: { y: number };
   islands?: { pos: [number, number]; r: number; h: number; color?: number }[];
-  volcano?: { pos: [number, number, number]; radius: number; height: number; smoke?: boolean; glow?: boolean };
+  /** `lava`: direction angle (x = cos, z = sin) of a lava flow down one flank. */
+  volcano?: { pos: [number, number, number]; radius: number; height: number; smoke?: boolean; glow?: boolean; lava?: number };
   skyline?: { dist: number; arc: [number, number]; count: number; height: [number, number]; colors: number[]; seed?: number };
   /** Simplified midground models (houses, trees, hills) just past the playable edge. */
   midground?: (b: ModelBuilder) => void;
@@ -113,15 +114,33 @@ function buildFar(def: SceneryDef) {
       b.add(S.cone(V.radius * 0.42, V.height * 0.42, 30), { color: 0x8a8578 }, { pos: [V.pos[0], V.pos[1] + V.height * 0.79, V.pos[2]] });
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
-        b.box(V.radius * 0.05, V.height * 0.5, V.radius * 0.55, { color: 0x7a7468, r: 0.5 }, { pos: [V.pos[0] + Math.cos(a) * V.radius * 0.33, V.pos[1] + V.height * 0.45, V.pos[2] + Math.sin(a) * V.radius * 0.33], rot: [0.55, -a + Math.PI / 2, 0] });
+        // Thin gully ridges set into the slope (not thick slabs sticking out of the cone).
+        b.box(V.radius * 0.014, V.height * 0.04, V.radius * 0.5, { color: 0x7a7468, r: 0.3 }, { pos: [V.pos[0] + Math.cos(a) * V.radius * 0.36, V.pos[1] + V.height * 0.635, V.pos[2] + Math.sin(a) * V.radius * 0.36], rot: [Math.atan2(V.height, V.radius), -a + Math.PI / 2, 0] });
+      }
+      // A lava flow down one flank: a bright core in a wider dark fan of fresh rock, lying on the slope.
+      if (V.lava !== undefined) {
+        const a = V.lava;
+        const slope = Math.atan2(V.height, V.radius);
+        const along = Math.hypot(V.radius, V.height);
+        const strip = (t0: number, t1: number, w: number, color: number, lift: number, da = 0) => {
+          const tm = (t0 + t1) / 2;
+          const aa = a + da;
+          b.box(w, 0.8, along * (t1 - t0), { color, r: 0.3, jitter: 0 }, {
+            pos: [V.pos[0] + Math.cos(aa) * V.radius * tm, V.pos[1] + V.height * (1 - tm) + lift, V.pos[2] + Math.sin(aa) * V.radius * tm],
+            rot: [slope, -aa + Math.PI / 2, 0],
+          });
+        };
+        strip(0.04, 0.64, V.radius * 0.14, 0x3a3230, 0.8);
+        strip(0.02, 0.52, V.radius * 0.05, 0xff5a1a, 1.6);
+        strip(0.28, 0.58, V.radius * 0.03, 0xffa040, 1.9, 0.06);
       }
       // Just a subtle orange glow in the crater (glow materials brighten at night).
       if (V.glow !== false) b.add(S.roundedCylinder(V.radius * 0.05, V.height * 0.015, 0.2, 16), { color: 0xff8a3a, jitter: 0, collide: false }, { pos: [V.pos[0], V.pos[1] + V.height * 0.995, V.pos[2]] });
     }
-    const g = b.build()[0]?.geometry;
-    if (g) {
-      hazeTint(g, 0.3);
-      geos.push(g);
+    // Every part group (collidable or not) — all of it is far scenery drawn with one material.
+    for (const part of b.build()) {
+      hazeTint(part.geometry, 0.3);
+      geos.push(part.geometry);
     }
   }
   return geos;

@@ -52,12 +52,18 @@ export function currentObjective(): CurrentObjective | null {
 /** Every unfinished objective of active main + side missions. */
 export function openObjectives(): CurrentObjective[] {
   const out: CurrentObjective[] = [];
-  for (const m of useMissions.getState().missions) {
+  const missions = useMissions.getState().missions;
+  const isDone = (ref: string) => {
+    const [mid, oid] = ref.split(':');
+    const m = missions.find((x) => x.id === mid);
+    return !!m && (m.done || !!m.objectives.find((x) => x.id === oid)?.done);
+  };
+  for (const m of missions) {
     if (m.done || m.failed || m.kind === 'challenge') continue;
     for (const o of m.objectives) {
       if (o.done) continue;
       const d = objDef(m.id, o.id);
-      if (d && !END.has(d.kind)) out.push({ missionId: m.id, def: d, progress: o.progress, target: o.target });
+      if (d && !END.has(d.kind) && (!d.after || isDone(d.after))) out.push({ missionId: m.id, def: d, progress: o.progress, target: o.target });
     }
   }
   return out;

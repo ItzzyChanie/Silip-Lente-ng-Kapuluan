@@ -4,6 +4,8 @@
  *  trots after you for a while), perch (cats on rooftops, birds on wires),
  *  flock (maya/pigeons circle and land to peck), swim (ducks), jump (fish leap
  *  from the water), hang (bats). Far-away animals pause and hide.
+ *  A wandering group can be herded: once its flag is set, the animals walk a
+ *  path one after another (over a bridge...) and settle in a new home area.
  */
 import { useEffect, useMemo } from 'react';
 import { setLodFar } from '@/art/outline';
@@ -13,6 +15,7 @@ import { rng } from '@/art/palette';
 import { playerState } from '@/engine/playerState';
 import { timeScale } from '@/engine/timeScale';
 import { GRAPHICS, type GraphicsPreset } from '@/engine/graphics';
+import { hasFlag } from '@/game/levelScript';
 import { buildAnimal, type AnimalKind, type AnimalRig } from './animalModels';
 import { registerSubject } from './subjects';
 
@@ -33,12 +36,23 @@ export interface LifeDef {
   /** Extra photo tags (the kind is always a tag, plus 'animal'). */
   tags?: string[];
   seed?: number;
+  /**
+   * Wander only: when `flag` is set the animals walk `path` in single file (y = NaN follows
+   * the ground; segments between two points with a y are lerped, e.g. across a bridge),
+   * then wander around `area` (x, z, radius). Unset again (restart) puts them back home.
+   */
+  herd?: { flag: string; path: [number, number, number][]; area: [number, number, number] };
 }
 
 interface Agent {
   rig: AnimalRig;
   pos: THREE.Vector3;
   home: THREE.Vector3;
+  /** The original home (herded animals return to it when the level restarts). */
+  home0: THREE.Vector3;
+  /** Herding: -1 = not yet, 0..n-1 = walking toward path point i, n = settled in the new area. */
+  herdI: number;
+  herdWait: number;
   target: THREE.Vector3;
   yaw: number;
   wait: number;
@@ -68,7 +82,7 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
       const s = def.spots?.[i];
       const home = s ? new THREE.Vector3(...s) : new THREE.Vector3(def.area[0] + (r() - 0.5) * def.area[2], 0, def.area[1] + (r() - 0.5) * def.area[2]);
       if (!s) home.y = def.behavior === 'swim' || def.behavior === 'jump' ? def.y ?? 0 : ground(home.x, home.z);
-      const a: Agent = { rig, pos: home.clone(), home, target: home.clone(), yaw: r() * Math.PI * 2, wait: r() * 3, t: r() * 10, mode: 'idle', follow: 0, phase: r() * 6 };
+      const a: Agent = { rig, pos: home.clone(), home, home0: home.clone(), herdI: -1, herdWait: i * 1.6, target: home.clone(), yaw: r() * Math.PI * 2, wait: r() * 3, t: r() * 10, mode: 'idle', follow: 0, phase: r() * 6 };
       if (def.behavior === 'flock') {
         a.mode = 'air';
         a.pos.y = ground(home.x, home.z) + (def.y ?? 8);
@@ -96,14 +110,37 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
     const P = playerState.position;
     const r = agents.r;
     const speed = def.speed ?? (def.kind === 'carabao' ? 0.6 : def.kind === 'chicken' || def.kind === 'rooster' ? 0.9 : 1.4);
+    const H = def.herd;
+    const herding = !!H && hasFlag(H.flag);
+    agents.list.forEach((a, idx) => {
+      if (!H) return;
+      if (!herding && a.herdI >= 0) {
+        // Level restarted: back to the original home.
+        a.herdI = -1;
+        a.herdWait = idx * 1.6;
+        a.home.copy(a.home0);
+        a.pos.copy(a.home0);
+        a.target.copy(a.home0);
+        a.mode = 'idle';
+      } else if (herding && a.herdI < 0) a.herdI = 0;
+    });
     for (const a of agents.list) {
       const d = Math.hypot(a.pos.x - P.x, a.pos.z - P.z);
       const far = d > gfx.lifeDistance;
       a.rig.root.visible = !far && a.mode !== 'under';
       setLodFar(a.rig.root, d > 28);
-      if (far) continue;
+      const walking = !!H && a.herdI >= 0 && a.herdI < H.path.length;
+      if (far && !walking) continue;
       a.t += dt;
       const R = a.rig;
+      if (walking) {
+        herdStep(a, H, Math.max(speed, 1.1), dt, ground, agents.r);
+        animateLegs(R, a.herdWait > 0 ? 0 : a.t * 10);
+        R.head.rotation.x = 0;
+        R.root.position.copy(a.pos);
+        R.root.rotation.y = a.yaw;
+        continue;
+      }
       switch (def.behavior) {
         case 'wander':
         case 'swim': {
@@ -258,6 +295,39 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
   });
 
   return <primitive object={group} />;
+}
+
+/** One herding step: wait for your turn, walk to the next path point, settle in the new area at the end. */
+function herdStep(a: Agent, H: NonNullable<LifeDef['herd']>, speed: number, dt: number, ground: Ground, r: () => number) {
+  if (a.herdWait > 0) {
+    a.herdWait -= dt;
+    return;
+  }
+  const p = H.path[a.herdI];
+  const prev = a.herdI > 0 ? H.path[a.herdI - 1] : null;
+  const dx = p[0] - a.pos.x;
+  const dz = p[2] - a.pos.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 0.25) {
+    a.herdI++;
+    if (a.herdI >= H.path.length) {
+      // Settled: wander around the new home.
+      a.home.set(H.area[0] + (r() - 0.5) * H.area[2], 0, H.area[1] + (r() - 0.5) * H.area[2]);
+      a.home.y = ground(a.home.x, a.home.z);
+      a.mode = 'idle';
+      a.wait = 1 + r() * 2;
+    }
+    return;
+  }
+  const step = Math.min(d, speed * dt);
+  a.pos.x += (dx / d) * step;
+  a.pos.z += (dz / d) * step;
+  a.yaw = Math.atan2(dx, dz);
+  if (prev && Number.isFinite(prev[1]) && Number.isFinite(p[1])) {
+    const seg = Math.hypot(p[0] - prev[0], p[2] - prev[2]) || 1;
+    const k = 1 - Math.min(1, Math.hypot(p[0] - a.pos.x, p[2] - a.pos.z) / seg);
+    a.pos.y = prev[1] + (p[1] - prev[1]) * k;
+  } else a.pos.y = ground(a.pos.x, a.pos.z);
 }
 
 function animateLegs(R: AnimalRig, phase: number) {

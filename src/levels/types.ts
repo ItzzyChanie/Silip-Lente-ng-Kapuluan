@@ -81,6 +81,15 @@ export interface LevelDef {
   orasan?: [number, number, number];
   /** Weather when the level starts and how long (s) it holds before the Auto weather takes over (e.g. Banaue's morning fog). */
   startWeather?: { weather: 'clear' | 'fog' | 'rain'; seconds: number };
+  /**
+   * An erupting volcano nearby (the scenery volcano): falling ash + rumbles with screen shake.
+   * Photos with its summit in frame get the `tags`; standing in a `spot` (in the given part of
+   * the day) adds that spot's tag too (e.g. Mayon behind the Cagsawa belfry at sunset).
+   */
+  volcanic?: {
+    tags: string[];
+    spots?: { center: [number, number]; radius: number; tag: string; period?: import('@/game/timeWeather').Period }[];
+  };
   /** Night-only fountain light shows (photo subjects while running). */
   nightShows?: import('@/game/NightShows').NightShowDef[];
   /** Gaps (missing parts) restored with pre-made photos. */

@@ -31,8 +31,12 @@ export const HILL_GAP = { from: 34, to: 56 };
 export const hillStepZ = (i: number) => HILL_STAIRS.z0 - (i + 0.5) * HILL_STAIRS.stepD;
 const stairTopZ = hillStepZ(HILL_STEPS - 1) - 0.2;
 /** The sanctuary ravine (N–S creek in the forest) and its boardwalk crossing. */
-export const RAVINE = { x: -60, w: 10, line: [[-60, 46], [-62, -40], [-58, -170]] as [number, number][] };
-export const RAVINE_WATER = -3.4;
+/** Starts on the river's center line (not past it: that would notch the river's far bank). */
+export const RAVINE = { x: -60, w: 10, line: [[-60, 42], [-62, -40], [-58, -170]] as [number, number][] };
+/** Where the ravine meets the river (both waters stay level here). */
+export const JUNCTION: [number, number, number] = [-60, 38, 14];
+/** Level with the river it joins, so the two waters meet without a step. */
+export const RAVINE_WATER = WATER_Y;
 export const BOARDWALK = { z: 0, y: 2.2, x0: -86, x1: -38, gap0: -67.4, gap1: -54.4 };
 
 /** Chocolate Hills: [x, z, radius, height]. */
@@ -58,6 +62,7 @@ function hillFree(x: number, z: number, r: number) {
   if (z > 26 - m && z < 64 + m) return false; // the river and its banks
   if (z > 60 && Math.abs(x - CROSSING.x) < 30 + r) return false; // the start
   if (x > -108 - m && x < -32 + m && z > -52 - m && z < 40 + m) return false; // the sanctuary
+  if (Math.abs(x - RAVINE.x) < RAVINE.w / 2 + 4 + r) return false; // the ravine's whole length (hills would dam it)
   if (Math.hypot(x - BIG_HILL.x, z - BIG_HILL.z) < BIG_HILL.r + 6 + r) return false;
   if (Math.abs(x) < 10 + r && z > -100 && z < -30) return false; // the stairway's approach
   if (Math.hypot(x - 60, z + 12) < 16 + r) return false; // the cave

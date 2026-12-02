@@ -192,8 +192,9 @@ export const underground: LevelDef = {
   ],
   fluids: [
     { kind: 'water', min: [-130, RIVER.z0], max: [130, RIVER.z1], y: RIVER.y, hazard: true, swim: false },
-    { kind: 'water', min: [-130, SWAMP.z0], max: [130, SWAMP.z1], y: SWAMP.y, hazard: true },
-    { kind: 'water', min: [LAGOON.x0, LAGOON.z0], max: [LAGOON.x1, LAGOON.z1 + 1], y: LAGOON.y, hazard: true },
+    // Swamp and lagoon water reach ~1.5 m past their flat beds, so the edges tuck under the banks.
+    { kind: 'water', min: [-130, SWAMP.z0 - 1.5], max: [130, SWAMP.z1 + 1.5], y: SWAMP.y, hazard: true },
+    { kind: 'water', min: [LAGOON.x0 - 1.5, LAGOON.z0], max: [LAGOON.x1 + 1.5, LAGOON.z1 + 1.5], y: LAGOON.y, hazard: true },
     { kind: 'water', min: [-25, -66], max: [15, LAGOON.z0], y: -0.3, hazard: true, swim: false },
     { kind: 'water', min: [-38, -106], max: [-20, -66], y: -0.4, hazard: true, swim: false },
     { kind: 'water', min: [FISSURE.x0, FISSURE.z0], max: [FISSURE.x1, FISSURE.z1], y: FISSURE.y, hazard: true, swim: false },

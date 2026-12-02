@@ -179,6 +179,8 @@ function cave(L: LevelBuilder) {
     b.box(42, 2, 23, { color: 0x6a6a5a, pattern: Pattern.cobble, r: 0, outline: false }, { pos: [1, -1, -93.5] }); // north floor (z -105..-82)
     b.box(20, 2, 36, { color: 0x6a6a5a, pattern: Pattern.cobble, r: 0, outline: false }, { pos: [-48, -1, -86] }); // firefly grotto
     b.box(12, 2, 18, { color: 0x6a6a5a, pattern: Pattern.cobble, r: 0, outline: false }, { pos: [0, -1, -114] }); // portal room
+    // A rock lip between the pool and the fissure's lower water (the pool's edge never hangs over it).
+    b.box(1.6, 5, FISSURE.z1 - FISSURE.z0 + 0.4, { color: 0x6a6a5a, pattern: Pattern.cobble, r: 0, outline: false }, { pos: [FISSURE.x0 - 0.4, -2.5, (FISSURE.z0 + FISSURE.z1) / 2] });
   }, {}, { ...FLOOR, tags: ['cave_floor'] });
   L.spawn('fissure', (b) => {
     b.box(FISSURE.x1 - FISSURE.x0, 1, FISSURE.z1 - FISSURE.z0 + 0.2, { color: 0x1e2a2c, r: 0 }, { pos: [(FISSURE.x0 + FISSURE.x1) / 2, -4.5, (FISSURE.z0 + FISSURE.z1) / 2] });

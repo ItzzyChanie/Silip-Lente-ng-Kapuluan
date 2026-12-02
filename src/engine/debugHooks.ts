@@ -24,6 +24,8 @@ import { timeScale } from './timeScale';
 import { useTime } from '@/game/timeWeather';
 import { floatingPieces, validateLevel } from './validate';
 import { getLevel } from '@/levels/registry';
+import { activeSubjects } from '@/life/subjects';
+import { sampleRiver } from '@/terrain/Rivers';
 
 export function installDebugHooks() {
   (window as unknown as { __silip: unknown }).__silip = {
@@ -55,6 +57,10 @@ export function installDebugHooks() {
     timeScale,
     /** Time of day + weather store. */
     time: useTime,
+    /** Photo subjects (animals, vehicles...) with a tag: positions. */
+    subjects: (tag: string) => activeSubjects().filter((s) => s.tags.includes(tag)).map((s) => s.pos.toArray().map((v) => +v.toFixed(2))),
+    /** A river ribbon's surface samples, exactly as drawn (water audit). */
+    sampleRiver,
     /** Skip menus: new save in slot 3 and straight into a level. */
     quickStart(levelId = 'test-plaza', difficulty: 'chill' | 'normal' | 'mahirap' | 'batikan' = 'normal') {
       useSave.getState().create(2, 'Tester', difficulty);

@@ -285,5 +285,35 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Regression: all 8 world playthroughs (152 checks) + photo, menu, missions, shop, lobby, swim, smoke,
   guide/how-to/boot checks pass; validator clean on all 9 levels; production build OK
 
+## World Enhancement Pass 2 (full enhancement prompt, one world at a time) 🔄
+Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ⬜ → Boracay ⬜ → Manila ⬜
+- ✅ **Vigan**: Plaza Salcedo night fountain show (NightShows) + Lola's Orasan; Abelan weaving house, kalachuchi,
+  tobacco fields + barn, riverside mirador; own-photo canal crossing (copy the farm ditch's bamboo bridge).
+  Side missions Ang Palabas ng Plaza Salcedo, Ang Abel ni Manang Loleng; 3 new challenges.
+- ✅ **Banaue**: Lihim na Talon (shelf + waterfall + plunge pool, reached by copying Manong Lito's workshop stair),
+  woodcarving workshop + crafts market, morning fog (startWeather), golden rice; 2 new challenges.
+- ✅ **Bohol**: 104 Chocolate Hills (85 generated), mahogany tree-tunnel road, Baclayon-style stone church across
+  a creek (Zoom 3× log bridge), butterfly garden, Loboc floating restaurant, Tarsi's 3 relatives; 3 new challenges.
+- ✅ **Mayon**: barrio on Daang Rizal (jeepney + tricycle traffic, palengke with a pili stall and a sili ice
+  cream/laing stall, school, court, tricycle terminal, carabao with kariton), rice paddies + sili garden, Mang
+  Tonyo's pasture and livestock corral, abaca + coconut plantation with drying racks, lava-rock ATV trail
+  spiralling up Burol Tanawan to a volcano observatory + 8 m lookout (30 m up), creek + bamboo bridge to a pili
+  orchard, Daraga-style baroque church (twisted columns, saints, side belfry) as the evacuation center, a Kuha
+  Spot at Cagsawa. The volcano has a lava flow down its flank, a crater glow, falling ash and rumbles (sound +
+  screen shake). Edges: farmland/town past the bamboo line, coast + Albay Gulf (boats, islands) east.
+  New side missions: **Ilikas ang mga Hayop** (photograph the restored lahar bridge, paste the copy onto the farm
+  crossing; Dodong leads the carabao and goats over it to the corral — new herd behavior), **Album ni Lola:
+  Mayon sa Takipsilim** (Mayon behind the belfry at sunset; the Orasan brings the afternoon back). New
+  challenges: Tanaw-Mayon, Anghang ng Bicol, Kalabaw at Kariton. 11 new collectibles.
+- ✅ Shared: the scenery volcano counts as a photo subject (`volcanic.tags`, spot tags by part of day); objectives
+  can wait for a prerequisite before showing labels (`after`); animal herding (`LifeDef.herd`).
+- ✅ Welcome / Map / Gabay: every world's places registry and welcome card reviewed; Lobby and Intramuros welcome
+  cards rewritten for their enhanced towns (more landmark previews). The map image is captured live.
+- ✅ Water on slopes (all worlds): river ribbons never step like stairs (drops over 0.25 m per sample become ramps),
+  a joining channel is no longer taken for a low bank (Bohol's river had dropped 3 m at the ravine), open sides
+  stop at the river's width instead of a floating sheet; Bohol hills kept off the ravine; Mayon lava and
+  Underground swamp/lagoon sheets tuck under their banks; a rock lip between the cave pool and the fissure.
+  `node scripts/water-audit.mjs` checks every river and water area numerically (all 9 levels clean).
+
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

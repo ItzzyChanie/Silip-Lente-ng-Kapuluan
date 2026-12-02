@@ -42,7 +42,7 @@ const places: PlaceDef[] = [
   { id: 'river', name: 'Ilog', icon: 'water', pos: g(RIVER_X, 0, 4), desc: 'May tulay na bato at agos' },
   { id: 'bridge', name: 'Tulay na Bato', icon: 'climb', pos: [RIVER_X, lobbyH(RIVER_X - 14, 46) + 5, 46], minor: true },
   { id: 'paddies', name: 'Palayan', icon: 'nature', pos: g(-110, -40, 6), desc: 'Hagdan-hagdang palayan at kalabaw' },
-  { id: 'coast', name: 'Dalampasigan', icon: 'water', pos: g(20, 100, 5), desc: 'Mga bangka, lambat at pier', view: g(20, 80, 4) },
+  { id: 'coast', name: 'Dalampasigan', icon: 'water', pos: g(20, 100, 5), desc: 'Mga bangka, lambat at pier', view: g(6, 105, 2.5) },
 ];
 
 const decor: DecorDef[] = [
@@ -128,10 +128,10 @@ export const lobby: LevelDef = {
   welcome: {
     title: 'Nasa LOBBY ka: Plaza Silip',
     subtitle: 'Ang bayan ni Lola Remy',
-    about: 'Ito ang Plaza Silip, ang bayan kung saan ka magsisimula at babalik pagkatapos ng bawat paglalakbay. Dito ka mamimili, mag-a-upgrade ng kamera, at sasakay ng jeep papunta sa iba\'t ibang lugar ng Pilipinas.',
+    about: 'Ito ang Plaza Silip, ang bayan kung saan ka magsisimula at babalik pagkatapos ng bawat paglalakbay. Dito ka mamimili, mag-a-upgrade ng kamera, at sasakay ng jeep papunta sa iba\'t ibang lugar ng Pilipinas. Libutin ang bayan: ang simbahan sa itaas ng hagdan, ang palengke at carinderia, ang paaralan at basketball court, ang ilog na may tulay na bato, ang mga palayan sa burol, ang dalampasigan na may mga bangka, at ang Lookout Tower na tanaw ang buong bayan.',
     goal: 'Pumunta sa Jeepney Terminal at sumakay papuntang Intramuros!',
     steps: ['Maglakad gamit ang WASD, tumingin gamit ang mouse.', 'Kausapin si Lola Remy sa harap ng Simbahan (E).', 'Sundan ang mga pangalan sa ibabaw ng gusali papunta sa Jeepney Terminal. H = Gabay, M = Mapa.'],
-    landmarks: ['terminal', 'church', 'plaza', 'lookout'],
+    landmarks: ['terminal', 'church', 'plaza', 'lookout', 'coast'],
   },
   build: buildLobby,
   terrain: lobbyTerrain,

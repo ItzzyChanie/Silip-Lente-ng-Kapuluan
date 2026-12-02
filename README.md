@@ -143,6 +143,10 @@ npm run typecheck # checks the TypeScript code for mistakes
 node scripts/validate-levels.mjs   # no route/NPC path/ride runs into a building; nothing floats
 node scripts/model-viewer-shots.mjs # every model from 3 angles (open http://localhost:5173/?viewer to inspect)
 node scripts/guide-check.mjs lobby  # welcome card, map and Gabay screenshots for a level
+node scripts/water-audit.mjs        # every river / water area: no stair steps, no floating edges
+node scripts/level-tour.mjs mayon   # screenshots + FPS from a level's key spots
+node scripts/probe-shots.mjs mayon "x,z,yaw,pitch,first|third,dy;..." name  # screenshots from any spots
+node scripts/eval-level.mjs mayon "g.groundAt(0, 0)"  # load a level and print a debug expression
 ```
 
 ## 7. Deploying for free *(filled in fully in the final phase)*

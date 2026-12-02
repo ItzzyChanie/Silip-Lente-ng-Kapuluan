@@ -148,10 +148,10 @@ export const intramuros: LevelDef = {
   welcome: {
     title: 'Intramuros',
     subtitle: 'Ang Lungsod na Napapaderan · 1880s',
-    about: 'Ito ang lumang Maynila noong panahon ni José Rizal: isang lungsod sa loob ng makakapal na pader, may moat, mga simbahang bato, bahay na bato at mga kalesa. May mga nawawalang bahagi ng lungsod na kailangan mong ibalik gamit ang kamera ni Lola.',
+    about: 'Ito ang lumang Maynila noong panahon ni José Rizal: isang lungsod sa loob ng makakapal na pader, may moat, mga simbahang bato, bahay na bato at mga kalesa. Maglakad sa ibabaw ng pader at mga baluarte, sumakay ng kalesa sa Calle Real, pumasok sa Casa Manila at San Agustin, at sundan ang mga Yapak ni Rizal hanggang Fort Santiago sa tabi ng Ilog Pasig. May mga nawawalang bahagi ng lungsod na kailangan mong ibalik gamit ang kamera ni Lola.',
     goal: 'Ibalik ang nawawalang fuente ng Plaza de Roma at abutin ang Liwanag Portal sa Fort Santiago.',
     steps: ['Tumawid sa moat: kunin ang lumang larawan ng tulay sa poster stand at ilagay ito.', 'Kausapin si Don Tomas sa Plaza de Roma.', 'Sundan ang ilaw (beacon) at ang arrow sa screen. H = Gabay, M = Mapa, T = hint.'],
-    landmarks: ['puerta_real', 'plaza_san_luis', 'cathedral', 'santa_barbara'],
+    landmarks: ['puerta_real', 'plaza_san_luis', 'casa_manila', 'san_agustin', 'cathedral', 'fort_santiago', 'santa_barbara'],
   },
   ambience: ['bells', 'town', 'birds', 'crowd', 'waves'],
   kalesa: { center: [0, -19], hx: 23, hz: 16 },

@@ -24,6 +24,8 @@ export interface RiverDef {
   /** Terrain height (banks), to keep the water below them. */
   ground: (x: number, z: number) => number;
   swim?: boolean;
+  /** Where another channel joins ([x, z, radius]): its low ground there is water, not a bank to stay under. */
+  junctions?: [number, number, number][];
 }
 
 interface Sample {
@@ -36,9 +38,14 @@ interface Sample {
   /** Half-widths of the water to the +normal / −normal side (reach the banks). */
   hl: number;
   hr: number;
+  /** Sides (+normal, −normal) that never meet a bank (a junction or open water): tucked at the nominal width. */
+  open: [boolean, boolean];
 }
 
-function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
+/** Largest drop between neighbouring samples (1.5 m apart); bigger drops become ramps, not stair steps. */
+const MAX_DROP = 0.25;
+
+export function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
   const out: Sample[] = [];
   for (let i = 0; i < r.line.length - 1; i++) {
     const [ax, az] = r.line[i];
@@ -46,20 +53,29 @@ function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
     const len = Math.hypot(bx - ax, bz - az);
     const dx = (bx - ax) / len;
     const dz = (bz - az) / len;
-    for (let d = 0; d < len - 1e-6; d += step) out.push({ x: ax + dx * d, z: az + dz * d, nx: dz, nz: -dx, y: 0, foam: 0, hl: 0, hr: 0 });
+    for (let d = 0; d < len - 1e-6; d += step) out.push({ x: ax + dx * d, z: az + dz * d, nx: dz, nz: -dx, y: 0, foam: 0, hl: 0, hr: 0, open: [false, false] });
   }
   const [lx, lz] = r.line[r.line.length - 1];
   const p = out[out.length - 1];
-  out.push({ x: lx, z: lz, nx: p.nx, nz: p.nz, y: 0, foam: 0, hl: 0, hr: 0 });
-  // Surface: wanted height, clamped below both banks.
+  out.push({ x: lx, z: lz, nx: p.nx, nz: p.nz, y: 0, foam: 0, hl: 0, hr: 0, open: [false, false] });
+  // Surface: wanted height, clamped below both banks. A side no higher than the riverbed is not a
+  // bank but an opening (another channel joining): it must not drag the whole river down.
   for (const s of out) {
-    const bank = Math.min(r.ground(s.x + s.nx * r.width * 0.55, s.z + s.nz * r.width * 0.55), r.ground(s.x - s.nx * r.width * 0.55, s.z - s.nz * r.width * 0.55));
+    if (r.junctions?.some(([jx, jz, jr]) => Math.hypot(s.x - jx, s.z - jz) < jr)) {
+      s.y = r.surface(s.x, s.z);
+      continue;
+    }
+    const bed = r.ground(s.x, s.z);
+    const sides = [r.ground(s.x + s.nx * r.width * 0.55, s.z + s.nz * r.width * 0.55), r.ground(s.x - s.nx * r.width * 0.55, s.z - s.nz * r.width * 0.55)].filter((h) => h > bed + 0.3);
+    const bank = sides.length ? Math.min(...sides) : Infinity;
     s.y = Math.min(r.surface(s.x, s.z), bank - 0.35);
   }
   // Water only flows downhill: make it monotonic in the flow direction.
   const down = out[0].y > out[out.length - 1].y;
   const seq = down ? out : [...out].reverse();
   for (let i = 1; i < seq.length; i++) seq[i].y = Math.min(seq[i].y, seq[i - 1].y);
+  // No stair steps on sloping ground: a big drop becomes a ramp (upstream water is lowered toward it).
+  for (let i = seq.length - 2; i >= 0; i--) seq[i].y = Math.min(seq[i].y, seq[i + 1].y + MAX_DROP);
   for (let i = 1; i < seq.length; i++) seq[i].foam = THREE.MathUtils.clamp((seq[i - 1].y - seq[i].y) / 0.6, 0, 0.9);
   // Never below the riverbed itself.
   for (const s of out) s.y = Math.max(s.y, r.ground(s.x, s.z) + 0.25);
@@ -70,15 +86,23 @@ function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
   const maxHalf = r.width / 2 + 10;
   for (const s of out) {
     for (const side of [1, -1] as const) {
-      let half = maxHalf;
+      let half = -1;
       for (let t = 0.5; t <= maxHalf; t += 0.5) {
         if (r.ground(s.x + s.nx * t * side, s.z + s.nz * t * side) >= s.y + 0.02) {
           half = t + 0.5;
           break;
         }
       }
-      if (side > 0) s.hl = Math.max(half, 1);
-      else s.hr = Math.max(half, 1);
+      // Never met a bank (a junction / open water): stop at the river's own width, don't sprawl.
+      const open = half < 0;
+      if (open) half = r.width / 2 + 1;
+      if (side > 0) {
+        s.hl = Math.max(half, 1);
+        s.open[0] = open;
+      } else {
+        s.hr = Math.max(half, 1);
+        s.open[1] = open;
+      }
     }
   }
   return out;

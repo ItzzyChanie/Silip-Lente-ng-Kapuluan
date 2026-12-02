@@ -15,7 +15,7 @@ import type { GapDef } from '@/game/gaps';
 import type { LifeDef } from '@/life/Animals';
 import type { LevelDef, PlaceDef } from '../types';
 import { buildBohol, HILL_GAP, hillFootY, hillStepZ, stageBoardwalk, stageHillStairs, TABLE } from './world';
-import { BIG_HILL, BOARDWALK, CHURCH, CREEK, CROSSING, DECK_Y, GARDEN, HILL_STAIRS, LOG_TABLE, MAHOGANY, RAVINE, RAVINE_WATER, RIVER_LINE, WATER_Y, boholTerrain, hH } from './terrain';
+import { BIG_HILL, BOARDWALK, CHURCH, CREEK, CROSSING, DECK_Y, GARDEN, HILL_STAIRS, JUNCTION, LOG_TABLE, MAHOGANY, RAVINE, RAVINE_WATER, RIVER_LINE, WATER_Y, boholTerrain, hH } from './terrain';
 
 const g = (x: number, z: number, h: number): [number, number, number] => [x, hH(x, z) + h, z];
 const O = NPC_OUTFITS;
@@ -143,8 +143,8 @@ export const bohol: LevelDef = {
   npcs: NPCS,
   ambience: ['birds', 'insects', 'jungle', 'river'],
   rivers: [
-    { line: RIVER_LINE, width: 14, surface: () => WATER_Y, ground: hH },
-    { line: RAVINE.line, width: 8, surface: () => RAVINE_WATER, ground: hH },
+    { line: RIVER_LINE, width: 14, surface: () => WATER_Y, ground: hH, junctions: [JUNCTION] },
+    { line: RAVINE.line, width: 8, surface: () => RAVINE_WATER, ground: hH, junctions: [JUNCTION] },
     // The creek by the stone church: fast water (no swimming), level with the river.
     { line: [[CREEK.x, CREEK.z0], [CREEK.x, CREEK.z1]], width: CREEK.w - 1, surface: () => WATER_Y, ground: hH, swim: false },
   ],

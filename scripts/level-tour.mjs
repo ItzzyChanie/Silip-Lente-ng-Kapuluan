@@ -71,6 +71,11 @@ SPOTS.banaue = [
   ['top-tier', -30, -60, -Math.PI / 2, 0.15, 'first'],
   ['village', -10, -76, Math.PI, -0.25, 'first'],
   ['gorge', -40, 118, 0, -0.4, 'first'],
+  ['ukitan', 36, 149, 0, 0.05, 'first'],
+  ['market', -26, 130, Math.PI, 0, 'first'],
+  ['falls-face', 124, 125.5, Math.PI, 0.05, 'first'],
+  ['hidden-falls', 124, 136, Math.PI, 0.25, 'first', 2.6],
+  ['golden-rice', 0, 84, 0, -0.12, 'first', 0.4],
 ];
 
 SPOTS.manila = [

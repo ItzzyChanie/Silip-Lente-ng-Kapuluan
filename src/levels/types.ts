@@ -79,6 +79,8 @@ export interface LevelDef {
   rivers?: import('@/terrain/Rivers').RiverDef[];
   /** Lola's Orasan (an old clock): [E] skips to the next part of the day. */
   orasan?: [number, number, number];
+  /** Weather when the level starts and how long (s) it holds before the Auto weather takes over (e.g. Banaue's morning fog). */
+  startWeather?: { weather: 'clear' | 'fog' | 'rain'; seconds: number };
   /** Night-only fountain light shows (photo subjects while running). */
   nightShows?: import('@/game/NightShows').NightShowDef[];
   /** Gaps (missing parts) restored with pre-made photos. */

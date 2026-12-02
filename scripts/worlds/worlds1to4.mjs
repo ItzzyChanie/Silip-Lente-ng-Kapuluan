@@ -246,6 +246,29 @@ export async function banaue() {
     await snap();
   }
   check(await objDone('bulul', 'tatlo'), 'banaue: photographed the three bulul (side mission)');
+  // New: the hidden falls (copy the workshop's tier-high stair onto the falls face) + the market.
+  await S(() => { const ui = window.__silip.photoUI.getState(); window.__silip.photoUI.setState({ film: Math.max(ui.film, 8), slots: ui.slots.slice(-2), selected: null, mode: 'idle' }); });
+  await lens('standard');
+  const F = await S(() => { const lv = window.__silip.currentLevel(); const o = lv.missions.find((m) => m.id === 'lihim').objectives; return { zone: o.find((x) => x.id === 'hagdan').zone.pos, abot: o.find((x) => x.id === 'abot').zone.pos }; });
+  await tpG(36, 148.5, 0, -0.05);
+  await snap();
+  await tpG(F.zone[0], F.zone[2] - 4.6, Math.PI, -0.05);
+  await selectByTag('carver_stairs');
+  await place();
+  await sleep(600);
+  check(await objDone('lihim', 'hagdan'), 'banaue: placed the copied workshop stair against the hidden falls face');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await S((z) => (window.__fallsZ = z), F.abot[2]);
+  await walkUntil(() => window.__silip.playerState.position.z > window.__fallsZ, 9000);
+  p = await pos();
+  check(await objDone('lihim', 'abot'), `banaue: climbed the copied stair up to the hidden falls (${JSON.stringify(p)})`);
+  await tp([F.abot[0], F.abot[1] + 0.2, F.abot[2]], Math.PI, 0.25);
+  await snap();
+  check(await objDone('lihim', 'kuha'), 'banaue: photographed the hidden falls (side done)');
+  await shot('banaue-hidden-falls');
+  await tpG(-30, 128, Math.PI, -0.12);
+  await snap();
+  check(await objDone('merkado', 'm'), 'banaue: Ukit at Basket challenge (photographed the baskets)');
   await finish('banaue', [30, 59, -84]);
 }
 

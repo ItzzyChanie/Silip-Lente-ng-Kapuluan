@@ -16,7 +16,7 @@ import type { GapDef } from '@/game/gaps';
 import type { LevelDef, PlaceDef } from '../types';
 import { BRIDGE, bridgeY, buildBanaue, stageHangingBridge, stageLedge, stageTerrace } from './village';
 import { BANAUE_LIFE, BANAUE_NPCS } from './life';
-import { LEDGE, NOTCH, PLATEAU_Y, RIVER_LINE, TOP_Y, WATER_Y, banaueTerrain, bH, ledgeY, tierY } from './terrain';
+import { FALLS, LEDGE, NOTCH, PLATEAU_Y, RIVER_LINE, TOP_Y, WATER_Y, YARD, banaueTerrain, bH, ledgeY, tierOf, tierY } from './terrain';
 
 const g = (x: number, z: number, h: number): [number, number, number] => [x, bH(x, z) + h, z];
 
@@ -51,11 +51,18 @@ const places: PlaceDef[] = [
   { id: 'gap_patubig', name: 'Puwang: Patubig sa Bangin', icon: 'slot', pos: [4, ledgeY(4) + 3, LEDGE.z] },
   { id: 'talon', name: 'Talon (Waterfall)', icon: 'water', pos: [-52, PLATEAU_Y + 3, -66] },
   { id: 'nayon', name: 'Nayon ng Ifugao', icon: 'house', pos: [-10, PLATEAU_Y + 10, -100], desc: 'Mga bale sa tagaytay' },
+  { id: 'ukitan', name: 'Hagdan ng Ukitan', icon: 'climb', pos: [YARD.x, YARD.y + 6, YARD.face + 2], desc: 'Kasing-taas ng isang palayan ang hagdang ito. Kunan mo mula sa paanan!' },
+  { id: 'merkado', name: 'Merkado ng Ukit at Basket', icon: 'market', pos: g(-30, 138, 5), desc: 'Bulul, basket at habing Ifugao' },
+  { id: 'pader_talon', name: 'Puwang: Pader sa Lihim na Talon', icon: 'slot', pos: [FALLS.pool.x, FALLS.trailY + 3.5, FALLS.z0 - 2], desc: 'Kasing-taas ng isang palayan: kailangan ng hagdan' },
+  { id: 'lihim_na_talon', name: 'Lihim na Talon', icon: 'water', pos: [FALLS.pool.x, FALLS.shelfY + 17, FALLS.z1], desc: 'Nakatagong talon at languyan', view: [FALLS.pool.x, FALLS.shelfY + 5, FALLS.z0 + 3] },
   { id: 'viewpoint', name: 'Banaue Viewpoint', icon: 'viewpoint', pos: [-10, PLATEAU_Y + 4, -71], desc: 'Tanaw ang buong palayan', travel: [-10, PLATEAU_Y + 0.4, -73], view: [-10, PLATEAU_Y + 3, -76] },
 ];
 
 const decor: DecorDef[] = [
-  { kind: 'rice', density: 120, on: ['paddy'], scale: [0.85, 1.2] },
+  // Young green rice on most tiers, golden ripe rice on every third tier.
+  { kind: 'rice', density: 120, on: ['paddy'], scale: [0.85, 1.2], where: (x, z) => tierOf(x, z) % 3 !== 1 },
+  { kind: 'rice', density: 130, on: ['paddy'], scale: [0.95, 1.25], colors: [0xf0c848, 0xe0b038], where: (x, z) => tierOf(x, z) % 3 === 1 },
+  { kind: 'fern', density: 10, on: ['grassDark'], where: (x, z) => x > FALLS.x0 && x < FALLS.x1 && z > FALLS.z0 },
   { kind: 'tuft', density: 40, on: ['grass', 'grassDark', 'dryGrass'], maxSlope: 0.9, colors: [0xffffff, 0xe8f4c8] },
   { kind: 'fern', density: 6, on: ['grassDark', 'grass'] },
   { kind: 'flower', density: 5, on: ['grass', 'grassDark'], colors: [0xffe066, 0xffffff, 0xd83aa8] },
@@ -87,10 +94,10 @@ export const banaue: LevelDef = {
   welcome: {
     title: 'Banaue Rice Terraces',
     subtitle: 'Hagdan sa Langit · Ifugao',
-    about: 'Ang mga hagdan-hagdang palayan ng Banaue ay inukit ng mga Ifugao sa gilid ng bundok mahigit 2,000 taon na ang nakalipas. Pero matapos ang bagyo, gumuho ang tulay, ang dalawang palayan at ang patubig!',
+    about: 'Ang mga hagdan-hagdang palayan ng Banaue ay inukit ng mga Ifugao sa gilid ng bundok mahigit 2,000 taon na ang nakalipas. Maulap ang umaga sa mga lambak, berde at gintong palay ang nasa mga hagdan, at may lihim na talon sa silangan. Pero matapos ang bagyo, gumuho ang tulay, ang dalawang palayan at ang patubig!',
     goal: 'Ibalik ang hanging bridge, ang gumuhong palayan at ang patubig sa bangin, at umakyat sa nayon ng Ifugao sa tuktok.',
     steps: ['Kunin ang lumang larawan ng hanging bridge sa stand ni Manong Lito at ilagay ito mula sa kumikinang na bilog.', 'Akyatin ang mga palayan gamit ang hagdang bato; ang mga pader ng palayan ay masyadong mataas para akyatin.', 'Sundan ang ilaw. M = Mapa, H = Gabay, T = hint.'],
-    landmarks: ['gap_tulay', 'palayan', 'patubig', 'viewpoint'],
+    landmarks: ['gap_tulay', 'palayan', 'patubig', 'viewpoint', 'merkado', 'lihim_na_talon'],
   },
   lighting: 'morning',
   spawn: { pos: [8, bH(8, 140) + 0.4, 140], yaw: 0 },
@@ -104,6 +111,10 @@ export const banaue: LevelDef = {
   rivers: [{ line: RIVER_LINE, width: 18, surface: () => WATER_Y, ground: bH }],
   lenses: ['wide', 'panorama'],
   goal: { pos: [30, PLATEAU_Y + 0.15, -84], radius: 2.2 },
+  // Morning fog in the valleys; it clears after a few minutes (then the Auto weather takes over).
+  startWeather: { weather: 'fog', seconds: 150 },
+  // The water square covers the whole basin (radius + its 1.5 m slope) so its edges lie under the shelf ground.
+  fluids: [{ kind: 'water', min: [FALLS.pool.x - FALLS.pool.r - 3, FALLS.pool.z - FALLS.pool.r - 3], max: [FALLS.pool.x + FALLS.pool.r + 3, FALLS.pool.z + FALLS.pool.r + 3], y: FALLS.waterY, hazard: true }],
   tarsiSpot: [-46, PLATEAU_Y + 0.2, -112],
   walls: [
     { min: [156, -20, -215], max: [164, 90, 165] },
@@ -114,6 +125,7 @@ export const banaue: LevelDef = {
   posters: [POSTER_TULAY, POSTER_PALAYAN, POSTER_PATUBIG],
   signs: [
     { text: 'Banaue Viewpoint', pos: [-10, PLATEAU_Y + 2.4, -69], yaw: Math.PI, w: 3.6, h: 0.6, style: 'board', bg: '#f4ead2', both: true },
+    { text: 'Lihim na Talon', sub: '→', pos: [100, FALLS.trailY + 2.2, 122], yaw: -Math.PI / 2, w: 2.6, h: 0.7, style: 'board', bg: '#2f8a5a', fg: '#ffffff', both: true },
     { text: 'Ukitan · Woodcarving', sub: 'Bulul at iba pa', pos: [18, bH(18, 126) + 3.1, 125.6], yaw: 0, w: 3.2, h: 0.8, bg: '#5e3a24', fg: '#f4ead2' },
   ],
   collectibles: [
@@ -125,11 +137,15 @@ export const banaue: LevelDef = {
     { id: 'p6', kind: 'piso', pos: [10, PLATEAU_Y + 0.3, -104] },
     { id: 'orb', kind: 'liwanag', pos: [-52, PLATEAU_Y + 0.6, -74] },
     { id: 'film', kind: 'film', pos: g(-10, 134, 0.3) },
+    { id: 'p7', kind: 'piso', pos: [FALLS.pool.x + 8, FALLS.shelfY + 0.3, FALLS.z0 + 4] },
+    { id: 'p8', kind: 'piso', pos: [YARD.x, YARD.y + 2.9, YARD.face - 3] },
+    { id: 'orb2', kind: 'liwanag', pos: [FALLS.pool.x - 10, FALLS.shelfY + 0.6, FALLS.z1 - 3] },
   ],
   hints: [
     'Gumuho ang hanging bridge. Ang lumang larawan nito ay nasa stand ni Manong Lito.',
     'Hindi maakyat ang mga pader ng palayan; gamitin ang hagdang bato. Ang gumuhong bahagi: may litrato si Aling Pining.',
     'Sa pinakamataas na palayan, ang patubig sa gilid ng bangin ang daan paakyat.',
+    'Ang lihim na talon ay nasa ibabaw ng pader na kasing-taas ng isang palayan. Ang hagdan ng ukitan ni Manong Lito ay kasing-taas din!',
   ],
   missions: [
     {
@@ -161,6 +177,20 @@ export const banaue: LevelDef = {
       reward: { piso: 120 },
       objectives: [{ id: 'tatlo', kind: 'photograph', text: 'Kunan ang mga bulul sa palayan', tag: 'bulul', count: 3 }],
     },
+    {
+      id: 'lihim',
+      title: 'Ang Lihim na Talon',
+      kind: 'side',
+      desc: 'Hanapin ang lihim na talon sa silangan. Nasa ibabaw ito ng pader na kasing-taas ng isang palayan.',
+      reward: { piso: 120 },
+      objectives: [
+        { id: 'hagdan', kind: 'placeInZone', text: 'Kunan ang hagdan ng ukitan mula sa paanan nito, at ilagay ito sa pader ng talon', tag: 'carver_stairs', zone: { pos: [FALLS.pool.x, FALLS.trailY + 1.3, FALLS.z0 - 1.9], radius: 3.2 }, at: 'pader_talon', from: 'ukitan', subject: 'Hagdang Bato', hints: ['Ang pader papunta sa lihim na talon ay nasa dulo ng daan sa silangan.', 'Ang hagdan ng ukitan ni Manong Lito ay kasing-taas ng pader. Tumayo sa paanan nito, humarap sa hagdan at kunan.', 'Sa pader ng talon, tumayo sa parehong layo, humarap sa pader at ilagay.'] },
+        { id: 'abot', kind: 'reach', text: 'Makarating sa lihim na talon', zone: { pos: [FALLS.pool.x, FALLS.shelfY + 0.5, FALLS.z0 + 3], radius: 4 }, at: 'lihim_na_talon' },
+        { id: 'kuha', kind: 'photograph', text: 'Kunan ang lihim na talon', tag: 'hidden_falls', at: 'lihim_na_talon' },
+      ],
+    },
+    { id: 'langoy', title: 'Langoy sa Talon', kind: 'challenge', objectives: [{ id: 'l', kind: 'reach', text: 'Lumangoy sa pool ng lihim na talon', zone: { pos: [FALLS.pool.x, FALLS.waterY - 1, FALLS.pool.z], radius: 4 } }] },
+    { id: 'merkado', title: 'Ukit at Basket', kind: 'challenge', objectives: [{ id: 'm', kind: 'photograph', text: 'Kunan ang mga basket sa merkado', tag: 'basket' }] },
     { id: 'panorama', title: 'Panoramiko', kind: 'challenge', objectives: [{ id: 'p', kind: 'photograph', text: 'Kunan ang mga palayan gamit ang Panorama lens', tag: 'terraces', lens: 'panorama' }] },
     { id: 'malawak', title: 'Malawak na Kuha', kind: 'challenge', objectives: [{ id: 'w', kind: 'photograph', text: 'Kunan ang kalabaw gamit ang Wide lens', tag: 'carabao', lens: 'wide' }] },
     { id: 'talon', title: 'Ang Talon', kind: 'challenge', objectives: [{ id: 't', kind: 'photograph', text: 'Kunan ang talon sa bangin', tag: 'waterfall' }] },

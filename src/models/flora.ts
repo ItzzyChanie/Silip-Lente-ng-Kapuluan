@@ -153,3 +153,13 @@ export function buildTobacco(b: ModelBuilder, seed = 1, x = 0, z = 0) {
   }
   for (let k = 0; k < 3; k++) b.add(S.sphere(0.06, 5, 4), { color: 0xf0a0c0, collide: false }, { pos: [x + (k - 1) * 0.08, h + 0.08, z], scale: [1, 1.4, 1] });
 }
+
+/** A big tree-fern clump: arching fronds from a short dark stem. */
+export function buildFern(b: ModelBuilder, seed = 1) {
+  const r = rng(seed);
+  b.cyl(0.12, 0.6 + r() * 0.5, { color: 0x4a3a2a, bevel: 0.03, radial: 6 }, { pos: [0, 0.3, 0] });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + r() * 0.3;
+    b.box(0.32, 0.03, 1.6, { color: LEAF[i % 4], r: 0.01, collide: false, sway: [0.2, 0.9] }, { pos: [Math.sin(a) * 0.7, 0.9, Math.cos(a) * 0.7], rot: [-0.5, a, 0] });
+  }
+}

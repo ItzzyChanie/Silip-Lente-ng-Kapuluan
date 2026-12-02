@@ -62,6 +62,11 @@ export const TOP = { z0: -66, z1: -55 };
 export const LEDGE = { z: -65, x0: -44, x1: 44, w: 1.8, gap0: -4, gap1: 12 };
 export const ledgeY = (x: number) => TOP_Y + ((x - LEDGE.x0) / (LEDGE.x1 - LEDGE.x0)) * (PLATEAU_Y - TOP_Y);
 
+/** The hidden falls (south-east): a shelf one terrace-tier (STEP) above the trail, with a plunge pool. */
+export const FALLS = { trailY: 3.0, shelfY: 3.0 + STEP, x0: 104, x1: 142, z0: 132, z1: 156, pool: { x: 124, z: 149.5, r: 6.5 }, waterY: 3.0 + STEP - 0.35 };
+/** Manong Lito's raised woodcarving workshop (its stone stair is one tier high, like the terraces'). */
+export const YARD = { y: 2.4, x: 36, face: 142 };
+
 function land(x: number, z: number) {
   if (z > 112) return 1 + (z - 112) * 0.06 + fbm(x * 0.02, z * 0.02, 3, 73) * 1.2; // south bank (the start)
   if (z > T_SOUTH + 2) return 0.3; // the gorge rim (the river feature carves it)
@@ -78,6 +83,13 @@ const features: Feature[] = [
   { kind: 'flat', shape: { rect: [-170, -215, 170, -68] }, h: PLATEAU_Y, blend: 2, mat: 'grassDark' },
   // Paths.
   { kind: 'path', line: [[8, 150], [8, 116]], width: 5, blend: 1.5, mat: 'dirt' },
+  { kind: 'path', line: [[12, 130], [60, 128], [100, 124]], width: 3, blend: 1.2, mat: 'dirt' },
+  // The hidden falls: the trail's end below a sheer tier-high face, the shelf above it, the plunge pool.
+  { kind: 'flat', shape: { rect: [96, 116, 150, FALLS.z0] }, h: FALLS.trailY, blend: 2, mat: 'grass' },
+  { kind: 'flat', shape: { rect: [FALLS.x0, FALLS.z0, FALLS.x1, FALLS.z1 + 6] }, h: FALLS.shelfY, blend: 0.3, mat: 'grassDark' },
+  { kind: 'flat', shape: { circle: [FALLS.pool.x, FALLS.pool.z, FALLS.pool.r] }, h: FALLS.shelfY - 2, blend: 1.5, mat: 'riverbed' },
+  // Manong Lito's yard (level ground for his raised workshop).
+  { kind: 'flat', shape: { rect: [26, 132, 48, 152] }, h: YARD.y, blend: 2, mat: 'dirt' },
   { kind: 'path', line: [[-40, -80], [60, -80]], width: 4, blend: 1, mat: 'dirt', h: [PLATEAU_Y, PLATEAU_Y] },
 ];
 

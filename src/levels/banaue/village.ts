@@ -16,7 +16,8 @@ import { buildPine, buildBambooGrove, buildBoulder, buildBanana } from '@/models
 import { buildHangingBridge } from '@/models/countryside';
 import { buildBale, buildBrokenHangingBridge, buildBulul, buildWaterfall } from '@/models/banaue';
 import { buildMarketStall } from '@/models/streetProps';
-import { LEDGE, NOTCH, PLATEAU_Y, SPINE_RISERS, SPINE_X, STEP, TOP, TOP_Y, WATER_Y, bH, ledgeY, tierY } from './terrain';
+import { FALLS, LEDGE, NOTCH, PLATEAU_Y, SPINE_RISERS, SPINE_X, STEP, TOP, TOP_Y, WATER_Y, YARD, bH, ledgeY, tierY } from './terrain';
+import { buildFern } from '@/models/flora';
 
 const FIXED = { flags: { anchored: true } };
 type V3 = [number, number, number];
@@ -29,10 +30,13 @@ export const bridgeY = () => Math.max(bH(BRIDGE.x, BRIDGE.z0 + 1), bH(BRIDGE.x, 
 
 /** One stone flight climbing a riser (tier `from` → `from+1`) at z, toward −Z. */
 export function riserFlight(b: B, x: number, z: number, from: number, w = 2.6) {
+  flightAt(b, x, z, tierY(from) - 0.05, w);
+}
+/** The same tier-high stone flight with its foot at height y0 (base at z + 3.1, top edge at z − 0.7). */
+export function flightAt(b: B, x: number, z: number, y0: number, w = 2.6) {
   const n = 9;
   const rise = STEP / n;
   const run = 0.42;
-  const y0 = tierY(from) - 0.05;
   for (let i = 0; i < n; i++) {
     const top = y0 + (i + 1) * rise + 0.05;
     const cz = z - 0.7 + (n - 1 - i + 0.5) * run;
@@ -117,8 +121,46 @@ function farm(L: LevelBuilder, r: () => number) {
   // South bank: village of the start, bamboo, bananas.
   for (const [x, z] of [[-30, 130], [40, 136], [-60, 140]] as const) L.spawn('house', (b) => buildBahayKubo(b, Math.abs(x)), { pos: on(x, z), rot: [0, x > 0 ? -Math.PI / 2 : Math.PI / 2, 0] }, { ...FIXED, group: 'farm', tags: ['house', 'bahay_kubo'] });
   for (let i = 0; i < 8; i++) L.spawn('banana', (b) => buildBanana(b, i + 2), { pos: on(-120 + i * 32, 124 + (i % 2) * 8) }, { group: 'flora', tags: ['tree', 'banana'] });
-  for (let i = 0; i < 6; i++) L.spawn('bamboo', (b) => buildBambooGrove(b, i + 4, 10), { pos: on(-140 + i * 56, 152) }, { group: 'flora', tags: ['bamboo', 'tree'] });
+  for (let i = 0; i < 6; i++) if (-140 + i * 56 < 96) L.spawn('bamboo', (b) => buildBambooGrove(b, i + 4, 10), { pos: on(-140 + i * 56, 152) }, { group: 'flora', tags: ['bamboo', 'tree'] });
   for (const [x, z] of [[-30, 118], [50, 120], [-90, 116]] as const) L.spawn('boulder', (b) => buildBoulder(b, 1.3, Math.abs(x), true), { pos: on(x, z) }, { group: 'flora' });
+}
+
+/** Manong Lito's raised woodcarving workshop, the hidden falls valley, and the crafts market. */
+function southExtras(L: LevelBuilder, r: () => number) {
+  // The workshop on a stone platform one tier high; its stair is the same as the terraces' flights.
+  const top = YARD.y + STEP;
+  L.spawn('ukitan', (b) => {
+    b.box(8, STEP, 6, { color: 0x7a7266, pattern: Pattern.brick, r: 0.06 }, { pos: [0, YARD.y + STEP / 2, YARD.face - 3] });
+    for (const [x, z] of [[-3.6, -0.4], [3.6, -0.4], [-3.6, -5.6], [3.6, -5.6]] as const) b.cyl(0.14, 2.8, { color: 0x5a3e28, bevel: 0.03, radial: 8 }, { pos: [x, top + 1.4, YARD.face + z] });
+    b.add(S.hipRoof(9, 7, 2.2), { color: PAL.thatch, pattern: Pattern.thatch }, { pos: [0, top + 2.8, YARD.face - 3] });
+    b.box(3, 0.9, 1.1, { color: PAL.narra, pattern: Pattern.planks, r: 0.04 }, { pos: [1.5, top + 0.45, YARD.face - 3.6] });
+  }, { pos: [YARD.x, 0, 0] }, { ...FIXED, tags: ['ukitan', 'woodcarving'] });
+  L.spawn('ukitan-stairs', (b) => flightAt(b, YARD.x, YARD.face + 0.7, YARD.y - 0.05), {}, { ...FIXED, tags: ['stairs', 'carver_stairs', 'hagdang_bato'] });
+  for (const [dx, dz] of [[-2.5, -1.2], [-1.6, -1.2], [2.6, -4.6]] as const) L.spawn('bulul-carving', (b) => buildBulul(b), { pos: [YARD.x + dx, top, YARD.face + dz], rot: [0, Math.PI, 0] }, { group: 'carvings', tags: ['bulul_carving', 'woodcarving'] });
+
+  // The crafts market (baskets, woven cloth, carvings) by the start.
+  for (let i = 0; i < 3; i++) L.spawn('stall', (b) => buildMarketStall(b, 'goods', i + 7), { pos: on(-22 - i * 8, 138), rot: [0, Math.PI, 0] }, { tags: ['market', 'basket', 'souvenir'] });
+  L.spawn('baskets', (b) => {
+    for (let i = 0; i < 8; i++) {
+      const x = (i % 4) * 1.1;
+      const z = Math.floor(i / 4) * 1.1;
+      b.cyl(0.42 - (i % 3) * 0.06, 0.55 + (i % 2) * 0.25, { color: [0xc8a060, 0xa88048, 0xd8b878][i % 3], bevel: 0.05, radial: 12 }, { pos: [x, 0.3, z] });
+      b.cyl(0.44 - (i % 3) * 0.06, 0.06, { color: 0x6a4a2a, bevel: 0.02, radial: 12 }, { pos: [x, 0.6 + (i % 2) * 0.25, z] });
+    }
+  }, { pos: on(-40, 134) }, { tags: ['basket', 'market'] });
+
+  // The hidden falls: a cliff-walled valley above a tier-high face, the falls and the plunge pool.
+  const { x0, x1, z0, z1, shelfY } = FALLS;
+  L.spawn('falls-cliffs', (b) => {
+    const h = shelfY + 12;
+    b.box(3, h, z1 - z0 + 6, { color: 0x6e665a, r: 0.4 }, { pos: [x0 - 1.5, h / 2 - 1, (z0 + z1) / 2 + 1] });
+    b.box(3, h, z1 - z0 + 6, { color: 0x6e665a, r: 0.4 }, { pos: [x1 + 1.5, h / 2 - 1, (z0 + z1) / 2 + 1] });
+    b.box(x1 - x0 + 6, h + 4, 4, { color: 0x5e584e, r: 0.4 }, { pos: [(x0 + x1) / 2, (h + 4) / 2 - 1, z1 + 2] });
+    for (let i = 0; i < 10; i++) b.add(S.blob(1.6, 1, 0.3, i + 80), { color: i % 2 ? 0x4f8a3a : 0x3f7a32, sway: 0.1, collide: false }, { pos: [x0 - 1.5 + (i % 2) * (x1 - x0 + 3), h - 0.5, z0 + 2 + Math.floor(i / 2) * 5] });
+  }, {}, { flags: { anchored: true, photographable: false }, tags: ['cliff'] });
+  L.spawn('hidden-falls', (b) => buildWaterfall(b, 4, 15.4, false), { pos: [FALLS.pool.x, FALLS.waterY - 0.3, z1 - 0.1] }, { ...FIXED, tags: ['hidden_falls', 'waterfall', 'talon', 'has_water'] });
+  for (let i = 0; i < 9; i++) L.spawn('fern', (b) => buildFern(b, i + 3), { pos: [x0 + 3 + r() * (x1 - x0 - 6), shelfY, z0 + 2 + r() * 6] }, { group: 'falls-flora', tags: ['fern'] });
+  for (const [x, z] of [[x0 + 4, z1 - 5], [x1 - 4, z1 - 4], [x0 + 6, z0 + 4]] as const) L.spawn('boulder', (b) => buildBoulder(b, 1.4, Math.abs(x + z), true), { pos: [x, shelfY, z] }, { group: 'falls-flora' });
 }
 
 export function buildBanaue() {
@@ -129,6 +171,7 @@ export function buildBanaue() {
   ledge(L);
   village(L, r);
   farm(L, r);
+  southExtras(L, r);
   return L.pieces;
 }
 

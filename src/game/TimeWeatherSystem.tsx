@@ -45,10 +45,11 @@ export function TimeWeatherSystem({ level }: { level: LevelDef }) {
   useEffect(() => {
     const fixed = level.lighting === 'cave';
     const p = presetToPeriod(level.lighting);
-    useTime.setState({ minutes: PERIOD_START[p] + 60, period: p, weather: 'clear', fixed });
-    weatherFx.fog = 0;
-    weatherFx.rain = 0;
-    st.current = { pub: 0, weatherT: 200 + Math.random() * 200, started: false };
+    const sw = level.startWeather;
+    useTime.setState({ minutes: PERIOD_START[p] + 60, period: p, weather: sw?.weather ?? 'clear', fixed });
+    weatherFx.fog = sw?.weather === 'fog' ? 1 : 0;
+    weatherFx.rain = sw?.weather === 'rain' ? 1 : 0;
+    st.current = { pub: 0, weatherT: sw ? sw.seconds : 200 + Math.random() * 200, started: false };
   }, [level, epoch, resetKey]);
 
   useFrame((_, rawDt) => {

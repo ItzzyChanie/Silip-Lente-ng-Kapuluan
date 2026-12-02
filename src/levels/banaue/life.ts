@@ -6,7 +6,7 @@ import { NPC_OUTFITS } from '@/characters/outfits';
 import type { Outfit } from '@/characters/outfits';
 import type { NpcDef } from '@/characters/npcTypes';
 import type { LifeDef } from '@/life/Animals';
-import { NOTCH, PLATEAU_Y, TOP_Y, WATER_Y, bH, tierY } from './terrain';
+import { FALLS, NOTCH, PLATEAU_Y, TOP_Y, WATER_Y, bH, tierY } from './terrain';
 
 const O = NPC_OUTFITS;
 const at = (x: number, z: number): [number, number, number] => [x, bH(x, z), z];
@@ -38,6 +38,11 @@ export const BANAUE_NPCS: NpcDef[] = [
     routine: { kind: 'idle', emote: 'think' },
     nameTag: true,
     chatter: ['Bulul! Inukit sa narra!', 'May lumang litrato ako ng tulay, nandiyan sa stand.'],
+    interact: { prompt: 'Kausapin si Manong Lito', line: 'Magandang araw!' },
+    talk: [
+      { id: 'done', done: ['lihim'], line: 'Nakita mo ang lihim na talon! Iilan lang ang nakakarating doon.', marker: null },
+      { id: 'ask', line: 'May lihim na talon sa silangan, sa ibabaw ng isang pader na kasing-taas ng palayan. Ang hagdan ng ukitan ko ay kasing-taas din niyan... kunan mo mula sa paanan nito!', track: 'lihim' },
+    ],
   },
   {
     id: 'pining',
@@ -81,4 +86,7 @@ export const BANAUE_LIFE: LifeDef[] = [
   { kind: 'dog', behavior: 'nap', count: 1, area: [0, 0, 1], spots: [[-26, PLATEAU_Y, -90]], tags: ['askal'] },
   { kind: 'bird', behavior: 'flock', count: 9, area: [0, -20, 30], y: TOP_Y + 18 },
   { kind: 'fish', behavior: 'jump', count: 3, area: [0, 100, 30], y: WATER_Y },
+  { kind: 'frog', behavior: 'jump', count: 4, area: [FALLS.pool.x, FALLS.pool.z, 5], y: FALLS.waterY, tags: ['palaka'] },
+  { kind: 'frog', behavior: 'jump', count: 4, area: [20, 40, 20], tags: ['palaka'] },
+  { kind: 'bird', behavior: 'flock', count: 4, area: [FALLS.pool.x, FALLS.pool.z, 8], y: FALLS.shelfY + 6, tints: [0x2f8fdb], tags: ['kingfisher'] },
 ];

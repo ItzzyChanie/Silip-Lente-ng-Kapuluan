@@ -39,10 +39,14 @@ export function buildBulul(b: ModelBuilder) {
   }
 }
 
-/** A waterfall: a sheet of falling water h tall, w wide, with a foaming pool. Faces +Z. */
-export function buildWaterfall(b: ModelBuilder, w = 4, h = 12) {
+/**
+ * A waterfall: a sheet of falling water h tall, w wide, faces +Z. With `splash`, a round foaming
+ * splash pool sits at its foot (on dry ground); without it, the fall drops into an existing pool.
+ */
+export function buildWaterfall(b: ModelBuilder, w = 4, h = 12, splash = true) {
   b.box(w, h, 0.25, { color: PAL.water, mat: 'water', r: 0, collide: false, swayFn: (_x, y) => (y < 1.2 ? 1 : 0.55) }, { pos: [0, h / 2, 0] });
-  b.add(S.slab(w + 4, 0.2, 5, 6, 6), { color: PAL.water, mat: 'water', collide: false, swayFn: (x, _y, z) => Math.max(0, 1 - Math.hypot(x, z - 0) / 2.5) }, { pos: [0, 0.05, 2.2] });
+  const r = w / 2 + 1.6;
+  if (splash) b.add(S.cylinder(r, r, 0.06, 24), { color: PAL.water, mat: 'water', collide: false, swayFn: (x, _y, z) => Math.max(0, 1 - Math.hypot(x, z) / r) * 0.9 + 0.1 }, { pos: [0, 0.04, r * 0.75] });
   for (let i = 0; i < 6; i++) b.add(S.blob(0.6 + (i % 3) * 0.3, 1, 0.3, i), { color: 0x6a6a64 }, { pos: [-w / 2 - 1 + (i % 3) * (w / 2 + 1), 0.2, 3.6 + Math.floor(i / 3) * 0.8] });
 }
 

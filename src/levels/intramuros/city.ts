@@ -79,7 +79,7 @@ function walls(L: LevelBuilder) {
   for (const x of [-80, -40, 30, 70]) L.spawn('cannon', (b) => buildCannon(b), { pos: [x, WALL_H + 0.07, 85.5], rot: [0, Math.PI, 0] }, { ...FIXED, group: 'cannons', tags: ['cannon'] });
   // Ramps up to the wall walk (inside).
   L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4), { pos: [-98, 0, 38] }, { ...FIXED, tags: ['rampa'] });
-  L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4), { pos: [98, 0, -42], rot: [0, 0, 0] }, { ...FIXED, tags: ['rampa'] });
+  L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4, -1), { pos: [98, 0, -42], rot: [0, 0, 0] }, { ...FIXED, tags: ['rampa'] });
   L.spawn('rampa', (b) => buildRamp(b, 26, WALL_H, 4), { pos: [-60, 0, 77.5], rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['rampa'] });
   // The Puerta Real (south gate; its drawbridge is gone) and its tower with the 9 m stairs.
   L.spawn('puerta-real', (b) => buildPuerta(b, 14, 8, 9, 6), { pos: [0, 0, 84] }, { ...FIXED, tags: ['puerta', 'gate'] });

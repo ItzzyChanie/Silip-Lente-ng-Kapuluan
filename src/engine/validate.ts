@@ -86,9 +86,10 @@ export function floatingPieces() {
     if ((b.max.x - b.min.x) * (b.max.z - b.min.z) > 600) continue;
     const cx = (b.min.x + b.max.x) / 2;
     const cz = (b.min.z + b.max.z) / 2;
-    // Sample the footprint center and four inner points; the object rests if any touches.
+    // Sample the footprint center, four inner points and the edge midpoints (merged groups, like a row of
+    // posts, stand at their ends); the object rests if any touches.
     let gap = Infinity;
-    for (const [fx, fz] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+    for (const [fx, fz] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75], [0.03, 0.5], [0.97, 0.5], [0.5, 0.03], [0.5, 0.97]]) {
       const x = b.min.x + (b.max.x - b.min.x) * fx;
       const z = b.min.z + (b.max.z - b.min.z) * fz;
       // Embedded in the terrain / ground counts as resting.

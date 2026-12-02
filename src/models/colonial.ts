@@ -56,10 +56,27 @@ export function buildPuerta(b: ModelBuilder, w = 14, t = 8, h = 9, open = 6) {
 }
 
 /** Rampa: a sloped stone ramp along +Z from the origin, rising `h` over `len`, width w. */
-export function buildRamp(b: ModelBuilder, len: number, h: number, w = 4) {
-  b.add(S.wedge(w, h, len), { color: 0xb8a47e, pattern: Pattern.cobble }, { pos: [0, 0, len / 2] });
+/**
+ * Wall access ramp ("Akyatan papuntang Pader") rising along +Z beside a wall:
+ * one smooth walking surface (no gaps), a flush top landing to step onto the
+ * wall walk, and a curb + post-and-handrail railing that follow the slope on
+ * the OPEN side only (`open` = +1 → railing at +X, −1 → at −X); the wall side
+ * stays clear. The landing's far end is closed so nobody walks off it.
+ */
+export function buildRamp(b: ModelBuilder, len: number, h: number, w = 4, open: 1 | -1 = 1, landing = 3) {
+  const top = { color: 0xb8a47e, pattern: Pattern.cobble };
+  b.add(S.wedge(w, h, len), top, { pos: [0, 0, len / 2] });
+  b.box(w, h, landing, { ...top, r: 0.03 }, { pos: [0, h / 2, len + landing / 2] });
   const slope = Math.atan2(h, len);
-  b.box(0.35, 0.9, Math.hypot(len, h), { color: STONE, r: 0.04 }, { pos: [w / 2 - 0.18, h / 2 + 0.45, len / 2], rot: [-slope, 0, 0] });
+  const sl = Math.hypot(len, h);
+  const rx = open * (w / 2 - 0.12);
+  // Curb + handrail along the slope (open side).
+  b.box(0.24, 0.22, sl, { color: STONE, r: 0.03 }, { pos: [rx, h / 2 + 0.11, len / 2], rot: [-slope, 0, 0] });
+  b.box(0.12, 0.1, sl, { color: STONE_DARK, r: 0.02, collide: false }, { pos: [rx, h / 2 + 1, len / 2], rot: [-slope, 0, 0] });
+  for (let z = 0.6; z < len; z += 2.2) b.box(0.14, 1, 0.14, { color: STONE, r: 0.03 }, { pos: [rx, (h * z) / len + 0.5, z] });
+  // Landing: railing on the open side and across the far end.
+  b.box(0.24, 1, landing, { color: STONE, r: 0.03 }, { pos: [rx, h + 0.5, len + landing / 2] });
+  b.box(w, 1, 0.24, { color: STONE, r: 0.03 }, { pos: [0, h + 0.5, len + landing - 0.12] });
 }
 
 /**

@@ -40,6 +40,8 @@ const SPOTS = {
     ['cathedral-front', 0, -24, 0, 0.3, 'first'],
     ['fort-moat-gap', -65, -80, 0, -0.12, 'first'],
     ['yapak-church', -22, -20, 0, -0.35, 'first'],
+    ['rampa-east', 93, -64, -2.75, 0.12, 'first'],
+    ['rampa-top', 97, -14.6, -Math.PI / 2, -0.15, 'first', 7.1],
   ],
 };
 

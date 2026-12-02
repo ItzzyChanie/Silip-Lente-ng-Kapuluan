@@ -258,7 +258,7 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   museum's entrance staircase — plus the barricade carve and the Arko + parol Double Exposure finale. Side mission:
   Ang Tren (the viaduct's missing segment, a 4th gap). Challenges: Matipid, Walang Tulong, Rush Hour.
 
-## Fix & Polish round 1 (playtest feedback) 🔄
+## Fix & Polish round 1 (playtest feedback) ✅
 - ✅ Guidance: location registry per level (every world + lobby), big decluttered floating labels, objective
   beacon + screen-edge arrow + distance, placement-slot labels, photo-target labels, map (M) with fast travel,
   Gabay guide book (H), welcome card with in-engine landmark previews + entry banner, tiered hints (T) with a
@@ -277,7 +277,13 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Intramuros: Yapak ni Rizal rebuilt (guide, 6 stops with story cards, continuous trail), dense town, museums
 - ✅ Photo feedback ("Nakuha: ..."), dev F3 overlay / F8 bug report, settings for labels/text/colorblind/tutorials
 - ✅ Gap-based main progression (3–5 gaps): Intramuros, Vigan, Banaue, Bohol, Mayon, Underground, Boracay, Manila
-  (planned with each world's rebuild in the enhancement pass)
+- ✅ Intramuros wall access (3.1): ramps rebuilt as a module (smooth surface, flush top landing, curb + sloped
+  railing on the open side only, closed far end), labeled "Akyatan papuntang Pader"
+- ✅ Performance on Medium: far LOD for characters/animals/vehicles (no outlines/shadows), per-preset NPC and
+  outline distances, ambient townsfolk thinned by preset. `node scripts/fps-check.mjs` → all 8 worlds average
+  58–60 FPS; the lobby (whole town in view from the plaza) averages ~47 (was 28)
+- ✅ Regression: all 8 world playthroughs (152 checks) + photo, menu, missions, shop, lobby, swim, smoke,
+  guide/how-to/boot checks pass; validator clean on all 9 levels; production build OK
 
 ## Phase 9: Extras ⬜
 ## Phase 10: Polish & Release ⬜

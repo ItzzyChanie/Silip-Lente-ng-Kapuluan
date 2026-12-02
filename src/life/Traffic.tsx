@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { setLodFar } from '@/art/outline';
 import * as THREE from 'three';
 import { meshFrom } from '@/art/meshFrom';
 import { PAL } from '@/art/palette';
@@ -168,6 +169,7 @@ function Route({ def }: { def: TrafficDef }) {
       c.yaw += dy * (1 - Math.exp(-dt * 5));
       c.model.position.copy(c.pos);
       c.model.rotation.y = c.yaw;
+      setLodFar(c.model, Math.hypot(c.pos.x - P.x, c.pos.z - P.z) > 40);
     });
   });
 

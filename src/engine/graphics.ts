@@ -18,6 +18,10 @@ export interface GraphicsConfig {
   /** Animals and extra townsfolk: count multiplier; AI pauses beyond `lifeDistance`. */
   lifeCount: number;
   lifeDistance: number;
+  /** Townsfolk (NPCs) are hidden and paused beyond this distance. */
+  npcDistance: number;
+  /** World pieces beyond this distance drop their ink outlines. */
+  outlineDistance: number;
 }
 
 export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
@@ -36,6 +40,8 @@ export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
     decorDistance: 45,
     lifeCount: 0.5,
     lifeDistance: 45,
+    npcDistance: 45,
+    outlineDistance: 50,
   },
   medium: {
     maxDpr: 1.25,
@@ -52,6 +58,8 @@ export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
     decorDistance: 75,
     lifeCount: 0.8,
     lifeDistance: 65,
+    npcDistance: 60,
+    outlineDistance: 80,
   },
   high: {
     maxDpr: 2,
@@ -68,5 +76,7 @@ export const GRAPHICS: Record<GraphicsPreset, GraphicsConfig> = {
     decorDistance: 110,
     lifeCount: 1,
     lifeDistance: 90,
+    npcDistance: 95,
+    outlineDistance: 140,
   },
 };

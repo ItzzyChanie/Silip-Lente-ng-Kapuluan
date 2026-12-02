@@ -108,7 +108,7 @@ function bigHill(L: LevelBuilder) {
     b.box(12, 0.3, 12, { color: 0xd8ccb8, pattern: Pattern.cobble, r: 0.04 }, { pos: [0, 0.15, 0] });
     for (let k = 0; k < 4; k++) {
       const a = (k / 4) * Math.PI * 2;
-      for (let t = -5.6; t <= 5.6; t += 1.4) b.box(0.08, 1, 0.08, { color: 0x2f8a5a, r: 0, collide: false }, { pos: [Math.cos(a) * 5.9 - Math.sin(a) * t, 0.8, Math.sin(a) * 5.9 + Math.cos(a) * t] });
+      for (let t = -5.6; t <= 5.6; t += 1.4) if (!(k === 1 && Math.abs(t) < 2.2)) b.box(0.08, 1, 0.08, { color: 0x2f8a5a, r: 0, collide: false }, { pos: [Math.cos(a) * 5.9 - Math.sin(a) * t, 0.8, Math.sin(a) * 5.9 + Math.cos(a) * t] });
     }
     b.cyl(0.2, 3, { color: 0x2f8a5a, bevel: 0.03, radial: 8 }, { pos: [3, 1.6, -3] });
     b.add(S.hipRoof(4, 4, 1.2), { color: 0xc8553d }, { pos: [3, 3.1, -3] });

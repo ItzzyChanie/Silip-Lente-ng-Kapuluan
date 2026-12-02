@@ -26,6 +26,8 @@ import { emit } from '@/game/progressEvents';
 import { usePhotoUI } from '@/store/photoStore';
 import { session } from '@/photo/session';
 import { activeSave, useSave } from '@/store/saveStore';
+import { useSettings } from '@/store/settingsStore';
+import { GRAPHICS } from '@/engine/graphics';
 
 const _to = new THREE.Vector3();
 
@@ -154,8 +156,10 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
     s.near = distSq < 14 * 14;
     const tagVisible = distSq < 24 * 24;
     // Far away: hidden and paused (big maps have many townsfolk).
-    const far = distSq > 95 * 95;
+    const farDist = GRAPHICS[useSettings.getState().graphics].npcDistance;
+    const far = distSq > farDist * farDist;
     rig.root.visible = !far;
+    rig.setFar(distSq > 28 * 28);
     if (tagVisible !== showTags) setShowTags(tagVisible);
     if (speed === 0 && distSq < 5 * 5) s.yaw = turn(s.yaw, Math.atan2(dx, dz), dt * 4);
 

@@ -6,6 +6,7 @@
  *  from the water), hang (bats). Far-away animals pause and hide.
  */
 import { useEffect, useMemo } from 'react';
+import { setLodFar } from '@/art/outline';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { rng } from '@/art/palette';
@@ -96,8 +97,10 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
     const r = agents.r;
     const speed = def.speed ?? (def.kind === 'carabao' ? 0.6 : def.kind === 'chicken' || def.kind === 'rooster' ? 0.9 : 1.4);
     for (const a of agents.list) {
-      const far = Math.hypot(a.pos.x - P.x, a.pos.z - P.z) > gfx.lifeDistance;
+      const d = Math.hypot(a.pos.x - P.x, a.pos.z - P.z);
+      const far = d > gfx.lifeDistance;
       a.rig.root.visible = !far && a.mode !== 'under';
+      setLodFar(a.rig.root, d > 28);
       if (far) continue;
       a.t += dt;
       const R = a.rig;

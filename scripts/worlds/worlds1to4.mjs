@@ -299,9 +299,9 @@ export async function bohol() {
   check(await flagOn('gap:hagdan'), 'bohol: hill stairway restored (gap 2, snap)');
   await S(() => { const g = window.__silip; const v = g.currentLevel().gaps.find((x) => x.id === 'hagdan').view; g.teleportPlayer({ x: 0, y: v.pos[1] - g.playerState.eyeHeight + 0.25, z: v.pos[2] }, 0); g.playerState.pitch = 0; });
   await sleep(600);
-  await walkUntil(() => window.__silip.playerState.position.y > 29.5, 32000);
+  await walkUntil(() => window.__silip.playerState.position.z < -91, 45000);
   p = await pos();
-  check(p.y > 29.5, `bohol: climbed the stairway to the viewing deck (${JSON.stringify(p)})`);
+  check(p.z < -90.5 && p.y > 30, `bohol: climbed the stairway onto the viewing deck (${JSON.stringify(p)})`);
   await S(() => { const g = window.__silip; g.teleportPlayer({ x: -2, y: 30.8, z: -97.6 }, 0); });
   await sleep(900);
   check(await objDone('main', 't2'), 'bohol: rescued the baby tarsier on the viewing deck');

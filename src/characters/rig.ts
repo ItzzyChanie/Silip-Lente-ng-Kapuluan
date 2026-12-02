@@ -34,6 +34,11 @@ export class BlockyRig {
   private materials: THREE.Material[] = [];
   private geometries: THREE.BufferGeometry[] = [];
   private faceMat: THREE.MeshToonMaterial | null = null;
+  /** Far LOD: outline hulls hidden and shadows off (see setFar). */
+  private lodOutlines: THREE.Object3D[] = [];
+  private lodMeshes: THREE.Mesh[] = [];
+  private castsShadow = true;
+  private far = false;
   private mood: FaceMood = 'happy';
   private blinkT = 2 + Math.random() * 3;
   private phase = 0;
@@ -84,14 +89,26 @@ export class BlockyRig {
         this.geometries.push(part.geometry);
         const m = new THREE.Mesh(part.geometry, mat);
         m.castShadow = castShadow;
-        m.add(makeOutline(part.geometry));
+        const ol = makeOutline(part.geometry);
+        m.add(ol);
         parent.add(m);
+        this.lodMeshes.push(m);
+        this.lodOutlines.push(ol);
       }
     }
     this.builders.clear();
   }
 
+  /** Distance LOD: far rigs drop their ink outlines and stop casting shadows (half the draw calls). */
+  setFar(far: boolean) {
+    if (far === this.far) return;
+    this.far = far;
+    for (const o of this.lodOutlines) o.visible = !far;
+    for (const m of this.lodMeshes) m.castShadow = this.castsShadow && !far;
+  }
+
   private build(cs: boolean) {
+    this.castsShadow = cs;
     const o = this.outfit;
     const J = this.joints;
     const sleeve = o.sleeves === 'long' ? o.shirt : o.skin;

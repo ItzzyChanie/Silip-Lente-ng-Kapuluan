@@ -32,6 +32,8 @@ export interface NpcTalkState {
 }
 
 export interface NpcDef {
+  /** Background townsfolk: thinned out on lower graphics presets (never story NPCs). */
+  ambient?: boolean;
   id: string;
   name: string;
   outfit: Outfit;

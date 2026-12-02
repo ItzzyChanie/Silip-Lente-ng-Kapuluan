@@ -45,6 +45,7 @@ import { Sparkles } from '@/game/Sparkles';
 import { Collectibles } from '@/game/Collectibles';
 import { perf, tickPerf } from './perf';
 import { playerState, respawnPlayer } from './playerState';
+import { world } from './world';
 import { Lighting } from '@/art/Lighting';
 import { SkyDome } from '@/art/SkyDome';
 import { Clouds } from '@/art/Clouds';
@@ -66,9 +67,12 @@ import type { LevelDef } from '@/levels/types';
 /** Per-frame housekeeping: shared shader time, perf stats. */
 function Ticker() {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  (perf as unknown as { scene: unknown }).scene = scene;
   useFrame((_, dt) => {
     globalUniforms.uTime.value += Math.min(dt, 0.1);
     tickPerf(dt);
+    world.updateOutlineLod(playerState.position.x, playerState.position.z, GRAPHICS[useSettings.getState().graphics].outlineDistance);
     // info.autoReset is off: read last frame's totals (all passes), then reset.
     perf.drawCalls = gl.info.render.calls;
     perf.triangles = gl.info.render.triangles;

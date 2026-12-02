@@ -48,3 +48,27 @@ export function disposeOutline(g: THREE.BufferGeometry) {
     cache.delete(g);
   }
 }
+
+/**
+ * Distance LOD for a model built from meshes + outline hulls (animals, vehicles):
+ * far away the ink outlines are hidden and nothing casts shadows. Cheap to call
+ * every frame: the lists are cached on the root and only flipped on change.
+ */
+export function setLodFar(root: THREE.Object3D, far: boolean) {
+  const ud = root.userData as { lodFar?: boolean; lodOutlines?: THREE.Object3D[]; lodCasters?: THREE.Mesh[] };
+  if (ud.lodFar === far) return;
+  if (!ud.lodOutlines) {
+    const outline = outlineMaterial();
+    ud.lodOutlines = [];
+    ud.lodCasters = [];
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      if (m.material === outline) ud.lodOutlines!.push(m);
+      else if (m.castShadow) ud.lodCasters!.push(m);
+    });
+  }
+  ud.lodFar = far;
+  for (const o of ud.lodOutlines) o.visible = !far;
+  for (const m of ud.lodCasters!) m.castShadow = !far;
+}

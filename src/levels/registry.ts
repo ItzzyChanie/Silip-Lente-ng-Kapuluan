@@ -13,7 +13,7 @@ import { underground } from './underground';
 import { boracay } from './boracay';
 import { manila } from './manila';
 
-lobby.npcs = [...LOBBY_NPCS, ...TOWNSFOLK];
+lobby.npcs = [...LOBBY_NPCS, ...TOWNSFOLK.map((n) => (n.interact || n.talk ? n : { ...n, ambient: true }))];
 
 export const LEVELS: Record<string, LevelDef> = {
   [lobby.id]: lobby,

@@ -6,6 +6,8 @@ export const perf = {
   drawCalls: 0,
   triangles: 0,
 };
+/** The live scene (debug/perf tooling only). Non-enumerable so `perf` stays JSON-serializable. */
+Object.defineProperty(perf, 'scene', { value: null, writable: true, enumerable: false });
 
 export function tickPerf(dt: number) {
   perf.frames++;

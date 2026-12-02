@@ -65,6 +65,25 @@ export class World {
   private physics: RAPIER_NS.World | null = null;
   private body: RAPIER_NS.RigidBody | null = null;
   private outlinesOn = true;
+  private lodKey = '';
+
+  /**
+   * Outline LOD: hide the ink hulls of pieces farther than `dist` from (x, z)
+   * (by bounding sphere). Thin outlines far away barely show but cost a draw call each.
+   */
+  updateOutlineLod(x: number, z: number, dist: number) {
+    const key = `${Math.round(x / 4)},${Math.round(z / 4)},${dist},${this.version}`;
+    if (key === this.lodKey) return;
+    this.lodKey = key;
+    for (const l of this.live.values()) {
+      if (!l.outline) continue;
+      const g = l.piece.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const bs = g.boundingSphere!;
+      const d = Math.hypot(bs.center.x - x, bs.center.z - z) - bs.radius;
+      l.outline.visible = this.outlinesOn && d < dist;
+    }
+  }
   shadows = true;
   /** Bumped on every change; systems can watch it. */
   version = 0;
@@ -101,6 +120,7 @@ export class World {
   setOutlines(on: boolean) {
     this.outlinesOn = on;
     for (const l of this.live.values()) if (l.outline) l.outline.visible = on;
+    this.lodKey = '';
   }
 
   setShadows(on: boolean) {

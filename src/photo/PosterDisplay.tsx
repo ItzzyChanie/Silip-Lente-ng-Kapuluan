@@ -9,6 +9,7 @@ import { registerInteractable } from '@/engine/interact';
 import { useGame } from '@/store/gameStore';
 import { toast } from '@/store/hudStore';
 import { emit } from '@/game/progressEvents';
+import { useLevelFlags } from '@/game/levelScript';
 import { sfx } from '@/audio/sfx';
 import { captureStaged, type PosterDef } from './posters';
 import { session } from './session';
@@ -56,6 +57,8 @@ export function Posters({ defs }: { defs: PosterDef[] }) {
   const [photos, setPhotos] = useState<Record<string, Photo>>({});
   const [taken, setTaken] = useState<Record<string, boolean>>({});
   const pending = useRef(true);
+  const flags = useLevelFlags((s) => s.flags);
+  const shown = (d: PosterDef) => (!d.showIf || flags.includes(d.showIf)) && (!d.hideIf || !flags.includes(d.hideIf));
 
   // On level (re)start: posters come back (fresh pictures for this level's posters).
   useEffect(() => {
@@ -84,7 +87,7 @@ export function Posters({ defs }: { defs: PosterDef[] }) {
   return (
     <>
       {defs.map((d) =>
-        photos[d.id] ? (
+        photos[d.id] && shown(d) ? (
           <PosterPicture
             key={d.id}
             def={d}

@@ -220,11 +220,19 @@ export function debugCompleteMain() {
 /** Zones of unfinished "place a photo here" objectives (drawn as glowing rings). */
 export function activeZones(): { id: string; zone: Zone }[] {
   const out: { id: string; zone: Zone }[] = [];
-  for (const m of useMissions.getState().missions) {
+  const missions = useMissions.getState().missions;
+  // An objective waiting for a prerequisite (`after`) shows no ring yet.
+  const ready = (ref?: string) => {
+    if (!ref) return true;
+    const [mid, oid] = ref.split(':');
+    const m = missions.find((x) => x.id === mid);
+    return !!m && (m.done || !!m.objectives.find((x) => x.id === oid)?.done);
+  };
+  for (const m of missions) {
     if (m.done || m.failed) continue;
     for (const o of m.objectives) {
       const d = objDef(m.id, o.id);
-      if (!o.done && d?.kind === 'placeInZone' && m.kind !== 'challenge') out.push({ id: `${m.id}:${o.id}`, zone: d.zone });
+      if (!o.done && d?.kind === 'placeInZone' && m.kind !== 'challenge' && ready(d.after)) out.push({ id: `${m.id}:${o.id}`, zone: d.zone });
     }
   }
   return out;

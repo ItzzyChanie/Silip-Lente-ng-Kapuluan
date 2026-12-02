@@ -104,6 +104,16 @@ SPOTS.underground = [
   ['lagoon', 0, 52, 0, -0.05, 'first'],
   ['cave-fissure', 0, -72, 0, -0.2, 'first', 4.1],
   ['chamber', 2, -90, 2.4, 0, 'first', 4.1],
+  ['beach', 58, 160, -Math.PI / 2, -0.05, 'first'],
+  ['beach-third', 70, 150, -2.3, -0.05, 'third'],
+  ['karst-mouth', 0, 50, 0, 0.3, 'first'],
+  ['karst-shelf', -30, 84, 0.2, 0.25, 'first'],
+  ['jungle-dense', 30, 72, Math.PI / 2, 0.05, 'first'],
+  ['monkey-rock', -3, 67, 0.98, 0.25, 'first'],
+  ['joy-stand', 17.4, 64, -Math.PI / 2, 0, 'first'],
+  ['katedral-entry', -61, -84, Math.PI / 2, 0.05, 'first', 4.1],
+  ['katedral-far', -99, -88, -2.2, 0.2, 'third', 4.1],
+  ['grotto-wall', -45, -86, Math.PI / 2, 0.05, 'first', 4.1],
 ];
 SPOTS.mayon = [
   ['spawn', 0, 140, 0, 0.05, 'first'],

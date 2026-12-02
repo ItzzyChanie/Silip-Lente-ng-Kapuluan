@@ -36,6 +36,7 @@ import { DevKeys } from './DevKeys';
 import { Rivers } from '@/terrain/Rivers';
 import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
+import { CaveDrips, ZoneTriggers } from '@/game/ZoneTriggers';
 import { NunoSystem } from '@/game/Nuno';
 import { Vehicle } from '@/game/Vehicle';
 import { HintSystem } from '@/game/HintSystem';
@@ -196,6 +197,8 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <LevelHazards level={level} />
             <LightZones level={level} />
             <FlashLights />
+            <ZoneTriggers level={level} />
+            {level.drips && <CaveDrips level={level} />}
             <NunoSystem level={level} />
             <DialogueController />
             <HintSystem level={level} />
@@ -218,7 +221,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
         {level.life && <Animals defs={level.life} ground={levelGround(level)} graphics={graphics} />}
         {level.traffic && <Traffic defs={level.traffic} />}
         {level.signs && <Signs defs={level.signs} />}
-        {level.ambience && <Ambience ids={level.ambience} />}
+        {level.ambience && <Ambience ids={lightPreset === 'cave' && level.caveAmbience ? level.caveAmbience : level.ambience} />}
         <Flyers kind="butterfly" count={Math.round(14 * gfx.particles)} area={36} />
         <Flyers kind="bird" count={Math.round(9 * gfx.particles)} seed={8} />
         <Motes count={Math.round(160 * gfx.particles)} area={50} height={7} firefly={lightPreset === 'night'} color={lightPreset === 'night' ? 0xc8ff7a : 0xfff3c4} />

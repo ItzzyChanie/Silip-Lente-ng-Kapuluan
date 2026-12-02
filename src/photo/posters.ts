@@ -29,6 +29,10 @@ export interface PosterDef {
   range?: number;
   lighting?: LightPresetId;
   source?: PhotoSource;
+  /** Only there while this level flag is set (a photo dropped somewhere). */
+  showIf?: string;
+  /** Gone once this level flag is set (the photo was taken away). */
+  hideIf?: string;
 }
 
 export function cameraMatrix(pos: [number, number, number], yaw: number, pitch: number) {
@@ -59,7 +63,9 @@ export function captureStaged(gl: THREE.WebGLRenderer, def: PosterDef): Photo {
   scene.add(sky);
   scene.fog = new THREE.Fog(preset.fogColor, preset.fogNear, preset.fogFar);
 
-  const cam = new THREE.PerspectiveCamera(lens.vFov, lens.aspect, 0.08, range);
+  // The picture's camera reaches the sky sphere (radius 400) whatever the photo's range: with a short
+  // range the sky was culled and the picture kept whatever the canvas showed before.
+  const cam = new THREE.PerspectiveCamera(lens.vFov, lens.aspect, 0.08, Math.max(range, 450));
   camWorld.decompose(cam.position, cam.quaternion, cam.scale);
   cam.updateMatrixWorld();
   const source = def.source ?? 'poster';

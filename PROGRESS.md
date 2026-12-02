@@ -286,7 +286,21 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   guide/how-to/boot checks pass; validator clean on all 9 levels; production build OK
 
 ## World Enhancement Pass 2 (full enhancement prompt, one world at a time) 🔄
-Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ⬜ → Boracay ⬜ → Manila ⬜
+Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ✅ → Boracay ⬜ → Manila ⬜
+- ✅ **Underground River**: jagged karst everywhere (46 limestone pinnacles on the massif and flank towers,
+  fluted cliff faces with jungle ledges and hanging vines, hero karst towers, karst islets at sea), Sabang Beach
+  sloping into the sea (bangkas on the sand and at anchor, nets, a beach hut, crabs, jumping fish), denser
+  mangroves, a rainforest trail (buttressed giants with vines and orchids, giant leaves, ferns, roots and rocks
+  across the path), hornbills (kalaw), kingfishers, swiftlets. Cave: named formations along the bangka ride
+  (Kabute, Kabayo, Mais, Kandila), glowing mineral crystals, stalactites/stalagmites, bats hanging from the
+  ceilings, dripping water (LevelDef.drips), cave soundscape inside (caveAmbience). New dark **Silid ng
+  Katedral** west of the firefly grotto: a 30 m black chasm whose Diwata stones need two Flash photos placed one
+  after another, and the Katedral + Kandila formations beyond. New side missions **Ang Pilyong Unggoy** (a
+  macaque snatches Ranger Joy's hornbill photo on the trail — zone triggers; lure it down with a banana photo;
+  the dropped photo is a flag-gated poster) and **Ang Silid ng Katedral**. New challenges: Mga Hugis sa Bato,
+  Kalaw, Dalampasigan ng Sabang. 6 new collectibles. Welcome / places / map / Gabay updated.
+- ✅ Shared: posters can appear/vanish on flags (showIf / hideIf), animal groups too; poster pictures always
+  draw the sky (short-range posters used to keep stale canvas content); placement rings respect `after`.
 - ✅ **Vigan**: Plaza Salcedo night fountain show (NightShows) + Lola's Orasan; Abelan weaving house, kalachuchi,
   tobacco fields + barn, riverside mirador; own-photo canal crossing (copy the farm ditch's bamboo bridge).
   Side missions Ang Palabas ng Plaza Salcedo, Ang Abel ni Manang Loleng; 3 new challenges.

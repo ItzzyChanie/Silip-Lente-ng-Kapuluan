@@ -181,7 +181,11 @@ export async function mayon() {
   check((await S(() => window.__silip.time.getState().period)) === 'hapon', 'mayon: the Orasan brought back the afternoon');
   await tpG(40, 4, 0, 0.32);
   await sleep(800);
-  await snap();
+  // (Right after the Orasan's period change the camera can miss one raise: try once more.)
+  await snap().catch(async () => {
+    await sleep(1500);
+    await snap();
+  });
   check(await objDone('album', 'kuha'), 'mayon: photographed Mayon behind the Cagsawa belfry at sunset');
   await shot('mayon-album');
   const iska = await npcPos('iska');
@@ -193,9 +197,9 @@ export async function mayon() {
   check(await objDone('album', 'bigay'), "mayon: gave Lola Iska the sunset photo for her album (side done)");
   // Challenge: Mayon from the observatory on Burol Tanawan. The hill is walkable straight up (the trail spirals round it).
   await tpG(-96, -56, 0, 0);
-  await walkUntil(() => window.__silip.playerState.position.y > 20.6, 60000);
+  await walkUntil(() => window.__silip.playerState.position.z < -86, 60000);
   p = await pos();
-  check(p.y > 20.6, `mayon: walked up Burol Tanawan to the observatory (${JSON.stringify(p)})`);
+  check(p.z < -85 && p.y > 20.8, `mayon: walked up Burol Tanawan to the observatory (${JSON.stringify(p)})`);
   await tpG(-95, -103, -0.17, 0.3);
   await snap();
   check(await objDone('tanaw', 't'), 'mayon: Tanaw-Mayon challenge (from the observatory)');
@@ -236,6 +240,53 @@ export async function underground() {
   await tp([-40, 0.2, 102], 0, 0, 1800);
   p = await pos();
   check(Math.abs(p.z - 102) < 3 && p.y > -1.5 && p.y < 1, `underground: the mangrove swamp is swimmable (${JSON.stringify(p)})`);
+  // Side: Ang Pilyong Unggoy. Take Ranger Joy's hornbill photo, the macaque snatches it on the trail,
+  // a banana photo at the foot of its rock lures it down, it drops the photo, give it back to Joy.
+  const room = () => S(() => { const ui = window.__silip.photoUI.getState(); window.__silip.photoUI.setState({ film: Math.max(ui.film, 8), slots: ui.slots.slice(-2), selected: null, mode: 'idle' }); });
+  const hasTag = (t) => S((t) => window.__silip.photoUI.getState().slots.some((m) => m.tags.includes(t)), t);
+  await room();
+  await pickPoster('ug-joy', "underground: picked up Ranger Joy's hornbill photo");
+  await sleep(800);
+  check(await hasTag('larawan_ni_joy'), "underground: Joy's photo is in the roll");
+  await tpG(0, 60, 0, 0);
+  await sleep(800);
+  check((await flagOn('ninakaw')) && !(await hasTag('larawan_ni_joy')), 'underground: the macaque snatched the photo on the trail');
+  await tpG(20, 78, Math.PI, 0.05);
+  await snap();
+  await tpG(-12, 71, 0, -0.05);
+  await selectByTag('banana');
+  await place();
+  await sleep(900);
+  check((await objDone('pilyo', 'saging')) && (await flagOn('unggoy_bumaba')), 'underground: a banana photo lured Pilyo down from his rock');
+  await shot('underground-pilyo');
+  const drop = await S(() => window.__silip.currentLevel().posters.find((q) => q.id === 'ug-joy-drop').position);
+  await tp([drop[0] + 1.6, drop[1] - 0.6 + 0.3, drop[2]], Math.PI / 2, -0.2);
+  await tap('KeyE');
+  await sleep(900);
+  check(await hasTag('larawan_ni_joy'), 'underground: picked up the photo Pilyo dropped');
+  const joy = await S(() => window.__silip.currentLevel().npcs.find((n) => n.id === 'joy').pos);
+  await S(([x, y, z]) => { const g = window.__silip; g.teleportPlayer({ x: x + 2.2, y: y + 0.3, z }, Math.PI / 2); g.playerState.pitch = -0.1; }, joy);
+  await sleep(800);
+  await selectByTag('larawan_ni_joy');
+  await talkThrough();
+  await sleep(400);
+  check(await objDone('pilyo', 'bigay'), 'underground: gave the photo back to Ranger Joy (side done)');
+  // Challenges: a hornbill over the canopy, the bangkas on Sabang beach.
+  await room();
+  const bird = await S(() => window.__silip.subjects('hornbill')[0]);
+  if (bird) {
+    await S(([bx, by, bz]) => { const g = window.__silip; const P = g.playerState.position; g.teleportPlayer({ x: bx, y: g.groundAt(bx, bz + 14) + 0.3, z: bz + 14 }, 0); }, bird);
+    await sleep(500);
+    await S(() => { const g = window.__silip; const b = g.subjects('hornbill')[0]; const P = g.playerState.position; g.playerState.yaw = Math.atan2(-(b[0] - P.x), -(b[2] - P.z)); g.playerState.pitch = Math.atan2(b[1] - P.y - 1.6, Math.hypot(b[0] - P.x, b[2] - P.z)); });
+    await snap();
+  }
+  check(await objDone('kalaw', 'k'), `underground: Kalaw challenge (hornbill) ${JSON.stringify(bird)}`);
+  await tpG(58, 160, -Math.PI / 2, -0.05);
+  await snap();
+  check(await objDone('dalampasigan', 'd'), 'underground: Dalampasigan ng Sabang challenge (bangkas on the beach)');
+  // From the dock, the first two rock formations show just inside the cave mouth (1 of 3 for the challenge).
+  await tpG(0, 44, 0, 0.02);
+  await snap();
   // The lagoon: a daylight Flash photo, then Mang Islaw's bangka.
   await tpG(0, 50, 0, 1.0);
   await snap();
@@ -281,6 +332,41 @@ export async function underground() {
   await walk(5200);
   const gp = await pos();
   check(gp.x < -38 && gp.y > -0.2, `underground: crossed the pool on the Diwata stones (${JSON.stringify(gp)})`);
+  // Side: Ang Silid ng Katedral. Two daylight Flash photos from the sunbeam light the Diwata stones
+  // across the 30 m chasm in two steps (one light reaches ~13 m).
+  await room();
+  for (let i = 0; i < 2; i++) {
+    await tp([-12, 0.3, -92], 0, 1.0);
+    await snap();
+  }
+  await tp([-62.5, 0.3, -84], Math.PI / 2, 0);
+  await sleep(700);
+  check(await objDone('katedral', 'pasok'), 'underground: entered the dark Silid ng Katedral');
+  await tp([-64.3, 0.3, -84], Math.PI / 2, 0);
+  await selectLast();
+  await place();
+  await sleep(1300);
+  await walkUntil(() => window.__silip.playerState.position.x < -81.2, 9000);
+  p = await pos();
+  check(p.x < -80.5 && p.y > -0.3, `underground: walked out on the first lit Diwata stones (${JSON.stringify(p)})`);
+  await shot('underground-katedral-1');
+  await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
+  await selectLast();
+  await place();
+  await sleep(1300);
+  await walkUntil(() => window.__silip.playerState.position.x < -99, 9000);
+  p = await pos();
+  check((await objDone('katedral', 'tawid')) && p.y > -0.3, `underground: crossed the chasm to the Katedral (${JSON.stringify(p)})`);
+  await shot('underground-katedral-2');
+  await lens('standard');
+  await tp([-97.6, 0.3, -84], Math.PI / 2, 0.25);
+  await snap();
+  check(await objDone('katedral', 'kuha'), 'underground: photographed the Katedral (side done)');
+  await tp([-97.6, 0.3, -78], Math.PI / 2 + 0.6, 0.15);
+  await snap();
+  check(await objDone('pormasyon', 'p'), 'underground: Mga Hugis sa Bato challenge (3 formations)');
+  await tp([-45, 0.3, -86], 0, 0);
+  await room();
   await lens('standard');
   await tp([-41, 0.3, -84], Math.PI / 2, -0.15);
   await snap();

@@ -53,6 +53,8 @@ export interface LevelDef {
   traffic?: import('@/life/Traffic').TrafficDef[];
   /** Ambient soundscape. */
   ambience?: import('@/audio/Ambience').AmbienceId[];
+  /** Soundscape while the cave lighting is on (inside a cave), instead of `ambience`. */
+  caveAmbience?: import('@/audio/Ambience').AmbienceId[];
   /** Text signs (shop names, tarpaulins). */
   signs?: import('@/art/Signs').SignDef[];
   /** Invisible walls behind natural boundaries (sea wall, dense forest, houses). */
@@ -90,6 +92,13 @@ export interface LevelDef {
     tags: string[];
     spots?: { center: [number, number]; radius: number; tag: string; period?: import('@/game/timeWeather').Period }[];
   };
+  /**
+   * Zone triggers: walking into `zone` (while holding a photo with `needTag`, if given) sets `flag`
+   * once, takes away held photos with `takeTag` (a monkey snatches one) and shows `toast`.
+   */
+  triggers?: { zone: { pos: [number, number, number]; radius: number }; flag: string; needTag?: string; takeTag?: string; toast?: [string, string] }[];
+  /** Dripping water in caves: drops fall from the top of each box to its bottom, looping. */
+  drips?: { min: [number, number, number]; max: [number, number, number]; count: number }[];
   /** Night-only fountain light shows (photo subjects while running). */
   nightShows?: import('@/game/NightShows').NightShowDef[];
   /** Gaps (missing parts) restored with pre-made photos. */

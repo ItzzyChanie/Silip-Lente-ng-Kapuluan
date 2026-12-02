@@ -42,6 +42,9 @@ export interface LifeDef {
    * then wander around `area` (x, z, radius). Unset again (restart) puts them back home.
    */
   herd?: { flag: string; path: [number, number, number][]; area: [number, number, number] };
+  /** Only there while this level flag is set / until this level flag is set. */
+  showIf?: string;
+  hideIf?: string;
 }
 
 interface Agent {
@@ -124,9 +127,10 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
         a.mode = 'idle';
       } else if (herding && a.herdI < 0) a.herdI = 0;
     });
+    const present = (!def.showIf || hasFlag(def.showIf)) && (!def.hideIf || !hasFlag(def.hideIf));
     for (const a of agents.list) {
       const d = Math.hypot(a.pos.x - P.x, a.pos.z - P.z);
-      const far = d > gfx.lifeDistance;
+      const far = d > gfx.lifeDistance || !present;
       a.rig.root.visible = !far && a.mode !== 'under';
       setLodFar(a.rig.root, d > 28);
       const walking = !!H && a.herdI >= 0 && a.herdI < H.path.length;

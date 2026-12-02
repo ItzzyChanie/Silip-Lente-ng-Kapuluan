@@ -122,6 +122,13 @@ SPOTS.bohol = [
   ['hill-foot', 0, -52, 0, 0.35, 'first'],
   ['stair-gap', 0, -66.4, 0, 0.1, 'first', 0.6],
   ['deck', 0, -92, Math.PI, -0.15, 'first', 0.1],
+  ['hills-many', 20, -30, -2.2, 0.05, 'first', 1],
+  ['mahogany', 26, 14, -Math.PI / 2, 0.08, 'first'],
+  ['log-sample', 92.2, 3, -Math.PI / 2, -0.08, 'first'],
+  ['creek', 114, 14, -Math.PI / 2, -0.15, 'first'],
+  ['church', 128, 20, -Math.PI / 2 + 0.3, 0.12, 'first'],
+  ['garden', 84, -6, -Math.PI / 2, 0, 'first'],
+  ['loboc-raft', -24, 58, 0, -0.1, 'first'],
 ];
 
 const level = process.argv[2] ?? 'lobby';

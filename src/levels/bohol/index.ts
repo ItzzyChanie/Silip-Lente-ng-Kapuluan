@@ -15,7 +15,7 @@ import type { GapDef } from '@/game/gaps';
 import type { LifeDef } from '@/life/Animals';
 import type { LevelDef, PlaceDef } from '../types';
 import { buildBohol, HILL_GAP, hillFootY, hillStepZ, stageBoardwalk, stageHillStairs, TABLE } from './world';
-import { BIG_HILL, BOARDWALK, CROSSING, DECK_Y, HILL_STAIRS, RAVINE, RAVINE_WATER, RIVER_LINE, WATER_Y, boholTerrain, hH } from './terrain';
+import { BIG_HILL, BOARDWALK, CHURCH, CREEK, CROSSING, DECK_Y, GARDEN, HILL_STAIRS, LOG_TABLE, MAHOGANY, RAVINE, RAVINE_WATER, RIVER_LINE, WATER_Y, boholTerrain, hH } from './terrain';
 
 const g = (x: number, z: number, h: number): [number, number, number] => [x, hH(x, z) + h, z];
 const O = NPC_OUTFITS;
@@ -46,6 +46,12 @@ const places: PlaceDef[] = [
   { id: 'poster_hagdan', name: 'Postcard: Hagdan', icon: 'photo', pos: g(HILL_STAIRS.x + 4.6, HILL_STAIRS.z0 + 3, 4.2), desc: '[E] Kunin ang postcard ng hagdan' },
   { id: 'gap_hagdan', name: 'Puwang: Hagdan', icon: 'slot', pos: [HILL_STAIRS.x, hillFootY() + 14, hillStepZ(45)] },
   { id: 'deck', name: 'Viewing Deck', icon: 'viewpoint', pos: [BIG_HILL.x, DECK_Y + 4, BIG_HILL.z], desc: 'Tanaw ang daan-daang Chocolate Hills', travel: [BIG_HILL.x + 2, DECK_Y + 0.4, BIG_HILL.z + 2] },
+  { id: 'mahogany', name: 'Mahogany Forest Road', icon: 'nature', pos: g(70, MAHOGANY.z, 14), desc: 'Daan sa ilalim ng matataas na mahogany', view: g(MAHOGANY.x0 + 2, MAHOGANY.z, 2) },
+  { id: 'paruparo', name: 'Butterfly Garden', icon: 'nature', pos: g(GARDEN.x, GARDEN.z, 6), desc: 'Hardin ng mga paru-paro' },
+  { id: 'troso', name: 'Maliit na Troso ng Mahogany', icon: 'photo', pos: g(LOG_TABLE.x, LOG_TABLE.z, 3), desc: 'Kunan gamit ang Zoom 3×!' },
+  { id: 'sapa', name: 'Puwang: Sapa sa Mahogany Road', icon: 'slot', pos: g(CREEK.x, MAHOGANY.z, 3), desc: 'Inanod ang tulay na troso' },
+  { id: 'simbahan_bato', name: 'Simbahang Bato (Baclayon-style)', icon: 'church', pos: g(CHURCH.x, CHURCH.z, 16), desc: 'Isa sa pinakamatandang simbahan sa Pilipinas', view: g(CREEK.x - 6, MAHOGANY.z + 6, 4) },
+  { id: 'loboc', name: 'Loboc Floating Restaurant', icon: 'boat', pos: [-24, WATER_Y + 6, 43.5], desc: 'Kainan na lumulutang sa ilog' },
   { id: 'kweba', name: 'Kweba', icon: 'fort', pos: g(60, -12, 9), desc: 'Nakaharang ang malaking bato' },
 ];
 
@@ -67,6 +73,23 @@ const NPCS: NpcDef[] = [
   },
   { id: 'vendor', name: 'Aling Mila (Pasalubong)', outfit: { ...O.alingNena, shirt: 0xffc93c }, pos: g(CROSSING.x - 12, CROSSING.zS + 20, 0), yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Peanut kisses! Kalamay!', 'Pasalubong mula Bohol!'] },
   { id: 'guide', name: 'Kuya Jun-jun (Sanctuary)', outfit: RANGER, pos: g(BOARDWALK.x1 + 11, BOARDWALK.z - 2, 0), yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Bawal ang flash sa mga tarsier!', 'Nawala ang gitna ng boardwalk sa bagyo...'] },
+  {
+    id: 'bining',
+    name: 'Ate Bining (Butterfly Garden)',
+    outfit: { ...O.alingNena, shirt: 0xff7aa8 },
+    pos: g(GARDEN.x + 9.5, GARDEN.z + 3, 0),
+    yaw: -Math.PI / 2,
+    routine: { kind: 'idle' },
+    nameTag: true,
+    chatter: ['Ang ganda ng mga paru-paro, ano?', 'Tinangay ng sapa ang tulay na troso papunta sa simbahan.'],
+    interact: { prompt: 'Kausapin si Ate Bining', line: 'Hello!' },
+    talk: [
+      { id: 'done', done: ['simbahan'], line: 'Nakarating ka sa simbahan! Ang galing ng Zoom lens mo.', marker: null },
+      { id: 'ask', line: 'Inanod ng sapa ang tulay na troso papunta sa lumang simbahan. Pero may maliit na troso ng mahogany sa tabi ng daan... kunan mo gamit ang Zoom sa 3×, baka lumaki!', track: 'simbahan' },
+    ],
+  },
+  { id: 'doming', name: 'Mang Doming (Sakristan)', outfit: { ...O.kutsero, shirt: 0xf4ead2, hat: 'none' }, pos: g(CHURCH.x - 12, CHURCH.z + 3, 0), yaw: Math.PI / 2, routine: { kind: 'idle' }, nameTag: true, chatter: ['Itinayo ang simbahang ito noong panahon ng Espanyol.', 'Coral stone ang mga pader nito.'] },
+  { id: 'singer', name: 'Kumakanta sa Balsa', outfit: { ...O.tourist2, shirt: 0xffc93c }, pos: [-24, WATER_Y + 0.6, 44.5], yaw: Math.PI, routine: { kind: 'idle', emote: 'wave' }, nameTag: true, chatter: ['♪ Bayan ko... ♪', 'Kain tayo sa balsa!'] },
   { id: 'tourist', name: 'Turista', outfit: { ...O.tourist, hat: 'cap', hatColor: 0xffffff }, pos: [BIG_HILL.x - 3, DECK_Y, BIG_HILL.z + 3], yaw: 0, routine: { kind: 'idle', emote: 'snap' } },
 ];
 
@@ -105,10 +128,10 @@ export const bohol: LevelDef = {
   welcome: {
     title: 'Chocolate Hills',
     subtitle: 'Tahanan ni Tarsi · Bohol',
-    about: 'Ang Chocolate Hills ng Bohol ay daan-daang burol na kulay tsokolate kapag tag-araw, at dito nakatira ang mga tarsier, ang mga pinakamaliit na unggoy na may malalaking mata. Dalawang batang tarsier ang naiwan sa kabila ng mga nawawalang daan!',
+    about: 'Ang Chocolate Hills ng Bohol ay daan-daang burol na kulay tsokolate kapag tag-araw, at dito nakatira ang mga tarsier, ang mga pinakamaliit na unggoy na may malalaking mata. May balsang kainan sa Ilog Loboc, daan sa ilalim ng mahogany, hardin ng paru-paro, at lumang simbahang bato. Dalawang batang tarsier ang naiwan sa kabila ng mga nawawalang daan!',
     goal: 'Tumawid sa ilog gamit ang higanteng laruang tulay, ibalik ang boardwalk at ang hagdan, at iligtas ang mga batang tarsier.',
     steps: ['Kunan ang laruang tulay sa mesa ni Ranger Liza gamit ang Zoom lens sa 3× (scroll habang nakataas ang kamera).', 'Ilagay ito sa pampang ng ilog: lalaki ito nang 3 beses!', 'Sundan ang ilaw. M = Mapa, H = Gabay, T = hint.'],
-    landmarks: ['table', 'sanctuary', 'chocolate_hills', 'deck'],
+    landmarks: ['table', 'sanctuary', 'chocolate_hills', 'deck', 'mahogany', 'simbahan_bato'],
   },
   lighting: 'noon',
   spawn: { pos: [CROSSING.x, hH(CROSSING.x, 120) + 0.4, 120], yaw: 0 },
@@ -122,6 +145,8 @@ export const bohol: LevelDef = {
   rivers: [
     { line: RIVER_LINE, width: 14, surface: () => WATER_Y, ground: hH },
     { line: RAVINE.line, width: 8, surface: () => RAVINE_WATER, ground: hH },
+    // The creek by the stone church: fast water (no swimming), level with the river.
+    { line: [[CREEK.x, CREEK.z0], [CREEK.x, CREEK.z1]], width: CREEK.w - 1, surface: () => WATER_Y, ground: hH, swim: false },
   ],
   lenses: ['zoom'],
   goal: { pos: [BIG_HILL.x + 3, DECK_Y + 0.15, BIG_HILL.z + 3], radius: 2.2 },
@@ -147,11 +172,15 @@ export const bohol: LevelDef = {
     { id: 'p6', kind: 'piso', pos: g(66, -2, 0.3) },
     { id: 'orb', kind: 'liwanag', pos: g(-112, -26, 0.5) },
     { id: 'film', kind: 'film', pos: g(4, 110, 0.3) },
+    { id: 'p7', kind: 'piso', pos: g(80, MAHOGANY.z, 0.3) },
+    { id: 'p8', kind: 'piso', pos: g(CHURCH.x - 10, CHURCH.z - 8, 0.3) },
+    { id: 'orb2', kind: 'liwanag', pos: g(GARDEN.x, GARDEN.z, 0.6) },
   ],
   hints: [
     'Walang tulay sa ilog! Kunan ang laruang tulay sa mesa ni Ranger Liza gamit ang Zoom lens sa 3×, tapos ilagay sa pampang.',
     'Ang lumang larawan ng boardwalk ay nasa stand sa tabi ng kiosk ng Tarsier Sanctuary.',
     'Ang postcard ng hagdan ay nasa paanan ng burol.',
+    'Walang tulay sa sapa papunta sa simbahang bato? Kunan ang maliit na troso ng mahogany sa Zoom 3× (mula sa dulo nito) at ilagay sa gilid ng sapa.',
   ],
   missions: [
     {
@@ -179,6 +208,29 @@ export const bohol: LevelDef = {
         { id: 't3', kind: 'reach', text: 'Iligtas ang tarsier sa kweba', zone: { pos: g(60, -15, 0.6), radius: 2.4 } },
       ],
     },
+    {
+      id: 'simbahan',
+      title: 'Ang Simbahang Bato',
+      kind: 'side',
+      desc: 'Tinangay ng sapa ang tulay na troso papunta sa lumang simbahang bato. Gumawa ng bagong tulay!',
+      reward: { piso: 120 },
+      objectives: [
+        { id: 'troso', kind: 'placeInZone', text: 'Kunan ang maliit na troso ng mahogany sa Zoom 3× at ilagay ito sa sapa', tag: 'mahogany_log', zone: { pos: [CREEK.x, hH(CREEK.x - 4, MAHOGANY.z) + 0.3, MAHOGANY.z], radius: 3.5 }, at: 'sapa', from: 'troso', subject: 'Troso ng Mahogany', hints: ['Ang sapa ay nasa dulo ng Mahogany Forest Road.', 'Ang maliit na troso ay nasa tabi ng daan, malapit sa Butterfly Garden. Tumayo sa dulo nito, humarap sa kahabaan nito, i-zoom sa 3× at kunan.', 'Sa gilid ng sapa, humarap sa kabila at ilagay: lalaki ang troso nang 3 beses!'] },
+        { id: 'abot', kind: 'reach', text: 'Makarating sa simbahang bato', zone: { pos: [CHURCH.x - 12, hH(CHURCH.x - 12, CHURCH.z) + 0.5, CHURCH.z], radius: 5 }, at: 'simbahan_bato' },
+        { id: 'kuha', kind: 'photograph', text: 'Kunan ang simbahang bato', tag: 'baclayon_church', at: 'simbahan_bato' },
+      ],
+    },
+    {
+      id: 'kamaganak',
+      title: 'Ang mga Kamag-anak ni Tarsi',
+      kind: 'side',
+      desc: 'Tatlong kamag-anak ni Tarsi ang nagtatago sa mga puno: sa gubat, sa daang mahogany, at sa bakuran ng simbahan.',
+      reward: { piso: 100 },
+      objectives: [{ id: 'tatlo', kind: 'photograph', text: 'Kunan ang tatlong kamag-anak ni Tarsi', tag: 'tarsier_relative', count: 3 }],
+    },
+    { id: 'paruparo', title: 'Paru-paro', kind: 'challenge', objectives: [{ id: 'p', kind: 'photograph', text: 'Kunan ang Butterfly Garden', tag: 'butterfly_garden' }] },
+    { id: 'loboc', title: 'Kainan sa Ilog', kind: 'challenge', objectives: [{ id: 'l', kind: 'photograph', text: 'Kunan ang Loboc floating restaurant', tag: 'floating_restaurant' }] },
+    { id: 'mahogany', title: 'Lagusan ng Mahogany', kind: 'challenge', objectives: [{ id: 'm', kind: 'photograph', text: 'Kunan ang daan sa ilalim ng mga mahogany', tag: 'mahogany' }] },
     { id: 'higante', title: 'Higante!', kind: 'challenge', objectives: [{ id: 'g', kind: 'placeScaled', text: 'Maglagay ng litrato na 2.5× o mas malaki', min: 2.5 }] },
     { id: 'maliit', title: 'Maliit na Mundo', kind: 'challenge', objectives: [{ id: 's', kind: 'placeScaled', text: 'Maglagay ng litrato na 0.5× o mas maliit', max: 0.5 }] },
     { id: 'burol', title: 'Mga Burol', kind: 'challenge', objectives: [{ id: 'b', kind: 'photograph', text: 'Kunan ang Chocolate Hills mula sa viewing deck', tag: 'chocolate_hill' }] },

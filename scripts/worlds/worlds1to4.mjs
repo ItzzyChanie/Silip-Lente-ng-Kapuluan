@@ -342,6 +342,44 @@ export async function bohol() {
   check(await objDone('kweba', 'bato'), 'bohol: boulder carved away');
   await walkUntil(() => !!window.__silip.missions.getState().missions.find((m) => m.id === 'kweba')?.objectives.find((o) => o.id === 't3')?.done, 8000);
   check(await objDone('kweba', 't3'), `bohol: reached the cave tarsier (${JSON.stringify(await pos())})`);
+  // New: the stone church across the creek (Zoom 3× log bridge), Tarsi's relatives, the new challenges.
+  const room = () => S(() => { const ui = window.__silip.photoUI.getState(); window.__silip.photoUI.setState({ film: Math.max(ui.film, 8), slots: ui.slots.slice(-2), selected: null, mode: 'idle' }); });
+  await room();
+  const T = await S(() => { const lv = window.__silip.currentLevel(); const o = lv.missions.find((m) => m.id === 'simbahan').objectives; return { zone: o.find((x) => x.id === 'troso').zone.pos, abot: o.find((x) => x.id === 'abot').zone.pos }; });
+  await lens('zoom', 3);
+  await tpG(100 - 1.8 - 6, 3, -Math.PI / 2, -0.08);
+  await snap();
+  await tpG(T.zone[0] - 23.6, T.zone[2], -Math.PI / 2, -0.08);
+  await selectByTag('mahogany_log');
+  await place();
+  await sleep(600);
+  check(await objDone('simbahan', 'troso'), 'bohol: the 3× mahogany log bridges the creek');
+  await shot('bohol-log-bridge');
+  await S(() => (window.__silip.playerState.pitch = 0));
+  await S((x) => (window.__churchX = x), T.abot[0] - 4);
+  await walkUntil(() => window.__silip.playerState.position.x > window.__churchX, 12000);
+  p = await pos();
+  check(await objDone('simbahan', 'abot'), `bohol: walked over the log to the stone church (${JSON.stringify(p)})`);
+  await lens('standard');
+  await tpG(T.abot[0], T.abot[2], -Math.PI / 2, 0.22);
+  await snap();
+  check(await objDone('simbahan', 'kuha'), 'bohol: photographed the stone church (side done)');
+  await room();
+  for (const [x, z, yaw] of [[-72, -28.6, 0], [58, 26.4, 0], [146, 7.4, 0]]) {
+    await tpG(x + 0.3, z, yaw, -0.05);
+    await snap();
+  }
+  check(await objDone('kamaganak', 'tatlo'), "bohol: found Tarsi's three relatives (side done)");
+  await room();
+  await tpG(80, -6, -Math.PI / 2, 0.05);
+  await snap();
+  check(await objDone('paruparo', 'p'), 'bohol: Paru-paro challenge (butterfly garden)');
+  await tpG(-24, 60, 0, -0.15);
+  await snap();
+  check(await objDone('loboc', 'l'), 'bohol: Kainan sa Ilog challenge (floating restaurant)');
+  await tpG(28, 14, -Math.PI / 2, 0.1);
+  await snap();
+  check(await objDone('mahogany', 'm'), 'bohol: Lagusan ng Mahogany challenge');
   await finish('bohol', [3, 30.9, -93]);
 }
 

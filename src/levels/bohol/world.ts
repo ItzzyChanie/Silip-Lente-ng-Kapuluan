@@ -14,7 +14,9 @@ import { buildBabyTarsier, buildRangerHut, buildTable, buildToyBridge } from '@/
 import { buildAcacia, buildMango, buildNarra, buildBanana, buildBoulder, buildBambooGrove, buildFlowerShrub } from '@/models/flora';
 import { buildMarketStall } from '@/models/streetProps';
 import { buildBahayKubo } from '@/models/houses';
-import { BIG_HILL, BOARDWALK, CROSSING, DECK_Y, HILLS, HILL_FOOT_Y, HILL_GAP, HILL_STAIRS, HILL_STEPS, hH, hillStepZ } from './terrain';
+import { ALL_HILLS, BIG_HILL, BOARDWALK, CHURCH, CREEK, CROSSING, DECK_Y, GARDEN, HILL_FOOT_Y, HILL_GAP, HILL_STAIRS, HILL_STEPS, LOG_TABLE, MAHOGANY, WATER_Y, hH, hillStepZ } from './terrain';
+import { buildChurch } from '@/models/church';
+import { buildKalachuchi } from '@/models/flora';
 
 const FIXED = { flags: { anchored: true } };
 type V3 = [number, number, number];
@@ -138,13 +140,91 @@ function countryside(L: LevelBuilder, r: () => number) {
   for (let i = 0; i < 16; i++) {
     const x = -150 + r() * 300;
     const z = -150 + r() * 300;
-    if (HILLS.some(([hx, hz, hr]) => Math.hypot(x - hx, z - hz) < hr + 3) || Math.hypot(x - BIG_HILL.x, z - BIG_HILL.z) < BIG_HILL.r + 4 || (x > -70 && x < -50) || Math.abs(z - 44) < 14 || Math.abs(x - CROSSING.x) < 16) continue;
+    if (ALL_HILLS.some(([hx, hz, hr]) => Math.hypot(x - hx, z - hz) < hr + 3) || (z > MAHOGANY.z - 10 && z < MAHOGANY.z + 10 && x > 18) || x > CREEK.x - 6 || Math.hypot(x - BIG_HILL.x, z - BIG_HILL.z) < BIG_HILL.r + 4 || (x > -70 && x < -50) || Math.abs(z - 44) < 14 || Math.abs(x - CROSSING.x) < 16) continue;
     L.spawn('tree', (b) => buildAcacia(b, i + 9, 0.8), { pos: on(x, z) }, { group: 'flora', tags: ['tree'] });
   }
   for (const [x, z] of [[30, 70], [-4, 60], [36, -30]] as const) L.spawn('shrub', (b) => buildFlowerShrub(b, 'bougainvillea', Math.abs(x), 1.1), { pos: on(x, z) }, { group: 'flora', tags: ['flowers'] });
   for (const [x, z] of [[10, 80], [-20, 20], [30, -40]] as const) L.spawn('boulder', (b) => buildBoulder(b, 1.2, Math.abs(x + z), true), { pos: on(x, z) }, { group: 'flora' });
   // Hill name posts (every Chocolate Hill is photographable as 'chocolate_hill').
-  HILLS.forEach(([x, z, rr, h]) => L.spawn('hill-marker', (b) => b.add(S.cone(rr * 0.12, h * 0.05, 6), { color: 0x8a6a3a, collide: false }, { pos: [0, 0, 0] }), { pos: [x, hH(x, z) - 0.3, z] }, { ...FIXED, group: 'hills', tags: ['chocolate_hill'] }));
+  ALL_HILLS.forEach(([x, z, rr, h]) => L.spawn('hill-marker', (b) => b.add(S.cone(rr * 0.12, h * 0.05, 6), { color: 0x8a6a3a, collide: false }, { pos: [0, 0, 0] }), { pos: [x, hH(x, z) - 0.3, z] }, { ...FIXED, group: 'hills', tags: ['chocolate_hill'] }));
+}
+
+/** A tall, straight mahogany: a clean grey-brown trunk and a high dark crown (they meet over the road). */
+function mahogany(b: B, seed: number) {
+  const h = 11 + (seed % 3);
+  b.cyl(0.38, h, { color: 0x6a5446, bevel: 0.08, radial: 10 }, { pos: [0, h / 2, 0] });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + seed;
+    b.add(S.blob(2.4, 1, 0.15, seed + i), { color: [0x2f5a28, 0x3a6a30, 0x2a5024][i % 3], collide: false, sway: 0.1 }, { pos: [Math.sin(a) * 2.2, h + 0.4, Math.cos(a) * 2.2], scale: [1.3, 0.6, 1.3] });
+  }
+}
+
+/** The east: the mahogany tree tunnel, the butterfly garden with the log sample, the creek and the stone church. */
+function east(L: LevelBuilder, r: () => number) {
+  for (let x = MAHOGANY.x0 + 4; x < MAHOGANY.x1 - 2; x += 5) for (const s of [-1, 1]) L.spawn('mahogany', (b) => mahogany(b, Math.round(x * 7 + s)), { pos: on(x, MAHOGANY.z + s * 4.2) }, { ...FIXED, group: 'mahogany', tags: ['mahogany', 'tree'] });
+  // The butterfly garden: a netted frame, flowering shrubs, a sign post.
+  L.spawn('garden-frame', (b) => {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      b.box(0.14, 3.2, 0.14, { color: 0x3a6a3a, r: 0.02 }, { pos: [Math.sin(a) * 8, 1.6, Math.cos(a) * 8] });
+      const a2 = ((i + 1) / 8) * Math.PI * 2;
+      const mx = (Math.sin(a) + Math.sin(a2)) * 4;
+      const mz = (Math.cos(a) + Math.cos(a2)) * 4;
+      b.box(0.06, 0.06, 6.2, { color: 0x3a6a3a, r: 0, collide: false }, { pos: [mx, 3.2, mz], rot: [0, Math.atan2(Math.sin(a2) - Math.sin(a), Math.cos(a2) - Math.cos(a)), 0] });
+    }
+  }, { pos: on(GARDEN.x, GARDEN.z) }, { ...FIXED, tags: ['butterfly_garden'] });
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.3;
+    const d = 2 + (i % 3) * 1.8;
+    L.spawn('garden-shrub', (b) => (i % 3 === 2 ? buildKalachuchi(b, i + 3) : buildFlowerShrub(b, i % 2 ? 'gumamela' : 'bougainvillea', i + 7, 1.1)), { pos: on(GARDEN.x + Math.sin(a) * d, GARDEN.z + Math.cos(a) * d) }, { group: 'garden', tags: ['flowers', 'butterfly_garden'] });
+  }
+  // The mahogany log sample on its little rack (photograph it at 3× with the Zoom lens).
+  L.spawn('log-sample', (b) => {
+    // Flat-topped half log (placed at 3× its top lands just above the ground: a 10.8 m log bridge).
+    const L2 = LOG_TABLE.len / 2;
+    b.box(LOG_TABLE.len, 0.32, 0.55, { color: 0x8a5a3a, r: 0.12 }, { pos: [0, 0.95, 0] });
+    for (const x of [-L2 - 0.005, L2 + 0.005]) b.box(0.02, 0.26, 0.48, { color: 0xc89a6a, r: 0.01, collide: false }, { pos: [x, 0.95, 0] }); // cut ends, flush
+    for (const x of [-L2 + 0.4, L2 - 0.4]) b.box(0.14, 0.79, 0.5, { color: 0x5a3e28, r: 0.02 }, { pos: [x, 0.395, 0] });
+  }, { pos: [LOG_TABLE.x, 1.0, LOG_TABLE.z] }, { tags: ['mahogany_log', 'log'] });
+  // The weir at the creek's mouth (no way round between the river and the creek).
+  L.spawn('weir', (b) => {
+    b.box(1.6, 8, 18, { color: 0x9a9488, pattern: Pattern.brick, r: 0.06 }, { pos: [0, -1.4, 0] });
+  }, { pos: [CREEK.x, 0, CREEK.z0 + 8] }, { ...FIXED, tags: ['weir'] });
+  // Broken posts where the creek's old log bridge was.
+  for (const s of [-1, 1]) L.spawn('creek-posts', (b) => { for (const z of [-0.8, 0.8]) b.box(0.18, 0.9, 0.18, { color: 0x5a3e28, r: 0.02 }, { pos: [0, 0.45, z] }); }, { pos: on(CREEK.x + s * 4.2, MAHOGANY.z) }, { group: 'props' });
+  // The stone church (Baclayon-style) in its yard, coral-stone wall and old trees.
+  L.spawn('church', (b) => buildChurch(b), { pos: on(CHURCH.x, CHURCH.z), rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['baclayon_church', 'church', 'simbahan'] });
+  L.spawn('church-wall', (b) => {
+    for (const [x0, z0, x1, z1] of [[128, -4, 154, -4], [128, 32, 154, 32]] as const) b.box(x1 - x0, 1.2, 0.6, { color: 0xd8c8a0, pattern: Pattern.brick, r: 0.06 }, { pos: [(x0 + x1) / 2, 1.6, (z0 + z1) / 2] });
+  }, {}, { ...FIXED, tags: ['wall'] });
+  for (const [x, z] of [[132, 28], [150, 28], [132, 0]] as const) L.spawn('tree', (b) => buildMango(b, Math.abs(x + z)), { pos: on(x, z) }, { ...FIXED, group: 'churchyard', tags: ['tree'] });
+  void r;
+}
+
+/** The Loboc floating restaurant raft, moored on the river. */
+function lobocRaft(L: LevelBuilder) {
+  L.spawn('floating-restaurant', (b) => {
+    b.box(12, 0.5, 5, { color: 0x6a5a4a, r: 0.06 }, { pos: [0, 0.25, 0] });
+    for (const s of [-1, 1]) b.cyl(0.5, 12, { color: 0x3a6a8a, bevel: 0.06, radial: 10 }, { pos: [0, -0.1, s * 2.1], rot: [0, 0, Math.PI / 2] });
+    b.box(11.6, 0.1, 4.6, { color: PAL.narra, pattern: Pattern.planks, r: 0.02 }, { pos: [0, 0.55, 0] });
+    for (const [x, z] of [[-5.6, -2.2], [5.6, -2.2], [-5.6, 2.2], [5.6, 2.2], [0, -2.2], [0, 2.2]] as const) b.cyl(0.09, 2.4, { color: PAL.bamboo, bevel: 0.02, radial: 6 }, { pos: [x, 1.8, z] });
+    b.add(S.hipRoof(12.6, 5.4, 1.4), { color: PAL.thatch, pattern: Pattern.thatch }, { pos: [0, 3, 0] });
+    for (let i = 0; i < 4; i++) {
+      b.box(1.2, 0.08, 0.8, { color: 0xf4ead2, r: 0.02 }, { pos: [-4 + i * 2.6, 1.3, -0.8] });
+      b.box(0.1, 0.7, 0.1, { color: PAL.narraDark, r: 0.01 }, { pos: [-4 + i * 2.6, 0.95, -0.8] });
+    }
+  }, { pos: [-24, WATER_Y, 43.5] }, { ...FIXED, tags: ['floating_restaurant', 'floats', 'loboc'] });
+}
+
+/** Tarsi's three hidden relatives (a side mission): baby tarsiers in tree forks around the map. */
+function relatives(L: LevelBuilder) {
+  for (const [x, z] of [[-72, -32], [58, MAHOGANY.z + 9], [146, 4]] as const)
+    L.spawn('relative-tree', (b) => {
+      b.cyl(0.32, 3.2, { color: 0x5a3e28, bevel: 0.05, radial: 9 }, { pos: [0, 1.6, 0] });
+      b.add(S.blob(2, 1, 0.2, Math.abs(x)), { color: 0x3a7a3a, sway: 0.3, collide: false }, { pos: [0, 4.4, 0] });
+      b.box(1.2, 0.18, 0.28, { color: 0x5a3e28, r: 0.04 }, { pos: [0, 1.7, 0.28] });
+      b.at({ pos: [0.25, 1.8, 0.33] }, () => buildBabyTarsier(b));
+    }, { pos: on(x, z) }, { ...FIXED, tags: ['tarsier_relative', 'tarsier'] });
 }
 
 export function buildBohol() {
@@ -155,6 +235,9 @@ export function buildBohol() {
   bigHill(L);
   cave(L);
   countryside(L, r);
+  east(L, r);
+  lobocRaft(L);
+  relatives(L);
   return L.pieces;
 }
 

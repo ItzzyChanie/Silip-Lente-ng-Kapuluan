@@ -71,7 +71,9 @@ export function MapCapture({ level }: { level: LevelDef }) {
       cam.lookAt(pl.pos[0], pl.pos[1] * 0.55, pl.pos[2]);
       cam.layers.set(0);
       cam.layers.enable(LAYER_MAP); // water
+      world.showAll(true);
       out[id] = shoot(cam, 320, 200);
+      world.showAll(false);
     }
     useMap.setState({ thumbs: out });
   };
@@ -96,7 +98,9 @@ export function MapCapture({ level }: { level: LevelDef }) {
       if (o.userData.noMap && o.visible) hidden.push(o);
     });
     hidden.forEach((o) => (o.visible = false));
+    world.showAll(true);
     const image = shoot(cam, pw, ph);
+    world.showAll(false);
     hidden.forEach((o) => (o.visible = true));
     scene.fog = fog;
     useMap.setState({ image, bounds: [x0, z0, x1, z1] });

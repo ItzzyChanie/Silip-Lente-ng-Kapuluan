@@ -38,6 +38,7 @@ import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
 import { CaveDrips, ZoneTriggers } from '@/game/ZoneTriggers';
 import { Footprints, Sailboats, Surf } from '@/game/BeachLife';
+import { CityLife } from '@/game/CityLife';
 import { NunoSystem } from '@/game/Nuno';
 import { Vehicle } from '@/game/Vehicle';
 import { HintSystem } from '@/game/HintSystem';
@@ -75,6 +76,8 @@ function Ticker() {
     globalUniforms.uTime.value += Math.min(dt, 0.1);
     tickPerf(dt);
     world.updateOutlineLod(playerState.position.x, playerState.position.z, GRAPHICS[useSettings.getState().graphics].outlineDistance);
+    const fog = scene.fog as THREE.Fog | null;
+    world.updateDrawCull(playerState.position.x, playerState.position.z, fog ? fog.far + 8 : Infinity);
     // info.autoReset is off: read last frame's totals (all passes), then reset.
     perf.drawCalls = gl.info.render.calls;
     perf.triangles = gl.info.render.triangles;
@@ -203,6 +206,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             {level.sailboats && <Sailboats level={level} />}
             {level.surf && <Surf level={level} />}
             {level.footprints && <Footprints level={level} />}
+            {(level.trains || level.vistas || level.signalHeads || level.stations) && <CityLife level={level} />}
             <NunoSystem level={level} />
             <DialogueController />
             <HintSystem level={level} />

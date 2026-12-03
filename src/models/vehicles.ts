@@ -52,18 +52,23 @@ export function buildHorseLeg(b: ModelBuilder, coat: number = 0x8a5a3b) {
   b.box(0.18, 0.12, 0.2, { color: PAL.ink, r: 0.04 }, { pos: [0, -0.95, 0.02] });
 }
 
-/** Philippine tricycle: motorcycle + covered sidecar. */
-export function buildTricycle(b: ModelBuilder, body: number = PAL.jeepBlue) {
-  // Motorcycle.
+/** A small motorcycle (front +Z, ~1.9 m), the base of the tricycle too. */
+export function buildMotorcycle(b: ModelBuilder, tank: number = PAL.jeepRed) {
   for (const z of [-0.6, 0.65]) {
     b.add(S.roundedCylinder(0.3, 0.12, 0.05, 14), { color: PAL.tire }, { pos: [0, 0.3, z], rot: [0, 0, Math.PI / 2] });
     b.add(S.roundedCylinder(0.13, 0.14, 0.03, 10), { color: PAL.chrome }, { pos: [0, 0.3, z], rot: [0, 0, Math.PI / 2] });
   }
-  b.box(0.26, 0.35, 1.0, { color: PAL.jeepRed, r: 0.1 }, { pos: [0, 0.65, 0.0] });
+  b.box(0.26, 0.35, 1.0, { color: tank, r: 0.1 }, { pos: [0, 0.65, 0.0] });
   b.box(0.3, 0.12, 0.6, { color: PAL.tire, r: 0.05 }, { pos: [0, 0.88, -0.15] });
   b.box(0.08, 0.6, 0.08, { color: PAL.chrome, r: 0.02 }, { pos: [0, 0.9, 0.62], rot: [-0.3, 0, 0] });
   b.box(0.7, 0.05, 0.05, { color: PAL.chrome, r: 0.02 }, { pos: [0, 1.18, 0.55] });
   b.add(S.roundedCylinder(0.08, 0.06, 0.02, 10), { color: PAL.glowWarm, mat: 'glow', jitter: 0, collide: false }, { pos: [0, 0.9, 0.78], rot: [Math.PI / 2, 0, 0] });
+  b.box(0.22, 0.08, 0.06, { color: 0xff3b30, mat: 'glow', r: 0.02, jitter: 0, collide: false }, { pos: [0, 0.78, -0.72] });
+}
+
+/** Philippine tricycle: motorcycle + covered sidecar. */
+export function buildTricycle(b: ModelBuilder, body: number = PAL.jeepBlue) {
+  buildMotorcycle(b);
   // Sidecar (to the right).
   b.at({ pos: [0.95, 0, 0] }, () => {
     b.add(S.roundedCylinder(0.26, 0.12, 0.05, 14), { color: PAL.tire }, { pos: [0.45, 0.26, 0], rot: [0, 0, Math.PI / 2] });

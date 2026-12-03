@@ -25,6 +25,7 @@ export const VIGAN_NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Manong Ramon', line: 'Magandang araw!' },
     talk: [
       { id: 'done', done: ['palabas'], line: 'Ang ganda ng kuha mo! Ipapakita ko sa mga turista.', marker: null },
+      { id: 'remind', done: ['palabas:kausap'], notDone: ['palabas'], line: 'Hintayin mo ang gabi (o gamitin ang Orasan ni Lola), tapos kunan ang palabas ng fountain!', marker: null },
       { id: 'ask', line: 'Pagsapit ng gabi, may palabas ng tubig at ilaw ang fountain. Kunan mo kaya? Kung naiinip ka, nandiyan ang Orasan ni Lola: pindutin ang E para lumipas ang oras.', track: 'palabas' },
     ],
   },
@@ -40,6 +41,9 @@ export const VIGAN_NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Manang Loleng', line: 'Halika, tingnan mo ang habi ko!' },
     talk: [
       { id: 'done', done: ['abel'], line: 'Salamat, iho! Maganda ang mga litrato para sa brochure ko.', marker: null },
+      { id: 'tawid', done: ['abel:tawid'], notDone: ['abel'], line: 'Nakatawid ka sa kanal! Kunan mo ang taniman ng tabako, at ang habihan kung wala pa.', marker: null },
+      { id: 'habi', done: ['abel:habi'], notDone: ['abel:tawid'], line: 'Ang ganda ng kuha sa habihan! Ngayon, tumawid ka sa kanal papunta sa tabakuhan.', marker: null },
+      { id: 'remind', done: ['abel:kausap'], notDone: ['abel'], line: 'Kailangan ko ang litrato ng habihan at ng taniman ng tabako sa kabila ng kanal.', marker: null },
       { id: 'ask', line: 'Gumagawa ako ng brochure: kailangan ko ng litrato ng habihan at ng taniman ng tabako. Pero inanod ang tulay na kawayan sa kanal! May kaparehong tulay sa tuyong kanal malapit sa mga bahay-bukid.', track: 'abel' },
     ],
   },
@@ -115,6 +119,8 @@ export const VIGAN_NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Mang Pedring', line: 'Magandang araw!', dialogue: 'pedring' },
     talk: [
       { id: 'done', done: ['burnay'], line: 'Salamat sa litrato! Ipapakita ko sa mga apo ko.', marker: null },
+      { id: 'show', done: ['burnay:pugon'], notDone: ['burnay'], line: 'Nakunan mo ang pugon? Hawakan ang litrato (1–5) at ipakita sa akin!', marker: '?' },
+      { id: 'remind', done: ['burnay:kausap'], notDone: ['burnay'], line: 'Ang pugon ng burnay ay nasa likod ng pagburnayan. Kunan mo at ipakita sa akin!', marker: null },
       { id: 'start', dialogue: 'pedring', track: 'burnay', marker: '!' },
     ],
   },

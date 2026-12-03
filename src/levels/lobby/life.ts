@@ -35,7 +35,7 @@ export const LOBBY_TRAFFIC: TrafficDef[] = [
   // Jeepneys circling the plaza block (main road + the loop behind the terminal).
   { route: [[-56, 46], [56, 46], [56, 61.3], [-56, 61.3]], vehicles: ['jeepney', 'jeepney', 'jeepney'], speed: 5.5, lane: 1.0 },
   // Tricycles through the barangay down to the coast and back.
-  { route: [[-25, 61.3], [-25, 102], [30, 104], [30, 61.3]], vehicles: ['tricycle', 'tricycle', 'pedicab'], speed: 4.2, lane: 1.0 },
+  { route: [[-25, 61.3], [-25, 102], [30, 104], [30, 61.3]], vehicles: ['tricycle', 'tricycle', 'pedicab'], speed: 4.2, lane: 1.0, corner: 2 },
   // A car and a tricycle on the long main road (east ↔ west).
   { route: [[-140, 46], [136, 46], [136, 46.1], [-140, 46.1]], vehicles: ['car', 'tricycle'], speed: 7, lane: 2.2 },
 ];

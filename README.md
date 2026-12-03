@@ -86,6 +86,14 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 - **Double Exposure**: place one photo (it becomes the "1st exposure"), then pick a second photo and place
   it: both appear together in a single placement.
 
+### Getting around Manila (the finale, the biggest map)
+- **The jeep** (Mang Kanor, at the terminal by Jones Bridge): the Jeepney Rush crosses the city, stopping at red
+  lights. You can take and place photos from your seat.
+- **The train (LRT)**: climb the stairs or escalator of a station on Taft Avenue and press **E** on the platform
+  to ride to the next station (Sentral ↔ Pamantasan; Hidalgo once its broken track is restored).
+- **Rooftops**: the mall's rooftop parking (stair on its north wall) and City Hall's clock-tower lookout.
+- **Manila Bay sunset**: only in the afternoon. Lola's Orasan on the baywalk brings the afternoon back.
+
 ### Plaza Silip buildings
 - **Sari-sari Store** (Aling Nena): Film Rolls and cosmetics — try them on in the 3D preview first.
 - **Photo Studio** (Kuya Jun): change your look and wear what you own (drag the preview to spin it).
@@ -108,8 +116,10 @@ src/
                         undo history, safety push-out, thumbnails, posters, lenses, first-person viewmodel
   audio/                procedural sound effects (Web Audio)
   terrain/              heightmap terrain, ground-detail scatter, scenery layers, invisible bounds
-  life/                 animals, traffic, photo subjects (things that tag photos)
+  life/                 animals, traffic (lanes, traffic lights), photo subjects (things that tag photos)
   levels/lobby/         Plaza Silip (terrain.ts, town.ts, life.ts, index.ts): one folder per rebuilt level
+  levels/manila/        the finale city: terrain.ts (roads, river, bridge), layout.ts, city.ts (blocks,
+                        streets, signals), landmarks.ts, world.ts (core builds, gaps), ride.ts (jeep route)
   levels/               level layouts: Plaza Silip hub, practice plaza and the 8 worlds
                         (Intramuros, Banaue, Chocolate Hills, Vigan, Mayon, Underground River,
                         Boracay, Manila)

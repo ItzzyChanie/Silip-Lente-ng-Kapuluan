@@ -551,8 +551,8 @@ export async function manila() {
   await walkUntil(() => window.__silip.playerState.position.x > -44, 12000);
   let p = await pos();
   check(p.x > -46 && p.y > -2.6, `manila: walked the Esplanade past the restored section (${JSON.stringify(p)})`);
-  await tp([-16, -2.1, 23], -Math.PI / 2, 0);
-  await walkUntil(() => window.__silip.playerState.position.y > -0.2 && window.__silip.playerState.position.x > -6, 8000);
+  await tp([-19, -2.1, 53], -Math.PI / 2, 0);
+  await walkUntil(() => window.__silip.playerState.position.y > -0.2 && window.__silip.playerState.position.x > -11.5, 8000);
   p = await pos();
   check(p.y > -0.2, `manila: climbed the Esplanade stairs up to the street (${JSON.stringify(p)})`);
   // Jones Bridge's postcard at the terminal, then Mang Kanor's jeep.
@@ -562,11 +562,11 @@ export async function manila() {
   await sleep(900);
   check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'manila: picked up the postcard of Jones Bridge');
   await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
-  await tp([0, 0.3, 49], 0, 0);
+  await tp([0.5, 0.3, 78], 0, 0);
   await tap('KeyE');
   await sleep(1500);
   check(await objDone('main', 'board'), "manila: boarded Mang Kanor's jeepney");
-  await waitFor(() => window.__silip.playerState.position.z < 14.5, null, 20000);
+  await waitFor(() => window.__silip.playerState.position.z < 33, null, 20000);
   await sleep(1500);
   await look(0, -0.2);
   await selectByTag('jones_bridge');
@@ -574,21 +574,22 @@ export async function manila() {
   await sleep(1000);
   check((await objDone('main', 'bridge')) && (await flagOn('gap:jones')), 'manila: placed the Jones Bridge postcard from the jeep (gap 2, snap) and the jeep rolls on');
   await shot('manila-bridge');
-  await waitFor(() => window.__silip.playerState.position.z < -70, null, 30000);
-  await sleep(1500);
-  await look(0, 1.25); // nothing but sky
+  // The rush: along the river, down Luneta, along Kalaw, then north on Taft to the stalled traffic.
+  await waitFor(() => { const q = window.__silip.playerState.position; return q.x > 45 && q.z > -197 && q.z < -150; }, null, 180000);
+  await sleep(2500);
+  await look(Math.PI, 1.25); // nothing but sky (the jeep faces north)
   await snap();
-  await look(0, 0);
+  await look(Math.PI, 0);
   await selectLast();
   await place();
   await sleep(1000);
   check(await objDone('main', 'clear'), 'manila: a sky photo carved the barricade away');
-  await waitFor(() => window.__silip.levelFlags.getState().flags.includes('ride_done'), null, 40000);
+  await waitFor(() => window.__silip.levelFlags.getState().flags.includes('ride_done'), null, 60000);
   await sleep(800);
   check(await objDone('main', 'arrive'), `manila: arrived at Plaza Liwanag (${JSON.stringify(await pos())})`);
   // Side: the light-rail segment.
   pp = await poster('mnl-lrt');
-  await tp([pp[0] - 1.6, pp[1] - 1.75 + 0.3, pp[2]], -Math.PI / 2, -0.05);
+  await tp([pp[0] + 1.6, pp[1] - 1.75 + 0.3, pp[2]], Math.PI / 2, -0.05);
   await tap('KeyE');
   await sleep(900);
   check((await S(() => window.__silip.photoUI.getState().mode)) === 'hold', 'manila: picked up the light-rail photo');

@@ -22,6 +22,10 @@ export const Pattern = {
   tiles: 6,
   grass: 7,
   stripes: 8,
+  /** City windows (glowing at night): office curtain wall, apartments, old shophouses. */
+  windows: 9,
+  flats: 10,
+  shophouse: 11,
 } as const;
 export type PatternId = (typeof Pattern)[keyof typeof Pattern];
 

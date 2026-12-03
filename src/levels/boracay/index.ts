@@ -129,7 +129,9 @@ const NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Lolo Ben', line: 'O, apo!' },
     talk: [
       { id: 'all-done', done: ['paraw', 'takipsilim'], line: 'Ang paraw sa takipsilim... parang noong kabataan ko. Salamat, apo.', marker: null },
+      { id: 'sunset-show', done: ['takipsilim:kuha'], notDone: ['takipsilim'], line: 'Nakunan mo ang paraw sa takipsilim? Patingin, apo! (Hawakan ang litrato.)', marker: '?' },
       { id: 'sunset', done: ['paraw'], notDone: ['takipsilim'], line: 'Ang ganda! Pero ang pinakamaganda, apo, ang paraw na naglalayag habang lumulubog ang araw. Kunan mo kapag hapon na!', track: 'takipsilim', marker: '!' },
+      { id: 'paraw-show', done: ['paraw:kuha'], notDone: ['paraw'], line: 'Nakunan mo ang paraw ko? Patingin, apo! (Hawakan ang litrato.)', marker: '?' },
       { id: 'ask', line: 'Malabo na ang mata ko, apo. Puwede mo bang kunan ang mga paraw ko sa dalampasigan at ipakita sa akin?', track: 'paraw' },
     ],
   },

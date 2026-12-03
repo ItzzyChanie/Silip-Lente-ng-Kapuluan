@@ -105,6 +105,16 @@ export interface LevelDef {
   footprints?: import('@/terrain/heightfield').GroundId[];
   /** Dripping water in caves: drops fall from the top of each box to its bottom, looping. */
   drips?: { min: [number, number, number]; max: [number, number, number]; count: number }[];
+  /** Light-rail trains shuttling between stations on a viaduct (photo subjects). */
+  trains?: import('@/game/CityLife').TrainDef[];
+  /** Signal lamp heads at the junctions (animated by CityLife). */
+  signalHeads?: import('@/game/CityLife').SignalHeadDef[];
+  /** Light-rail stations to board at (fast travel). */
+  stations?: import('@/game/CityLife').StationDef[];
+  /** Junctions with traffic lights (signal heads drawn by CityLife; traffic with `signals` obeys them). */
+  junctions?: import('@/life/signals').Junction[];
+  /** Far-away photo subjects (the sunset over the bay), counted from a standing area / part of the day. */
+  vistas?: import('@/game/CityLife').VistaDef[];
   /** Night-only fountain light shows (photo subjects while running). */
   nightShows?: import('@/game/NightShows').NightShowDef[];
   /** Gaps (missing parts) restored with pre-made photos. */
@@ -189,4 +199,6 @@ export interface RideDef {
   blockers?: string[];
   /** After the ride the vehicle returns to the start and can be boarded again (a tour). */
   repeat?: boolean;
+  /** City driving: wait at red lights (LevelDef.junctions) and queue behind traffic going the same way. */
+  cityDriving?: boolean;
 }

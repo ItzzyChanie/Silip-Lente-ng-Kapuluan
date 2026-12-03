@@ -19,6 +19,8 @@ export const globalUniforms = {
   uWind: { value: 1 },
   uRimColor: { value: new THREE.Color(0xfff1d6) },
   uRimStrength: { value: 0.22 },
+  /** 0 by day, ~0.5 at sunset, 1 at night: city windows light up. */
+  uNight: { value: 0 },
 };
 
 let gradient: THREE.DataTexture | null = null;
@@ -60,6 +62,7 @@ function patchToon(shader: THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.uWind = globalUniforms.uWind;
   shader.uniforms.uRimColor = globalUniforms.uRimColor;
   shader.uniforms.uRimStrength = globalUniforms.uRimStrength;
+  shader.uniforms.uNight = globalUniforms.uNight;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
     .replace(
@@ -76,6 +79,7 @@ vPattern = pattern;`,
       `#include <common>
 uniform vec3 uRimColor;
 uniform float uRimStrength;
+uniform float uNight;
 varying vec3 vWorldPos;
 varying vec3 vWorldNrm;
 varying float vPattern;
@@ -92,6 +96,11 @@ diffuseColor.rgb *= patternFactor(vPattern, vWorldPos, normalize(vWorldNrm));`,
   float rim = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
   rim = smoothstep(0.62, 0.78, rim);
   outgoingLight += uRimColor * rim * uRimStrength * (0.4 + diffuseColor.rgb);
+  if (vPattern > 8.5 && vPattern < 11.5) {
+    vec3 wn = normalize(vWorldNrm);
+    float wl = pWindowLight(vPattern, vWorldPos, wn, uNight);
+    outgoingLight = mix(outgoingLight, pWindowColor(vPattern, vWorldPos, wn) * 1.9, wl);
+  }
 }
 #include <opaque_fragment>`,
     );

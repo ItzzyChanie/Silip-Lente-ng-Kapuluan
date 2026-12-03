@@ -140,6 +140,7 @@ const NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Lola Iska', line: 'Apo, ligtas ka!' },
     talk: [
       { id: 'album-done', done: ['album'], line: 'Ang Mayon sa likod ng Cagsawa, sa takipsilim... ganyan din noong araw ng kasal namin. Salamat, apo.', marker: null, reward: { piso: 40 } },
+      { id: 'album-show', done: ['album:kuha'], notDone: ['album'], line: 'Nakuha mo na, apo? Hawakan ang litrato (1–5) at ipakita sa akin!', marker: '?' },
       { id: 'album', done: ['main:lola'], notDone: ['album'], line: 'Apo, isa pa sana para sa album ko: ang Mayon sa likod mismo ng kampanaryo ng Cagsawa, habang lumulubog ang araw. May Orasan ako sa Cagsawa kung gabi na.', track: 'album', marker: '!' },
     ],
   },
@@ -173,6 +174,7 @@ const NPCS: NpcDef[] = [
       { id: 'done', done: ['hayop'], line: 'Ligtas na ang kalabaw at mga kambing ko sa kural. Dios mabalos, iho!', marker: null },
       { id: 'arrived', done: ['hayop:dala'], notDone: ['hayop:ligtas'], line: 'Nandito na sila! Ipapasok ko na sa kural. Maraming salamat!', setFlag: 'hayop_ligtas', marker: '!' },
       { id: 'idea', done: ['main:tulay'], notDone: ['hayop:tulay'], line: 'Naibalik mo ang tulay sa main road! Kung makukunan mo iyon mula sa dulo nito at ilagay dito sa tawiran ko... magkasinlapad lang ang lahar dito!', track: 'hayop', marker: '!' },
+      { id: 'dodong', done: ['hayop:tulay'], notDone: ['hayop:dala'], line: 'May tulay na sa tawiran! Sabihan mo si Dodong sa pastulan na dalhin na ang mga hayop.', marker: null },
       { id: 'ask', notDone: ['main:tulay'], line: 'Naiwan ang kalabaw at mga kambing ko sa pastulan sa kabila ng lahar. Wala nang tulay dito... Kapag naibalik mo ang tulay sa main road, balikan mo ako.', track: 'hayop', marker: '!' },
     ],
   },
@@ -187,6 +189,7 @@ const NPCS: NpcDef[] = [
     chatter: ['Ayaw tumawid ng kalabaw sa putik...', 'Kailangan namin ng tulay!'],
     interact: { prompt: 'Kausapin si Dodong', line: 'Kuya!' },
     talk: [
+      { id: 'safe', done: ['hayop'], line: 'Nasa kural na sila, ligtas na! Salamat, Kuya!', marker: null },
       { id: 'done', done: ['hayop:dala'], line: 'Tumatawid na sila! Sundan natin!', marker: null },
       { id: 'go', done: ['hayop:tulay'], line: 'May tulay na! Sige, dadalhin ko na ang kalabaw at mga kambing sa kabila. Hoy, tara na!', setFlag: 'hayop_tawid', marker: '!' },
       { id: 'ask', line: 'Kuya, hindi makatawid ang mga hayop. Wala nang tulay sa lahar!', track: 'hayop' },

@@ -6,6 +6,8 @@
  * photo), checked with physics raycasts, then carries on.
  */
 import { useEffect, useMemo, useRef } from 'react';
+import { mustWait } from '@/life/signals';
+import { trafficLive } from '@/life/Traffic';
 import { useFrame } from '@react-three/fiber';
 import { useRapier } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -135,6 +137,23 @@ function VehicleInner({ def }: { def: RideDef }) {
     });
   }, [def, path]);
 
+  /** City driving: wait at red lights and behind traffic. */
+  const mustYield = (pth: typeof path, d: number) => {
+    pth.at(d, _p, _d);
+    const dl = Math.hypot(_d.x, _d.z) || 1;
+    const dx = _d.x / dl, dz = _d.z / dl;
+    if (mustWait(_p.x, _p.z, dx, dz, 6.6)) return true;
+    for (const v of trafficLive) {
+      const ox = v.pos.x - _p.x, oz = v.pos.z - _p.z;
+      const al = ox * dx + oz * dz;
+      if (al < 0.5 || al > 3.3 + v.len / 2 + 3) continue;
+      if (Math.abs(ox * dz - oz * dx) > 2) continue;
+      // Only cars going our way (oncoming ones are in the other lane anyway).
+      if (Math.sin(v.yaw) * dx + Math.cos(v.yaw) * dz > 0.3) return true;
+    }
+    return false;
+  };
+
   /** Is the stretch after a stop passable yet? */
   const wayOpen = (stop: RideStop) => {
     const from = stop.at + FRONT[def.model];
@@ -186,7 +205,7 @@ function VehicleInner({ def }: { def: RideDef }) {
             toast('reward', 'Tuloy ang biyahe!', 'Nabuksan mo ang daan.');
           }
         }
-      } else {
+      } else if (!(def.cityDriving && mustYield(path, s.d))) {
         s.d += def.speed * dt * timeScale.value;
       }
       if (s.d >= path.length) {

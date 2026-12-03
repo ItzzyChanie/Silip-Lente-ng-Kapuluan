@@ -285,8 +285,53 @@ biodiversity, people with routines, a big Filipino prop library and three layers
 - ✅ Regression: all 8 world playthroughs (152 checks) + photo, menu, missions, shop, lobby, swim, smoke,
   guide/how-to/boot checks pass; validator clean on all 9 levels; production build OK
 
-## World Enhancement Pass 2 (full enhancement prompt, one world at a time) 🔄
-Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ✅ → Boracay ✅ → Manila ⬜
+## World Enhancement Pass 2 (full enhancement prompt, one world at a time) ✅
+Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ✅ → Boracay ✅ → Manila ✅
+- ✅ **Manila (finale, the biggest map)** — a whole city along a **wide Pasig** (78 m quay to quay, bay to the
+  east edge). 186 buildings packed block by block with small gaps (Binondo shophouses, mid-rises, houses, and
+  23 office/condo towers up to ~92 m in the far blocks), a midground skyline ring and a far skyline; city
+  windows (Pattern.windows / flats / shophouse) light up at sunset and at night. A street grid of 15 roads
+  (Taft, Rizal Ave, Roxas Blvd, Kalaw, Escolta, Ongpin, Recto…) with lane lines, zebra crossings, stop lines,
+  curbs and medians; 18 signalized junctions with animated traffic lights (life/signals) that traffic **and the
+  jeep ride** obey; 7 traffic loops (jeepneys, buses, cars, taxis, tricycles, pedicabs) driving on lane-offset
+  routes with rounded corners. Not flat: the Esplanade below the street, **Jones Bridge** rebuilt Italian-style
+  (gently humped deck on three stone arches, balustrade "pillar fence", ornate three-globe lamps, statues at
+  the ends), the elevated **LRT-1** on Taft with three stations (platforms, canopy, ticket gates, stairs and an
+  escalator, hammerhead piers in the median), moving **trains**, and **fast travel** between Hidalgo, Sentral and
+  Pamantasan; the Kalaw flyover over Taft, footbridges over Taft and Roxas, the Luneta underpass, park mounds,
+  the raised monument plaza, the mall's rooftop parking and City Hall's clock-tower lookout.
+  Landmarks: Manila City Hall + clock tower, Luneta (Rizal Monument with sentries, giant flag, lagoon fountains,
+  gardens, pavilion, stage, playground), the baywalk with a sunset deck, the Museo ng Sining (gap 3), Museo ng
+  Antropolohiya, the enterable Museo ng Kalikasan with the Tree of Life under a glass dome, Araw Mall (original
+  name + sun logo), the Koreo Sentral post office, the Esplanade (Italian balustrade + lamps, murals, planters),
+  Binondo (arches, red lanterns over Ongpin, pagoda plaza, tangled wires), a Quiapo-style church plaza with
+  vendors, three universities (Pamantasan ng Lungsod, Pamantasang Normal, Teknolohikal na Kolehiyo). 64 shop
+  signs and 5 billboards (original names and fake ads), street-name plates, station boards. ~90 NPCs:
+  students, a field trip, office workers, guards, sentries, traffic enforcers, vendors (fishball, taho, balut,
+  sorbetes, sampaguita, hopia), joggers, families, tourists, barkers, performers, train riders; pigeons, maya,
+  egrets on the bridge piers, fish in the Pasig, cats, dogs. Ships at anchor on Manila Bay.
+  The **Jeepney Rush** now runs through the city: over Jones Bridge (gap 2 from the seat), along the river,
+  between Luneta and the museums, past the Pamantasan, north on Taft under the rail to the stalled traffic
+  (carve it away) beside City Hall, to Plaza Liwanag. New side missions **Ang Naiwang Field Trip** (all three
+  museums for Mika), **Padala sa Tren** (a photo of the post office to Ines at the Pamantasan, by train),
+  **Paglubog ng Araw sa Manila Bay** (vista subject, afternoon only; Lola's Orasan on the baywalk), **Nasaan si
+  Muning?** (the lost cat on the mall's rooftop parking), **Ang Watawat ni Lolo Pepe**; the LRT gap now opens the
+  train to Hidalgo. Challenges: Huli sa Tren, Orasan ng Lungsod, Mga Parol ng Binondo, Ang Puno ng Buhay,
+  Kolektor (8 piso), Matipid, Walang Tulong, Rush Hour. 16 collectibles. Welcome (14 landmark previews),
+  places/map/Gabay updated.
+- ✅ Shared: `LevelDef.trains / stations / signalHeads / junctions / vistas` (game/CityLife), traffic `lanes`,
+  `signals`, `corner`, fixed `y`; `RideDef.cityDriving` (the ride waits at red lights and behind traffic);
+  window-light patterns; Italian balustrade + lamp models; a **fog-distance draw cull** (pieces past the fog's far
+  edge are skipped — Manila 34 → 41 FPS on Medium; map capture and previews still draw everything); grouped
+  city props now spawn where they stand so the 64 m zone merge keeps them cullable.
+- ✅ Shared: Manila traffic adds **motorcycles** (models/vehicles buildMotorcycle, also the tricycle's base); water
+  hyacinth drifts along the Pasig's quays.
+- ✅ **NPC progress lines (all worlds)**: audited every NPC tied to a mission. Side-quest NPCs no longer repeat
+  their first request after you've done part of it — new in-between lines (reminders of what's left, "show me the
+  photo" with a ? marker) for the Banaue woodcarver, Bining (Bohol), Ramon / Loleng / Pedring (Vigan), Lola Iska /
+  Mang Tonyo / Dodong (Mayon; Dodong also says the animals are safe at the end), Ranger Joy and the Kapre
+  (Underground), Lolo Ben (Boracay), and Mika / Kuya Dado / Ines / Mang Celso / Bea / Lolo Pepe (Manila).
+  Every objective's beacon target (place / NPC / tagged thing) checked to exist in all worlds.
 - ✅ **Boracay**: dry White Beach above high tide (it used to sit under the sea plane), low dunes, leaning
   coconut palms, talisay, sea grapes, beach morning glory; a beachfront row of five resorts/restaurants
   (original names) with string lights, loungers, a sandcastle; the **Plaza Bilihan** market alley inland; the

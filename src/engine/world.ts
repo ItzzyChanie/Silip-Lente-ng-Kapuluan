@@ -84,6 +84,30 @@ export class World {
       l.outline.visible = this.outlinesOn && d < dist;
     }
   }
+  private cullKey = '';
+  private cullOff = false;
+  /**
+   * Draw cull: hide pieces lying entirely beyond `dist` from (x, z) — past the fog's far edge,
+   * where they would only be drawn as flat fog color (big maps like Manila draw far less).
+   */
+  updateDrawCull(x: number, z: number, dist: number) {
+    if (this.cullOff) return;
+    const key = `${Math.round(x / 6)},${Math.round(z / 6)},${Math.round(dist / 5)},${this.version}`;
+    if (key === this.cullKey) return;
+    this.cullKey = key;
+    for (const l of this.live.values()) {
+      const g = l.piece.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const bs = g.boundingSphere!;
+      l.mesh.visible = Math.hypot(bs.center.x - x, bs.center.z - z) - bs.radius < dist;
+    }
+  }
+  /** Draw everything (map capture, place previews); the cull resumes when called with false. */
+  showAll(on: boolean) {
+    this.cullOff = on;
+    this.cullKey = '';
+    if (on) for (const l of this.live.values()) l.mesh.visible = true;
+  }
   shadows = true;
   /** Bumped on every change; systems can watch it. */
   version = 0;

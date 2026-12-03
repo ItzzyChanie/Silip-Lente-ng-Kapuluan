@@ -41,6 +41,8 @@ export const BANAUE_NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Manong Lito', line: 'Magandang araw!' },
     talk: [
       { id: 'done', done: ['lihim'], line: 'Nakita mo ang lihim na talon! Iilan lang ang nakakarating doon.', marker: null },
+      { id: 'abot', done: ['lihim:abot'], notDone: ['lihim'], line: 'Nakarating ka sa talon! Kunan mo nga para makita ko rin.', marker: null },
+      { id: 'hagdan', done: ['lihim:hagdan'], notDone: ['lihim:abot'], line: 'Ayan, nasa pader na ang hagdan ko! Umakyat ka na papunta sa lihim na talon.', marker: null },
       { id: 'ask', line: 'May lihim na talon sa silangan, sa ibabaw ng isang pader na kasing-taas ng palayan. Ang hagdan ng ukitan ko ay kasing-taas din niyan... kunan mo mula sa paanan nito!', track: 'lihim' },
     ],
   },

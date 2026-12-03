@@ -78,6 +78,34 @@ float pGrass(vec2 uv) {
 float pStripes(vec2 uv) {
   return 0.9 + 0.12 * step(0.5, fract(uv.y * 3.0));
 }
+// City windows (9 = office curtain wall, 10 = apartments, 11 = old-town shophouses). Bays repeat
+// along the wall, floors every few meters; the ground floor counts as a shopfront.
+// Returns (window mask, cell hash, second hash, 0).
+vec3 pWinCell(float id, vec2 uv) {
+  vec2 cell = id < 9.5 ? vec2(1.9, 3.4) : id < 10.5 ? vec2(2.8, 3.0) : vec2(2.4, 3.6);
+  vec2 b = uv / cell;
+  vec2 i = floor(b), f = fract(b);
+  vec4 box = id < 9.5 ? vec4(0.06, 0.94, 0.18, 0.94) : id < 10.5 ? vec4(0.22, 0.78, 0.32, 0.82) : vec4(0.2, 0.8, 0.2, 0.86);
+  float m = step(box.x, f.x) * step(f.x, box.y) * step(box.z, f.y) * step(f.y, box.w);
+  return vec3(m, pHash(i + 0.37), pHash(i * 1.7 + 11.3));
+}
+float pWindows(float id, vec2 uv, vec3 n) {
+  if (abs(n.y) > 0.5) return 1.0;
+  vec3 w = pWinCell(id, uv);
+  // Glass: darker, with a soft sky reflection that varies per pane.
+  float glass = 0.42 + 0.2 * w.y + 0.12 * fract(uv.y * 0.13 + uv.x * 0.05);
+  return mix(1.0, glass, w.x);
+}
+// How much a window glows at night (0..1): only some are lit, more as night deepens.
+float pWindowLight(float id, vec3 wp, vec3 n, float night) {
+  if (night < 0.01 || abs(n.y) > 0.5 || id < 8.5 || id > 11.5) return 0.0;
+  vec3 w = pWinCell(id, pProj(wp, n));
+  return w.x * step(w.y, 0.25 + 0.4 * night) * night;
+}
+vec3 pWindowColor(float id, vec3 wp, vec3 n) {
+  vec3 w = pWinCell(id, pProj(wp, n));
+  return mix(vec3(1.0, 0.82, 0.5), vec3(0.85, 0.93, 1.0), step(0.72, w.z));
+}
 float patternFactor(float id, vec3 wp, vec3 n) {
   int p = int(id + 0.5);
   if (p == 0) return 1.0;
@@ -90,6 +118,7 @@ float patternFactor(float id, vec3 wp, vec3 n) {
   if (p == 6) return pTiles(uv);
   if (p == 7) return pGrass(uv);
   if (p == 8) return pStripes(uv);
+  if (p >= 9 && p <= 11) return pWindows(id, uv, n);
   return 1.0;
 }
 `;

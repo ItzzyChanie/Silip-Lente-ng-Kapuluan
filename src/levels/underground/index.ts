@@ -109,8 +109,11 @@ const NPCS: NpcDef[] = [
     chatter: ['Shh... may mga unggoy dito.', 'Huwag pakainin ang mga hayop!'],
     interact: { prompt: 'Kausapin si Ranger Joy', line: 'Hello!' },
     talk: [
+      { id: 'pilyo-saging', done: ['pilyo:saging'], notDone: ['pilyo'], line: 'Bumaba si Pilyo para sa saging! Pulutin mo ang nabitawang litrato at ibalik sa akin.', marker: '!' },
       { id: 'pilyo-nakaw', done: ['pilyo:nakaw'], notDone: ['pilyo'], line: 'Ano?! Inagaw ni Pilyo ang litrato ko? Mahilig ang unggoy na iyon sa saging! May mga saging sa silangan ng gubat. Kunan mo at ilagay ang litrato sa paanan ng Bato ng Unggoy.', marker: '!', track: 'pilyo' },
       { id: 'done', done: ['hayop', 'pilyo'], line: 'Ang ganda ng mga litrato mo! At salamat sa pagbawi ng litrato ko kay Pilyo.', marker: null },
+      { id: 'hayop-bayawak', done: ['hayop:unggoy'], notDone: ['hayop:bayawak'], line: 'Salamat sa litrato ng unggoy! Isang bayawak na lang ang kulang.', marker: null },
+      { id: 'hayop-unggoy', done: ['hayop:bayawak'], notDone: ['hayop:unggoy'], line: 'Salamat sa litrato ng bayawak! Isang unggoy na lang ang kulang.', marker: null },
       { id: 'pilyo-done', done: ['pilyo'], notDone: ['hayop'], line: 'Salamat sa pagbawi ng litrato ko! Puwede mo pa bang kunan ang isang unggoy at isang bayawak para sa bilang namin?', track: 'hayop' },
       { id: 'ask', line: 'Nagbibilang kami ng mga hayop sa gubat: kunan mo ang isang unggoy at isang bayawak. At kung pupunta ka sa daungan, dalhin mo ang litrato ko ng kalaw (nasa stand) para kay Mang Islaw!', track: 'hayop' },
     ],
@@ -143,7 +146,10 @@ const NPCS: NpcDef[] = [
     scale: 2.3,
     chatter: ['Hmmm... matagal na akong nag-iisa.', 'Naaalala ko pa ang mga alitaptap...'],
     interact: { prompt: 'Kausapin ang Kapre', line: 'Hmmm?', dialogue: 'kapre' },
-    talk: [{ id: 'done', done: ['main:gift'], line: 'Salamat, bata. Malaya na ang daan.', marker: null }],
+    talk: [
+      { id: 'done', done: ['main:gift'], line: 'Salamat, bata. Malaya na ang daan.', marker: null },
+      { id: 'waiting', done: ['main:talk'], line: 'Hmmm... ang mga alitaptap. Kunan mo sila at ipakita sa akin, bata.', marker: '?' },
+    ],
   },
   ...[0, 1].map((i): NpcDef => ({ id: `tourist-${i}`, name: 'Turista', outfit: { ...O.tourist, shirt: [0xff7aa8, 0xffffff][i], hat: 'cap', hatColor: 0xffc93c }, pos: g(-6 + i * 4, 160, 0), yaw: Math.PI * i, routine: { kind: 'idle', emote: 'snap' } })),
 ];

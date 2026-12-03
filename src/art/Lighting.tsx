@@ -118,6 +118,7 @@ export function Lighting({ preset, graphics }: Props) {
     globalUniforms.uRimColor.value.copy(cur.rim);
     globalUniforms.uRimStrength.value = rimS;
     (worldMaterials().glow as THREE.MeshBasicMaterial).color.setScalar(1.4 * glow);
+    globalUniforms.uNight.value = Math.min(1, Math.max(0, (glow - 1.3) / 0.6));
   });
 
   return (

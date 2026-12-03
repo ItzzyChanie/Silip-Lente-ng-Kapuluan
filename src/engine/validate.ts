@@ -5,6 +5,7 @@
  * (console warnings) and via window.__silip.validate().
  */
 import { world } from './world';
+import { laneLoop } from '@/life/Traffic';
 import { activeGround } from '@/terrain/activeGround';
 import type { LevelDef } from '@/levels/types';
 
@@ -42,13 +43,8 @@ export function validateLevel(level: LevelDef): PathIssue[] {
     issues.push({ what, at: [+x.toFixed(1), +z.toFixed(1)], hits });
   };
   (level.traffic ?? []).forEach((r, ri) => {
-    const lane = r.lane ?? 1.6;
-    along(r.route, true, 1.5, (x, z, yaw) => {
-      const dx = Math.sin(yaw);
-      const dz = Math.cos(yaw);
-      const lx = x + dz * lane;
-      const lz = z - dx * lane;
-      const y = surface(lx, lz, 0, 7); // bridges can be high above the terrain
+    along(laneLoop(r.route, r.lanes ?? r.lane ?? 1.6, r.corner), true, 1.5, (lx, lz, yaw) => {
+      const y = r.ground ? r.ground(lx, lz) : r.y ?? surface(lx, lz, 0, 7); // bridges can be high above the terrain
       push(`traffic #${ri}`, lx, lz, world.overlapping({ x: lx, y: y + 1.1, z: lz }, { x: 0.85, y: 0.45, z: 1.5 }, yaw));
     });
   });

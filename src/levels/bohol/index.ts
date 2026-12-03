@@ -85,6 +85,8 @@ const NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Ate Bining', line: 'Hello!' },
     talk: [
       { id: 'done', done: ['simbahan'], line: 'Nakarating ka sa simbahan! Ang galing ng Zoom lens mo.', marker: null },
+      { id: 'abot', done: ['simbahan:abot'], notDone: ['simbahan'], line: 'Nasa simbahan ka na! Kunan mo ang lumang simbahang bato.', marker: null },
+      { id: 'troso', done: ['simbahan:troso'], notDone: ['simbahan:abot'], line: 'Ang laki na ng troso! Tumawid ka na sa sapa papunta sa simbahan.', marker: null },
       { id: 'ask', line: 'Inanod ng sapa ang tulay na troso papunta sa lumang simbahan. Pero may maliit na troso ng mahogany sa tabi ng daan... kunan mo gamit ang Zoom sa 3×, baka lumaki!', track: 'simbahan' },
     ],
   },

@@ -286,7 +286,20 @@ biodiversity, people with routines, a big Filipino prop library and three layers
   guide/how-to/boot checks pass; validator clean on all 9 levels; production build OK
 
 ## World Enhancement Pass 2 (full enhancement prompt, one world at a time) 🔄
-Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ✅ → Boracay ⬜ → Manila ⬜
+Order: Lobby ✅ → Intramuros ✅ → Vigan ✅ → Banaue ✅ → Bohol ✅ → Mayon ✅ → Underground ✅ → Boracay ✅ → Manila ⬜
+- ✅ **Boracay**: dry White Beach above high tide (it used to sit under the sea plane), low dunes, leaning
+  coconut palms, talisay, sea grapes, beach morning glory; a beachfront row of five resorts/restaurants
+  (original names) with string lights, loungers, a sandcastle; the **Plaza Bilihan** market alley inland; the
+  quiet **Puka Beach** of shells under the hill with tide pools (dry only at low tide) and starfish; the ridge
+  and the viewpoint hill as sheer rock faces with jungle; Willy's Rock dressed as natural rock; paraws sailing
+  offshore (Sailboats), foam washing along the shoreline with the tide (Surf), footprints in the sand
+  (Footprints), seagulls/terns, colorful fish, crabs, dogs; jungle hills inland and rocky headlands at the ends.
+  The tide now also drops when the afternoon comes on its own; Lola's Orasan by Lolo Ben's kubo.
+  New side missions **Paraw sa Takipsilim** (a sailing paraw at sunset for Lolo Ben) and **Mga Bituin sa Dagat**
+  (three starfish in the low-tide pools for Ate Mila). Challenges: Ilaw ng Plaza Bilihan, Tahimik na Puka.
+- ✅ Shared: water now shows on the map and the landmark previews (LAYER_MAP); light strings hang on a wire;
+  palms can lean a chosen way; rivers stop at sea level (RiverDef.floor); water audit also checks for land
+  under the sea plane and water below it (fixed the Lobby river mouth and the Underground cave waters).
 - ✅ **Underground River**: jagged karst everywhere (46 limestone pinnacles on the massif and flank towers,
   fluted cliff faces with jungle ledges and hanging vines, hero karst towers, karst islets at sea), Sabang Beach
   sloping into the sea (bangkas on the sand and at anchor, nets, a beach hut, crabs, jumping fish), denser

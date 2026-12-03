@@ -16,7 +16,7 @@ import * as S from '@/art/shapes';
 import { makeToon, toonGradient, worldMaterials } from '@/art/materials';
 import { skyUniforms } from '@/art/SkyDome';
 import { meshFrom } from '@/art/meshFrom';
-import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
+import { LAYER_MAP, LAYER_NO_PHOTO } from '@/photo/thumbnail';
 
 export interface RidgeLayer {
   /** Distance from the scenery center. */
@@ -179,6 +179,7 @@ export function Scenery({ def }: { def: SceneryDef }) {
       seabed.layers.set(LAYER_NO_PHOTO);
       g.add(seabed);
       sea.layers.set(LAYER_NO_PHOTO);
+      sea.layers.enable(LAYER_MAP);
       sea.renderOrder = 1;
       g.add(sea);
     }

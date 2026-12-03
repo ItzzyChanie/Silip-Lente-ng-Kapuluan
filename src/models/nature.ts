@@ -7,11 +7,14 @@ import { PAL, rng } from '@/art/palette';
 import * as S from '@/art/shapes';
 
 /** Coconut palm with a gently curved, ringed trunk and drooping V-folded fronds. */
-export function buildPalm(b: ModelBuilder, height = 7, seed = 1) {
+/** A coconut palm. `opts.lean` (m of lean at the top) and `opts.dir` (angle, x = cos / z = sin) set how it leans. */
+export function buildPalm(b: ModelBuilder, height = 7, seed = 1, opts?: { lean?: number; dir?: number }) {
   const r = rng(seed);
   const segs = 9;
-  const lean = 0.6 + r() * 0.9;
-  const leanDir = r() * Math.PI * 2;
+  const lean0 = 0.6 + r() * 0.9;
+  const dir0 = r() * Math.PI * 2;
+  const lean = opts?.lean ?? lean0;
+  const leanDir = opts?.dir ?? dir0;
   let x = 0;
   let z = 0;
   let y = 0;

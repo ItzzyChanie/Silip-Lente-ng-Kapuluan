@@ -203,10 +203,25 @@ export function buildParol(b: ModelBuilder, color: number = PAL.jeepRed, size = 
 
 /** A string of fiesta / Christmas lights between two points. */
 export function buildLightString(b: ModelBuilder, a: THREE.Vector3, c: THREE.Vector3, n = 14, colors = [0xff4f6d, 0xffc93c, 0x3ad86a, 0x3ab8ff]) {
-  for (let i = 1; i < n; i++) {
+  // The sagging wire (the bulbs hang on it — never floating in the air).
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i <= n; i++) {
     const t = i / n;
     const p = a.clone().lerp(c, t);
     p.y -= Math.sin(t * Math.PI) * 0.6;
-    b.add(S.sphere(0.07, 6, 4), { color: colors[i % colors.length], mat: 'glow', collide: false, jitter: 0 }, { pos: [p.x, p.y, p.z] });
+    pts.push(p);
+  }
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const q = pts[i + 1];
+    const d = q.clone().sub(p);
+    const len = d.length();
+    if (len < 1e-4) continue;
+    const mid = p.clone().add(q).multiplyScalar(0.5);
+    b.cyl(0.012, len, { color: 0x2a2a2a, radial: 4, collide: false }, { pos: [mid.x, mid.y, mid.z], rot: [Math.acos(Math.min(1, Math.max(-1, d.y / len))), Math.atan2(d.x, d.z), 0] });
+  }
+  for (let i = 1; i < n; i++) {
+    const p = pts[i];
+    b.add(S.sphere(0.07, 6, 4), { color: colors[i % colors.length], mat: 'glow', collide: false, jitter: 0 }, { pos: [p.x, p.y - 0.07, p.z] });
   }
 }

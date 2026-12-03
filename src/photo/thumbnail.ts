@@ -9,6 +9,8 @@ import * as THREE from 'three';
 
 export const THUMB_H = 300;
 export const LAYER_NO_PHOTO = 1;
+/** Extra layer the overhead map camera also renders: water (sea, water areas, rivers) is not in photos but is on the map. */
+export const LAYER_MAP = 2;
 
 const _size = new THREE.Vector2();
 const _vp = new THREE.Vector4();

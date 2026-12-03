@@ -15,7 +15,7 @@ import { registerWater } from '@/engine/water';
 import { useGame } from '@/store/gameStore';
 import { toast } from '@/store/hudStore';
 import { sfx } from '@/audio/sfx';
-import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
+import { LAYER_MAP, LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { hasFlag, useLevelFlags } from './levelScript';
 import type { FluidDef, LevelDef } from '@/levels/types';
 
@@ -114,6 +114,7 @@ function fluidMesh(f: FluidDef, bounds?: [number, number, number, number]) {
   }
   mesh.position.set((r.min[0] + r.max[0]) / 2, f.y, (r.min[1] + r.max[1]) / 2);
   mesh.layers.set(LAYER_NO_PHOTO);
+  mesh.layers.enable(LAYER_MAP);
   mesh.renderOrder = 1;
   return mesh;
 }

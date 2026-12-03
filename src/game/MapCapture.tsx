@@ -13,6 +13,7 @@ import { useGame } from '@/store/gameStore';
 import type { LevelDef } from '@/levels/types';
 import { markVisited, resetMap, useMap } from './mapState';
 import { tracking } from './guidance';
+import { LAYER_MAP } from '@/photo/thumbnail';
 
 const SIZE = 1024;
 
@@ -69,6 +70,7 @@ export function MapCapture({ level }: { level: LevelDef }) {
       cam.position.set(...pl.view);
       cam.lookAt(pl.pos[0], pl.pos[1] * 0.55, pl.pos[2]);
       cam.layers.set(0);
+      cam.layers.enable(LAYER_MAP); // water
       out[id] = shoot(cam, 320, 200);
     }
     useMap.setState({ thumbs: out });
@@ -83,6 +85,7 @@ export function MapCapture({ level }: { level: LevelDef }) {
     cam.up.set(0, 0, -1);
     cam.lookAt((x0 + x1) / 2, 0, (z0 + z1) / 2);
     cam.layers.set(0);
+    cam.layers.enable(LAYER_MAP); // water
     const pw = w >= h ? SIZE : Math.round((SIZE * w) / h);
     const ph = w >= h ? Math.round((SIZE * h) / w) : SIZE;
     const fog = scene.fog;

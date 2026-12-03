@@ -13,7 +13,7 @@ import { ModelBuilder } from '@/art/builder';
 import { worldMaterials } from '@/art/materials';
 import { PAL } from '@/art/palette';
 import { registerWater } from '@/engine/water';
-import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
+import { LAYER_MAP, LAYER_NO_PHOTO } from '@/photo/thumbnail';
 
 export interface RiverDef {
   line: [number, number][];
@@ -26,6 +26,8 @@ export interface RiverDef {
   swim?: boolean;
   /** Where another channel joins ([x, z, radius]): its low ground there is water, not a bank to stay under. */
   junctions?: [number, number, number][];
+  /** The sea it flows into: the water never drops below this level (it meets the sea flush). */
+  floor?: number;
 }
 
 interface Sample {
@@ -77,8 +79,8 @@ export function sampleRiver(r: RiverDef, step = 1.5): Sample[] {
   // No stair steps on sloping ground: a big drop becomes a ramp (upstream water is lowered toward it).
   for (let i = seq.length - 2; i >= 0; i--) seq[i].y = Math.min(seq[i].y, seq[i + 1].y + MAX_DROP);
   for (let i = 1; i < seq.length; i++) seq[i].foam = THREE.MathUtils.clamp((seq[i - 1].y - seq[i].y) / 0.6, 0, 0.9);
-  // Never below the riverbed itself.
-  for (const s of out) s.y = Math.max(s.y, r.ground(s.x, s.z) + 0.25);
+  // Never below the riverbed itself, nor below the sea it flows into.
+  for (const s of out) s.y = Math.max(s.y, r.ground(s.x, s.z) + 0.25, r.floor ?? -Infinity);
   // Spread the foam a little downstream.
   for (let i = seq.length - 1; i > 1; i--) seq[i].foam = Math.max(seq[i].foam, seq[i - 1].foam * 0.7, seq[i - 2].foam * 0.4);
   // Reach the banks: on each side, the water spreads until the ground rises above it, and tucks
@@ -165,6 +167,7 @@ function River({ def }: { def: RiverDef }) {
   const mesh = useMemo(() => {
     const m = new THREE.Mesh(ribbonGeometry(samples), worldMaterials().water);
     m.layers.set(LAYER_NO_PHOTO);
+    m.layers.enable(LAYER_MAP);
     m.receiveShadow = true;
     return m;
   }, [def, samples]);

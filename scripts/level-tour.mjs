@@ -95,6 +95,14 @@ SPOTS.boracay = [
   ['trail', -72, 70, Math.PI / 2, 0.1, 'first'],
   ['gully-gap', -91, 70, Math.PI / 2, -0.1, 'first'],
   ['viewpoint', -80, 36, -2.4, -0.05, 'first'],
+  ['beach-west', 8, 26, Math.PI / 2, 0, 'first'],
+  ['beachfront', -16, 48, Math.PI, 0.05, 'first'],
+  ['beachfront-night', -16, 38, Math.PI, 0.1, 'third'],
+  ['alley', -8, 64, Math.PI, 0.05, 'first'],
+  ['puka', -76, 22, Math.PI / 2, -0.05, 'first'],
+  ['willys', 4, 18, 0, 0.15, 'first'],
+  ['ridge-face', 18, 30, -Math.PI / 2, 0.15, 'first'],
+  ['hill-face', -60, 26, Math.PI / 2 - 0.3, 0.2, 'first'],
 ];
 SPOTS.underground = [
   ['spawn', 10, 174, 0, 0.05, 'first'],

@@ -94,7 +94,8 @@ const scenery: SceneryDef = {
 
 /** The sea + flooded paddies (shallow, not deep). The river is a ribbon (see `rivers`). */
 const fluids: NonNullable<LevelDef['fluids']> = [
-  { kind: 'water', min: [-152, 112], max: [142, 300], y: SEA_Y, hazard: true },
+  // Reaches back to the river mouth (the riverbed there is below sea level: it is sea, so it swims as sea).
+  { kind: 'water', min: [-152, 90], max: [142, 300], y: SEA_Y, hazard: true },
   ...PADDIES.map((p) => ({ kind: 'water' as const, min: [p.x0 + 0.4, p.z0 + 0.4] as [number, number], max: [p.x1 - 0.4, p.z1 - 0.4] as [number, number], y: p.h + 0.12, hazard: false })),
 ];
 
@@ -105,7 +106,7 @@ export const lobby: LevelDef = {
   spawn: { pos: [0, 0.4, 30], yaw: 0 },
   camera: 'third',
   hub: true,
-  rivers: [{ line: riverLine, width: 10, surface: (_x, z) => riverWaterY(z), ground: lobbyH }],
+  rivers: [{ line: riverLine, width: 10, surface: (_x, z) => riverWaterY(z), ground: lobbyH, floor: SEA_Y }],
   places,
   // First-time tutorial (hidden once done, see missions.defaultMissions).
   missions: [

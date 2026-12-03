@@ -37,6 +37,7 @@ import { Rivers } from '@/terrain/Rivers';
 import { LevelHazards } from '@/game/LevelHazards';
 import { DiwataPaths, FlashLights, LightZones } from '@/game/LightSystems';
 import { CaveDrips, ZoneTriggers } from '@/game/ZoneTriggers';
+import { Footprints, Sailboats, Surf } from '@/game/BeachLife';
 import { NunoSystem } from '@/game/Nuno';
 import { Vehicle } from '@/game/Vehicle';
 import { HintSystem } from '@/game/HintSystem';
@@ -199,6 +200,9 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             <FlashLights />
             <ZoneTriggers level={level} />
             {level.drips && <CaveDrips level={level} />}
+            {level.sailboats && <Sailboats level={level} />}
+            {level.surf && <Surf level={level} />}
+            {level.footprints && <Footprints level={level} />}
             <NunoSystem level={level} />
             <DialogueController />
             <HintSystem level={level} />

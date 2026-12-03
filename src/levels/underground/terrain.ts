@@ -23,14 +23,15 @@ export const BW_STAIRS = { n: 11, rise: (SHELF_Y - 1.4) / 11, run: 0.38 };
 export const LAGOON = { x0: -30, x1: 30, z0: 14, z1: 40, y: -0.3 };
 export const DOCK = { x: 0, z: 42, y: 0.2 };
 /** Inside the cave: the chamber's fissure and its footbridge (gap 3). */
-export const FISSURE = { x0: -20, x1: 22, z0: -82, z1: -76, y: -2 };
+export const FISSURE = { x0: -20, x1: 22, z0: -82, z1: -76, y: -0.7 };
 export const FOOTBRIDGE = { x: 0, w: 3.2 };
 
 /**
  * The dark Silid ng Katedral, west of the firefly grotto: an entry landing, a 30 m chasm of black
  * water crossed only by Diwata stones (lit by Flash photos), and the far landing with the Katedral.
  */
-export const KATEDRAL = { x0: -104, x1: -60, z0: -101, z1: -67, entryX: -66, farX: -97.4, stoneZ: -84, water: -3 };
+/** Water levels in the cave stay above the scenery sea plane (−0.8), which runs under the whole map. */
+export const KATEDRAL = { x0: -104, x1: -60, z0: -101, z1: -67, entryX: -66, farX: -97.4, stoneZ: -84, water: -0.65 };
 /** Diwata stones across the chasm (3.5 m apart: one Flash photo lights ~13 m of them). */
 export const KATEDRAL_STONES: [number, number, number][] = Array.from({ length: 9 }, (_, i) => [KATEDRAL.entryX - 1.7 - i * 3.5, -0.2, KATEDRAL.stoneZ]);
 /** Bato ng Unggoy: the karst pillar beside the trail where the cheeky macaque sits. */

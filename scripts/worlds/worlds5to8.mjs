@@ -466,6 +466,54 @@ export async function boracay() {
   await tp([ben[0] - 2.2, ben[1] + 0.3, ben[2]], -Math.PI / 2, -0.1);
   await talkThrough();
   check(await objDone('paraw', 'bigay'), 'boracay: showed Lolo Ben the paraw photo (side done)');
+  // Keep the trail's old photo in the roll while making room for the side quests' photos.
+  const roomKeep = (t) => S((t) => { const ui = window.__silip.photoUI.getState(); const keep = ui.slots.filter((m, i) => m.tags.includes(t) || i === ui.slots.length - 1); window.__silip.photoUI.setState({ film: Math.max(ui.film, 8), slots: keep, selected: null, mode: 'idle' }); }, t);
+  // Side: Mga Bituin sa Dagat. At low tide the tide pools are dry: photograph three starfish.
+  await roomKeep('trail');
+  for (const [x, z] of [[-126, 10.2], [-112, 10.6], [-98, 10]]) {
+    await tpG(x, z + 2.4, 0, -0.75);
+    await sleep(500);
+    await snap();
+    await roomKeep('trail');
+  }
+  p = await pos();
+  check((await objDone('bituin', 'kuha')) && p.z < 14, `boracay: stood in the dry tide pools at low tide and photographed three starfish (side done) (${JSON.stringify(p)})`);
+  // Side: Paraw sa Takipsilim. A sailing paraw at sunset (Lola's Orasan brings the afternoon back).
+  const oras = await S(() => window.__silip.currentLevel().orasan);
+  for (let k = 0; k < 4 && (await S(() => window.__silip.time.getState().period)) !== 'hapon'; k++) {
+    await S(([x, y, z]) => window.__silip.teleportPlayer({ x: x + 1.6, y: y + 0.3, z }, Math.PI / 2), oras);
+    await sleep(600);
+    await tap('KeyE');
+    await sleep(1200);
+  }
+  check((await S(() => window.__silip.time.getState().period)) === 'hapon', "boracay: it's the afternoon (sunset)");
+  await tpG(-60, 16, 0, 0);
+  await sleep(400);
+  await S(() => {
+    const g = window.__silip;
+    const P = g.playerState.position;
+    const boats = g.subjects('sailboat').sort((a, b) => Math.hypot(a[0] - P.x, a[2] - P.z) - Math.hypot(b[0] - P.x, b[2] - P.z));
+    const b = boats[0];
+    g.playerState.yaw = Math.atan2(-(b[0] - P.x), -(b[2] - P.z));
+    g.playerState.pitch = Math.atan2(b[1] - P.y - 1.6, Math.hypot(b[0] - P.x, b[2] - P.z));
+  });
+  await snap();
+  check(await objDone('takipsilim', 'kuha'), 'boracay: photographed a sailing paraw at sunset');
+  await shot('boracay-paraw-sunset');
+  await selectByTag('paraw_takipsilim');
+  await tp([ben[0] - 2.2, ben[1] + 0.3, ben[2]], -Math.PI / 2, -0.1);
+  await talkThrough();
+  check(await objDone('takipsilim', 'bigay'), 'boracay: showed Lolo Ben the sunset paraw (side done)');
+  // Challenges: the market alley's lights, the quiet shell beach.
+  await roomKeep('trail');
+  await tpG(-8, 66, Math.PI, 0.1);
+  await snap();
+  check(await objDone('merkado', 'm'), 'boracay: Ilaw ng Plaza Bilihan challenge');
+  await roomKeep('trail');
+  await tpG(-76, 22, Math.PI / 2, -0.05);
+  await snap();
+  check(await objDone('pukaKuha', 'p'), 'boracay: Tahimik na Puka challenge');
+  await roomKeep('trail');
   // Gap 3: the trail's gully bridge.
   await selectByTag('trail');
   await toGapView('trail');

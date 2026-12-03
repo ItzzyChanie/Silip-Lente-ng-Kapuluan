@@ -16,7 +16,11 @@ import { buildBahayKubo, buildLookoutTower } from '@/models/houses';
 import { buildLifeguardTower } from '@/models/worldProps';
 import { buildBangka } from '@/models/vehicles';
 import { buildFlowerShrub } from '@/models/flora';
-import { DECK, GULLY, HILL, RIDGE, SEA, TRAIL, bH, trailY } from './terrain';
+import * as THREE from 'three';
+import { buildLightString, buildMarketStall, buildPlasticTable } from '@/models/streetProps';
+import { buildKarstFace } from '@/models/palawan';
+import { buildAlleyArch, buildBeachResort, buildBeachShade, buildLounger, buildMorningGlory, buildRockDressing, buildSandcastle, buildSeaGrapes, buildStarfish, buildTalisay, buildTidePoolRock } from '@/models/beach';
+import { ALLEY, DECK, GULLY, HILL, PUKA, RIDGE, ROW_Z, SEA, TOWER_LIFT, TRAIL, bH, trailY } from './terrain';
 
 const FIXED = { flags: { anchored: true } };
 type V3 = [number, number, number];
@@ -124,12 +128,15 @@ function resortDeck(L: LevelBuilder) {
 }
 
 function whiteBeach(L: LevelBuilder, r: () => number) {
-  L.spawn('lifeguard-tower', (b) => buildLifeguardTower(b), {}, { tags: ['tower', 'stairs'] });
+  // Raised with the beach (the model is in absolute coordinates), so its photo still fits Willy's Rock's notch.
+  L.spawn('lifeguard-tower', (b) => buildLifeguardTower(b), { pos: [0, TOWER_LIFT, 0] }, { tags: ['tower', 'stairs'] });
   L.spawn('shop', (b) => buildSariSari(b), { pos: on(-22, 36), rot: [0, Math.PI / 2, 0] }, { tags: ['tindahan'] });
   L.spawn('postcard-stand', (b) => buildPosterStand(b), { pos: on(-14, 30) });
   // Kuya Paolo's board with the old photo of the stone path.
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(14, 36), rot: [0, Math.PI, 0] }, FIXED);
-  for (const [x, z, h] of [[-32, 24, 7], [24, 28, 6], [-40, 48, 6], [14, 54, 7], [-54, 30, 7], [-8, 58, 6], [10, 40, 7]] as const) L.spawn('palm', (b) => buildPalm(b, h, Math.abs(x * z)), { pos: on(x, z) }, { tags: ['tree', 'palm'] });
+  // Coconut palms leaning out over the sand toward the sea (north).
+  for (const [x, z, h] of [[-32, 24, 7], [24, 28, 6], [-58, 32, 8], [-46, 33, 7], [-29, 31, 8], [-10, 34, 7], [10, 40, 7], [20, 32, 8], [-70, 30, 7], [-88, 26, 8], [-110, 25, 7], [-128, 27, 8]] as const)
+    L.spawn('palm', (b) => buildPalm(b, h, Math.abs(x * z), { lean: 1.6 + (Math.abs(x) % 3) * 0.5, dir: -Math.PI / 2 + ((x % 5) - 2) * 0.08 }), { pos: on(x, z) }, { tags: ['tree', 'palm', 'niyog'] });
   L.spawn('umbrellas', (b) => {
     for (const [x, z, c] of [[-28, 22, PAL.jeepRed], [-44, 20, PAL.jeepBlue], [-36, 26, PAL.jeepYellow], [-50, 24, 0x2bc4b4]] as const) {
       b.cyl(0.05, 2.6, { color: PAL.offWhite, bevel: 0.01, radial: 6 }, { pos: [x, 1.3, z] });
@@ -144,7 +151,82 @@ function whiteBeach(L: LevelBuilder, r: () => number) {
   }, { pos: on(x, z), rot: [0, ry, 0] }, { group: 'boats', tags: ['paraw', 'bangka', 'boat'] });
   for (let i = 0; i < 2; i++) L.spawn('bench', (b) => buildBench(b), { pos: on(-30 + i * 4, 40) }, { group: 'props' });
   L.spawn('kubo', (b) => buildBahayKubo(b, 9), { pos: on(-56, 52), rot: [0, Math.PI / 2, 0] }, { ...FIXED, tags: ['house', 'boatbuilder'] });
+  // Loungers, a sandcastle, beach flora behind the sand.
+  [[-42, 27], [-39, 27], [-20, 28], [-17, 28], [16, 27]].forEach(([x, z], i) => L.spawn('lounger', (b) => buildLounger(b, [0x2bc4b4, 0xff7aa8, 0xffc93c][i % 3]), { pos: on(x, z), rot: [0, Math.PI, 0] }, { group: 'props', tags: ['lounger'] }));
+  L.spawn('sandcastle', (b) => buildSandcastle(b), { pos: on(-12, 22) }, { tags: ['sandcastle'] });
+  for (const [x, z] of [[-52, 40.5], [-36, 40], [3, 41], [24, 40.5]] as const) L.spawn('talisay', (b) => buildTalisay(b, Math.abs(x)), { pos: on(x, z) }, { group: 'flora', tags: ['tree', 'talisay'] });
+  for (const [x, z] of [[-44, 37], [-6, 37], [16, 38], [-64, 34]] as const) L.spawn('sea-grapes', (b) => buildSeaGrapes(b, Math.abs(x) + 2), { pos: on(x, z) }, { group: 'flora', tags: ['sea_grapes', 'plant'] });
+  for (const [x, z] of [[-48, 35], [-30, 36], [0, 36], [22, 36], [-74, 32]] as const) L.spawn('morning-glory', (b) => buildMorningGlory(b, Math.abs(x) + 5, 3.5), { pos: on(x, z) }, { group: 'flora', tags: ['morning_glory', 'flowers'] });
   void r;
+}
+
+/** The beachfront row: resorts and restaurants facing White Beach, string lights over the path. */
+function beachfront(L: LevelBuilder) {
+  const row: [number, number, number][] = [[-44, 0xf4ead2, 0x2bc4b4], [-30, 0xe8f4f0, 0xff7aa8], [-16, 0xf8e8d0, 0xffc93c], [0, 0xf0e4f4, 0x2f6fdb], [14, 0xf4f0dc, 0xe85a4a]];
+  row.forEach(([x, wall, accent], i) => L.spawn('resort-row', (b) => buildBeachResort(b, 10, wall, accent, i + 3), { pos: on(x, ROW_Z), rot: [0, Math.PI, 0] }, { ...FIXED, tags: ['resort', 'restaurant', 'beachfront'] }));
+  L.spawn('string-lights', (b) => {
+    const posts: THREE.Vector3[] = [];
+    for (let x = -47; x <= 22; x += 9.8) {
+      const y = bH(x, 50.5);
+      b.cyl(0.08, 3.4, { color: 0x6a5238, radial: 6 }, { pos: [x, y + 1.7, 50.5] });
+      posts.push(new THREE.Vector3(x, y + 3.3, 50.5));
+    }
+    for (let i = 0; i < posts.length - 1; i++) buildLightString(b, posts[i], posts[i + 1], 12);
+  }, {}, { ...FIXED, tags: ['string_lights', 'beachfront'] });
+  for (let i = 0; i < 4; i++) L.spawn('table', (b) => buildPlasticTable(b, i), { pos: on(-34 + i * 14, 53), rot: [0, i, 0] }, { group: 'props' });
+}
+
+/** The market alley (inspired by a famous mall-of-stalls): stalls on both sides under string lights. */
+function marketAlley(L: LevelBuilder) {
+  const { x, z0, z1 } = ALLEY;
+  L.spawn('alley-arch', (b) => buildAlleyArch(b, 6), { pos: on(x, z0) }, { ...FIXED, tags: ['merkado', 'alley'] });
+  const kinds = ['goods', 'fruit', 'goods', 'veg', 'goods', 'fish'] as const;
+  for (let z = z0 + 5, i = 0; z < z1 - 2; z += 6, i++) {
+    L.spawn('alley-stall', (b) => buildMarketStall(b, kinds[i % 6], i), { pos: on(x - 4.6, z), rot: [0, Math.PI / 2, 0] }, { group: 'alley', tags: ['merkado', 'market_stall'] });
+    L.spawn('alley-stall', (b) => buildMarketStall(b, kinds[(i + 3) % 6], i + 9), { pos: on(x + 4.6, z), rot: [0, -Math.PI / 2, 0] }, { group: 'alley', tags: ['merkado', 'market_stall'] });
+  }
+  L.spawn('alley-lights', (b) => {
+    for (let z = z0 + 3; z < z1 - 4; z += 6) {
+      const a = new THREE.Vector3(x - 3.2, bH(x - 3.2, z) + 3.3, z);
+      const c = new THREE.Vector3(x + 3.2, bH(x + 3.2, z + 3) + 3.3, z + 3);
+      for (const p of [a, c]) b.cyl(0.06, 3.3, { color: 0x6a5238, radial: 6 }, { pos: [p.x, p.y - 1.65, p.z] });
+      buildLightString(b, a, c, 8);
+    }
+  }, {}, { ...FIXED, tags: ['merkado', 'string_lights'] });
+}
+
+/** The quiet shell beach under the hill: shades, talisay, and tide pools with starfish (dry at low tide). */
+function pukaBeach(L: LevelBuilder, r: () => number) {
+  for (const [x, z] of [[-130, 20], [-112, 21], [-94, 22]] as const) L.spawn('shade', (b) => buildBeachShade(b), { pos: on(x, z) }, { group: 'puka', tags: ['puka_beach'] });
+  for (const [x, z] of [[-120, 27], [-86, 27]] as const) L.spawn('talisay', (b) => buildTalisay(b, Math.abs(x) + 1), { pos: on(x, z) }, { group: 'flora', tags: ['tree', 'talisay', 'puka_beach'] });
+  for (const [x, z] of [[-104, 25], [-132, 25], [-80, 26]] as const) L.spawn('sea-grapes', (b) => buildSeaGrapes(b, Math.abs(x)), { pos: on(x, z) }, { group: 'flora', tags: ['sea_grapes', 'puka_beach'] });
+  // Tide-pool rocks in the shallows: underwater at high tide, out of the water at low tide.
+  for (let i = 0; i < 9; i++) {
+    const x = PUKA.x0 + 6 + i * 6 + r() * 2;
+    const z = 9.4 + r() * 1.8;
+    L.spawn('tide-pool', (b) => buildTidePoolRock(b, i + 3), { pos: on(x, z, -0.15) }, { ...FIXED, group: 'tidepools', tags: ['tide_pool', 'rock'] });
+  }
+  STARFISH.forEach(([x, z, c]) => L.spawn('starfish', (b) => buildStarfish(b, c), { pos: on(x, z), rot: [0, x, 0] }, { ...FIXED, tags: ['starfish', 'bituin_dagat'] }));
+}
+
+/** Starfish in the tide pools (x, z, color). */
+export const STARFISH: [number, number, number][] = [[-126, 10.2, 0xff7a3a], [-112, 10.6, 0xff4f6d], [-98, 10, 0x3ab8ff], [-90, 10.8, 0xffc93c]];
+
+/** Rock faces on the ridge and the viewpoint hill (their solid cores stay the terrain's). */
+function rockFaces(L: LevelBuilder) {
+  L.spawn('ridge-faces', (b) => {
+    for (let z = -16; z < 130; z += 18) {
+      b.at({ pos: [RIDGE.x0 + 0.6, bH(RIDGE.x0 - 1, z + 9) - 0.5, z + 9], rot: [0, -Math.PI / 2, 0] }, () => buildKarstFace(b, 18.5, 12, Math.abs(z) + 3, false));
+      b.at({ pos: [RIDGE.x1 - 0.6, bH(RIDGE.x1 + 1, z + 9) - 0.5, z + 9], rot: [0, Math.PI / 2, 0] }, () => buildKarstFace(b, 18.5, 12, Math.abs(z) + 7, false));
+    }
+  }, {}, { ...FIXED, tags: ['rock', 'cliff'], flags: { anchored: true, photographable: false } });
+  L.spawn('hill-faces', (b) => {
+    for (let x = HILL.x0 + 2; x < HILL.x1 - 2; x += 16) b.at({ pos: [x + 8, bH(x + 8, HILL.z0 - 2) - 0.5, HILL.z0 + 0.6], rot: [0, Math.PI, 0] }, () => buildKarstFace(b, 16.5, 20, Math.abs(x) + 11, false));
+    for (let z = HILL.z0 + 2; z < HILL.z1 - 2; z += 16) {
+      if (z + 16 > TRAIL.z - 4 && z < TRAIL.z + 4) continue; // the trail's cutting
+      b.at({ pos: [HILL.x1 - 0.6, bH(HILL.x1 + 2, z + 8) - 0.5, z + 8], rot: [0, Math.PI / 2, 0] }, () => buildKarstFace(b, 16.5, 20, Math.abs(z) + 13, false));
+    }
+  }, {}, { ...FIXED, tags: ['rock', 'cliff'], flags: { anchored: true, photographable: false } });
 }
 
 function willysRock(L: LevelBuilder) {
@@ -168,6 +250,11 @@ function willysRock(L: LevelBuilder) {
     b.add(S.sphere(0.22, 10), { color: 0xffffff }, { pos: [8, 8.4, -45] });
   }, {}, { ...FIXED, tags: ['willys_rock', 'landmark'] });
   L.spawn('palm', (b) => buildPalm(b, 6, 9), { pos: [-6, 12, -40] }, { ...FIXED, tags: ['tree', 'palm'] });
+  // Natural rock over the islet's boxes (the notch, where the mirrored stairs go, stays clear).
+  L.spawn('islet-rock', (b) => {
+    b.at({ pos: [-3, -2, -38] }, () => buildRockDressing(b, 18, 14, 16, 5, 0x8a847a, [true, true, true, false]));
+    b.at({ pos: [14.75, -2, -34] }, () => buildRockDressing(b, 10.5, 14, 24, 9, 0x7a746a, [true, true, false, true]));
+  }, {}, { flags: { anchored: true, photographable: true }, tags: ['willys_rock'] });
   // The viewpoint trail's old photo, kept up on the rock.
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: [8, 6.1, -42.5] }, FIXED);
 }
@@ -197,6 +284,10 @@ export function buildBoracay() {
   resort(L, r);
   resortDeck(L);
   whiteBeach(L, r);
+  beachfront(L);
+  marketAlley(L);
+  pukaBeach(L, r);
+  rockFaces(L);
   willysRock(L);
   viewpointHill(L, r);
   return L.pieces;

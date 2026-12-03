@@ -97,6 +97,12 @@ export interface LevelDef {
    * once, takes away held photos with `takeTag` (a monkey snatches one) and shows `toast`.
    */
   triggers?: { zone: { pos: [number, number, number]; radius: number }; flag: string; needTag?: string; takeTag?: string; toast?: [string, string] }[];
+  /** Paraw sailboats sailing an ellipse offshore (photo subjects; `sunsetTag` while it is the afternoon). */
+  sailboats?: { center: [number, number]; rx: number; rz: number; count: number; tags?: string[]; sunsetTag?: string };
+  /** Foam along the waterline for x0..x1, found by scanning from the sea (fromZ) toward the land (toZ). */
+  surf?: { x0: number; x1: number; fromZ: number; toZ: number };
+  /** Ground materials that keep footprints. */
+  footprints?: import('@/terrain/heightfield').GroundId[];
   /** Dripping water in caves: drops fall from the top of each box to its bottom, looping. */
   drips?: { min: [number, number, number]; max: [number, number, number]; count: number }[];
   /** Night-only fountain light shows (photo subjects while running). */

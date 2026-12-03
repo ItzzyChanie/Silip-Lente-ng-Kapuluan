@@ -40,6 +40,7 @@ for (const level of LEVELS) {
         if (!s.open?.[side > 0 ? 0 : 1] && half < r.width / 2 + 10) continue;
         const ex = s.x + s.nx * half * side, ez = s.z + s.nz * half * side;
         if (coplanar(ex, ez, s.y)) continue;
+        if (lv.scenery?.sea && Math.abs(s.y - lv.scenery.sea.y) < 0.15) continue; // flush with the sea: seamless
         floating++;
         fAt ??= [Math.round(ex), Math.round(ez)];
       }
@@ -71,6 +72,29 @@ for (const level of LEVELS) {
       for (let z = z0; z <= z1; z += 2) { edge(x0, z, x0 <= b[0] + 0.01); edge(x1, z, x1 >= b[2] - 0.01); }
       out.push({ what: `fluid ${fi} ${f.kind} y=${f.y}`, edgePts: n, hanging: bad, worst: +worst.toFixed(2), at });
     });
+    // Land below the scenery sea outside any water: the sea plane would show over dry ground.
+    const sea = lv.scenery?.sea?.y;
+    if (sea !== undefined && b) {
+      const inFluid = (x, z) => (lv.fluids ?? []).some((f) => x >= f.min[0] - 1 && x <= f.max[0] + 1 && z >= f.min[1] - 1 && z <= f.max[1] + 1);
+      const rivers = (lv.rivers ?? []).map((r) => g.sampleRiver(r));
+      const inRiver = (x, z) => rivers.some((ss) => ss.some((s) => Math.hypot(s.x - x, s.z - z) < Math.max(s.hl, s.hr) + 1));
+      let low = 0, at = null, worst = 0, n = 0;
+      for (let x = b[0] + 1; x < b[2]; x += 2)
+        for (let z = b[1] + 1; z < b[3]; z += 2) {
+          n++;
+          const h = g.groundAt(x, z);
+          if (h >= sea - 0.02 || inFluid(x, z) || inRiver(x, z)) continue;
+          // Covered by something solid above the sea (a cave floor, wall or ceiling, a deck)? Then the plane is hidden.
+          const top = g.world.surfaceBelow(x, sea + 40, z, 40);
+          if (top !== null && top > sea) continue;
+          low++;
+          if (sea - h > worst) { worst = sea - h; at = [x, z]; }
+        }
+      out.push({ what: `land under the sea plane (y=${sea})`, samples: n, hanging: low, worst: +worst.toFixed(2), at });
+      // Water drawn below the sea plane would sit under a second, higher water layer (the plane).
+      const under = (lv.fluids ?? []).filter((f) => !f.hidden && f.kind === 'water' && f.y < sea - 0.05);
+      out.push({ what: 'water areas below the sea plane', hanging: under.length, at: under.map((f) => [f.min, f.max, f.y]) });
+    }
     return out;
   });
   for (const r of rep) {

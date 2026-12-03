@@ -49,10 +49,10 @@ export function LightZones({ level }: { level: LevelDef }) {
       lightState.daylight = [];
     };
   }, [level]);
-  // Sunset photos bring the low tide (Boracay).
+  // Sunset photos bring the low tide (Boracay) — and so does the afternoon itself, when it comes.
   useEffect(() => {
     if (!level.sunsetTide) return;
-    return subscribe((e) => {
+    const offPhoto = subscribe((e) => {
       if (e.type === 'photoPlaced' && e.timeOfDay === 'sunset' && !hasFlag('lowtide')) {
         setFlag('lowtide');
         setPeriod('hapon');
@@ -60,6 +60,16 @@ export function LightZones({ level }: { level: LevelDef }) {
         toast('unlock', 'Lumubog ang araw...', 'Bumaba ang tubig! Lumitaw ang sandbar papunta sa isla.');
       }
     });
+    const offTime = useTime.subscribe((s, prev) => {
+      if (s.period === 'hapon' && prev.period !== 'hapon' && !hasFlag('lowtide') && useGame.getState().started) {
+        setFlag('lowtide');
+        toast('unlock', 'Hapon na: low tide!', 'Bumaba ang tubig kasabay ng paglubog ng araw. Lumitaw ang sandbar.');
+      }
+    });
+    return () => {
+      offPhoto();
+      offTime();
+    };
   }, [level, epoch, resetKey]);
   useFrame((_, dt) => {
     const zones = level.lightZones;

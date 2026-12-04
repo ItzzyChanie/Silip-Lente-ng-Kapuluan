@@ -25,7 +25,7 @@ export function MainMenu() {
     <Backdrop dim={0.25}>
       <div className="flex w-full max-w-5xl items-center justify-between gap-6 px-6">
         <div className="hidden flex-col md:flex">
-          <img src={logoUrl} alt="SILIP logo" className="h-56 w-56 object-contain" />
+          <img src={logoUrl} alt="SILIP logo" className="h-72 w-72 object-contain" />
         </div>
         <MenuCard width="w-[min(94vw,400px)]">
           <div className="flex flex-col gap-2.5">

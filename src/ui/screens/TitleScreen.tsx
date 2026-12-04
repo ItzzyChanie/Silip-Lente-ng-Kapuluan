@@ -39,7 +39,7 @@ export function TitleScreen() {
           animate={{ rotate: [-4, 4, -4] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <img src={logoUrl} alt="SILIP logo" className="h-32 w-32 object-contain sm:h-40 sm:w-40" />
+          <img src={logoUrl} alt="SILIP logo" className="h-44 w-44 object-contain sm:h-56 sm:w-56" />
         </motion.div>
       </motion.div>
       <motion.p

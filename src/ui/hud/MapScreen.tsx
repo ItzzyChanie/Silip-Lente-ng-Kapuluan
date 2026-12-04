@@ -17,6 +17,7 @@ import { ICON } from '@/game/WorldLabels';
 import { currentObjective, objectiveTarget } from '@/game/guidance';
 import { explored, useMap } from '@/game/mapState';
 import { sfx } from '@/audio/sfx';
+import { useRideHud } from '@/game/rideHud';
 
 export function closeOverlay() {
   useHud.setState({ overlay: null });
@@ -47,11 +48,15 @@ export function MapScreen() {
   const H = z1 - z0;
   const at = (x: number, z: number) => ({ left: `${((x - x0) / W) * 100}%`, top: `${((z - z0) / H) * 100}%` });
   const P = playerState.position;
+  const playerHeading = playerState.yaw;
   const cur = open ? currentObjective() : null;
   const target = cur ? objectiveTarget(level, cur.def) : null;
   const save = activeSave();
   const got = new Set(save ? levelRecord(save, level.id).coins : []);
   const viewpoints = useMap.getState().viewpoints;
+  const ride = useRideHud((s) => s.levelId === levelId ? s.position : null);
+  const rideYaw = useRideHud((s) => s.yaw);
+  const rideModel = useRideHud((s) => s.model);
   const travel = (id: string) => {
     const pl = level.places?.find((p) => p.id === id);
     if (!pl?.travel) return;
@@ -85,8 +90,13 @@ export function MapScreen() {
                   <MapPin className="h-8 w-8 fill-jeep-yellow" />
                 </div>
               )}
+              {ride && (
+                <div title="Kinaroroonan ni Mang Kanor" className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink/80 bg-jeep-yellow px-1 text-base leading-5 shadow" style={at(ride[0], ride[2])}>
+                  <span className="block" style={{ transform: `rotate(${-rideYaw * 180 / Math.PI}deg)` }}>{rideModel === 'jeepney' ? '🚙' : rideModel === 'bangka' ? '🛶' : '🐴'}</span>
+                </div>
+              )}
               <div className="absolute -translate-x-1/2 -translate-y-1/2" style={at(P.x, P.z)}>
-                <Navigation className="h-7 w-7 fill-jeep-blue text-white drop-shadow" style={{ transform: `rotate(${(-playerState.yaw * 180) / Math.PI}deg)` }} />
+                <Navigation className="h-7 w-7 fill-jeep-blue text-white drop-shadow" style={{ transform: `rotate(${(-playerHeading * 180) / Math.PI}deg)` }} />
               </div>
             </div>
             <div className="flex w-64 flex-col gap-2 overflow-y-auto">

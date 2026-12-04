@@ -181,6 +181,8 @@ export interface RideStop {
   /** Length of the checked stretch after the stop (m). */
   len: number;
   msg: [string, string];
+  /** Human-readable destination shown on the ride-skip button and map HUD. */
+  name?: string;
 }
 
 export interface RideDef {

@@ -47,6 +47,7 @@ import { GuideBook, EntryBanner } from '@/ui/hud/GuideBook';
 import { LobbyPanels } from '@/ui/lobby/LobbyPanels';
 import { JeepneyRide } from '@/ui/lobby/JeepneyRide';
 import { getLevel, MENU_LEVEL } from '@/levels/registry';
+import { RideHud } from '@/ui/hud/RideHud';
 
 const PLAY_SCREENS: Screen[] = ['loading', 'game'];
 
@@ -174,6 +175,7 @@ export default function App() {
       </AnimatePresence>
       {screen === 'game' && <PauseMenu />}
       {screen === 'game' && <LevelComplete />}
+      {screen === 'game' && <RideHud />}
       {screen === 'game' && <LobbyPanels />}
       <JeepneyRide />
       <DevPanel />

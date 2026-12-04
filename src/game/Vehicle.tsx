@@ -25,6 +25,7 @@ import { LAYER_NO_PHOTO } from '@/photo/thumbnail';
 import { meshFrom } from './Kalesa';
 import { hasFlag, setFlag } from './levelScript';
 import { useFlashLights } from './LightSystems';
+import { useRideHud } from './rideHud';
 import type { LevelDef, RideDef, RideStop } from '@/levels/types';
 
 /** Arc-length parametrized polyline. */
@@ -73,10 +74,10 @@ const _seat = new THREE.Vector3();
 
 export function Vehicle({ level }: { level: LevelDef }) {
   const def = level.ride!;
-  return <VehicleInner def={def} />;
+  return <VehicleInner def={def} levelId={level.id} />;
 }
 
-function VehicleInner({ def }: { def: RideDef }) {
+function VehicleInner({ def, levelId }: { def: RideDef; levelId: string }) {
   const { world, rapier } = useRapier();
   const epoch = useGame((s) => s.levelEpoch);
   const resetKey = useGame((s) => s.resetKey);
@@ -106,14 +107,16 @@ function VehicleInner({ def }: { def: RideDef }) {
     s.wait = 0;
     s.stopMsg = -1;
     playerState.ride = null;
+    useRideHud.setState({ levelId, model: def.model, position: [0, 0, 0], yaw: 0, canDismount: false, canSkip: false, destination: '', skip: null });
     path.at(0, _p, _d);
     s.yaw = Math.atan2(_d.x, _d.z);
     model.position.copy(_p);
     model.rotation.y = s.yaw;
     return () => {
       playerState.ride = null;
+      if (useRideHud.getState().levelId === levelId) useRideHud.setState({ levelId: null, model: null, canDismount: false, canSkip: false, destination: '', skip: null });
     };
-  }, [epoch, resetKey, path, model]);
+  }, [epoch, resetKey, path, model, def.model, levelId]);
 
   // Board with E while the vehicle waits at the start.
   useEffect(() => {
@@ -121,6 +124,11 @@ function VehicleInner({ def }: { def: RideDef }) {
     const dismount = () => {
       const s = st.current;
       if (s.state !== 'boarding' && s.state !== 'riding') return;
+      if (def.model === 'jeepney' && !useRideHud.getState().canDismount) {
+        const next = def.stops?.find((stop) => stop.at > s.d + 0.1 && !hasFlag(stop.flag));
+        toast('info', 'Manatili muna sa jeep', `Hindi ka puwedeng bumaba habang nasa daan. ${next?.name ? `Susunod na hinto: ${next.name}. ` : ''}Gamitin ang Laktawan ang biyahe o pindutin ang Enter kung gusto mong dumiretso.`);
+        return;
+      }
       path.at(s.d, _p, _d);
       const side = new THREE.Vector3(_d.z, 0, -_d.x);
       const exit = _p.clone().addScaledVector(side, 2.2);
@@ -130,7 +138,11 @@ function VehicleInner({ def }: { def: RideDef }) {
       s.wait = 0;
       playerState.ride = null;
       teleportPlayer(exit, exitYaw);
-      toast('info', 'Bumaba ka sa sasakyan', 'Pindutin muli ang E para sumakay at magpatuloy.');
+      const stop = def.stops?.find((item) => Math.abs(item.at - s.d) < 1);
+      const reminder = def.model === 'jeepney' && stop
+        ? `Ayusin ang ${stop.name ?? 'daraanang sagabal'}, pagkatapos bumalik sa jeep at pindutin ang E para magpatuloy.`
+        : 'Pindutin muli ang E para sumakay at magpatuloy.';
+      toast('info', 'Bumaba ka sa sasakyan', reminder);
     };
     playerState.dismountRide = dismount;
     const unregister = registerInteractable({
@@ -145,10 +157,21 @@ function VehicleInner({ def }: { def: RideDef }) {
         s.state = 'boarding';
         s.wait = 1.2;
         playerState.ride = new THREE.Vector3();
+        // Reboarding from the cave water must return the camera controls to the rider.
+        playerState.swimming = false;
+        playerState.underwater = false;
+        playerState.velocity.set(0, 0, 0);
         playerState.yaw = s.yaw + Math.PI; // the player's yaw 0 looks toward -Z; the model's front is +Z
         sfx.pickup();
         setFlag('boarded');
-        toast('info', TOAST[def.model], 'Puwede kang kumuha ng litrato habang umaandar. Pindutin muli ang E para bumaba.');
+        if (def.model === 'jeepney') {
+          const next = def.stops?.find((stop) => stop.at > s.d + 0.1 && !hasFlag(stop.flag));
+          toast('info', TOAST[def.model], `Manatili sa jeep hanggang ${next?.name ?? 'Plaza Liwanag'}; nakatago ang E habang bumibiyahe. Puwede mong gamitin ang Laktawan ang biyahe o pindutin ang Enter.`);
+        } else {
+          toast('info', TOAST[def.model], def.model === 'bangka'
+            ? 'Pindutin ang kanang click para itaas ang camera; piliin ang Flash photo at mag-left click para ilagay sa madilim na pasukan. Pindutin muli ang E para bumaba.'
+            : 'Puwede kang kumuha ng litrato habang umaandar. Pindutin muli ang E para bumaba.');
+        }
       },
     });
     return () => {
@@ -206,6 +229,16 @@ function VehicleInner({ def }: { def: RideDef }) {
       s.wait -= dt;
       if (s.wait <= 0) s.state = 'riding';
     }
+    const stoppedForTask = def.stops?.find((stop) => Math.abs(s.d - stop.at) < 0.75 && !hasFlag(stop.flag));
+    // At the Taft stop, allow the player to clear the barricade on foot; the
+    // route flag advances as soon as the road is open, then reboarding resumes it.
+    if (def.model === 'jeepney' && s.state === 'idle' && stoppedForTask) {
+      s.check -= dt;
+      if (s.check <= 0) {
+        s.check = 0.3;
+        if (wayOpen(stoppedForTask)) setFlag(stoppedForTask.flag);
+      }
+    }
     if (s.state === 'riding' && !useGame.getState().result) {
       const stop = def.stops?.find((x) => s.d < x.at + 0.01 && s.d + def.speed * dt >= x.at - 0.01 && !hasFlag(x.flag));
       if (stop) {
@@ -255,9 +288,28 @@ function VehicleInner({ def }: { def: RideDef }) {
     if (def.model === 'kalesa' && s.state === 'riding') model.position.y += Math.abs(Math.sin(s.t * 6)) * 0.03;
     model.rotation.y = s.yaw;
     if (playerState.ride && (s.state === 'boarding' || s.state === 'riding')) {
+      playerState.swimming = false;
+      playerState.underwater = false;
       if (s.state === 'riding') playerState.yaw += turn;
       _seat.set(...def.seat).applyAxisAngle(THREE.Object3D.DEFAULT_UP, s.yaw).add(model.position);
       playerState.ride.copy(_seat);
+    }
+    const currentStop = def.stops?.find((stop) => Math.abs(s.d - stop.at) < 0.75 && !hasFlag(stop.flag));
+    const nextStop = def.stops?.find((stop) => stop.at > s.d + 0.75 && !hasFlag(stop.flag));
+    const skipTo = nextStop?.at ?? path.length;
+    const canSkip = def.model === 'jeepney' && s.state === 'riding' && !currentStop && skipTo > s.d + 1;
+    const canDismount = def.model !== 'jeepney' || (!!currentStop && s.state === 'riding');
+    const rideUi = useRideHud.getState();
+    if (rideUi.levelId !== levelId || rideUi.model !== def.model ||
+      Math.hypot(rideUi.position[0] - model.position.x, rideUi.position[2] - model.position.z) > 0.5 ||
+      rideUi.canDismount !== canDismount || rideUi.canSkip !== canSkip) {
+      useRideHud.setState({
+        levelId, model: def.model,
+        position: [model.position.x, model.position.y, model.position.z], yaw: s.yaw,
+        canDismount, canSkip,
+        destination: nextStop?.name ?? 'Plaza Liwanag',
+        skip: canSkip ? () => { if (st.current.state === 'riding') st.current.d = skipTo; } : null,
+      });
     }
   });
 

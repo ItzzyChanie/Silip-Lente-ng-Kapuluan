@@ -5,6 +5,7 @@ import { input } from './input';
 import { playerState } from './playerState';
 import { interactables, useInteract, type Interactable } from './interact';
 import { usePhotoUI } from '@/store/photoStore';
+import { useRideHud } from '@/game/rideHud';
 
 const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
@@ -15,9 +16,10 @@ export function InteractionSystem() {
     const st = useInteract.getState();
     const busy = usePhotoUI.getState().mode === 'aim' || playerState.frozen;
     if (playerState.ride) {
-      const prompt = playerState.dismountRide ? 'Bumaba sa sasakyan' : null;
+      const canDismount = !!playerState.dismountRide && useRideHud.getState().canDismount;
+      const prompt = canDismount ? 'Bumaba sa sasakyan' : null;
       if (st.targetId !== 'ride-exit' || st.prompt !== prompt) useInteract.setState({ targetId: prompt ? 'ride-exit' : null, prompt });
-      if (!busy && input.locked && input.pressed('interact')) playerState.dismountRide?.();
+      if (canDismount && !busy && input.locked && input.pressed('interact')) playerState.dismountRide?.();
       return;
     }
     camera.getWorldDirection(_fwd);

@@ -3,6 +3,7 @@
  * lights, photo system). Mutated every frame; never put this in React state.
  */
 import * as THREE from 'three';
+import { activeGround } from '@/terrain/activeGround';
 
 export type Locomotion = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land' | 'swim' | 'tread';
 
@@ -68,12 +69,21 @@ export const PLAYER_HEIGHT = PLAYER_HALF_HEIGHT * 2 + PLAYER_RADIUS * 2; // 1.7m
 /** Back to the last checkpoint (level spawn or the last checkpoint reached). */
 export function respawnPlayer() {
   playerState.swimming = false;
-  teleportPlayer(playerState.spawn, playerState.spawnYaw);
+  // Spawn above the sampled ground so uneven terrain or a stale checkpoint Y
+  // cannot put the capsule inside the floor. Gravity gives the player a short,
+  // visible drop back onto the checkpoint.
+  const landing = playerState.spawn.clone();
+  landing.y = activeGround(landing.x, landing.z, landing.y) + 0.9;
+  teleportPlayer(landing, playerState.spawnYaw);
 }
 
 /** Back to the last safe ground the player stood on (falls / stuck), else the checkpoint. */
 export function respawnSafe() {
   playerState.swimming = false;
-  if (playerState.safe) teleportPlayer(playerState.safe, playerState.safeYaw);
+  if (playerState.safe) {
+    const landing = playerState.safe.clone();
+    landing.y = activeGround(landing.x, landing.z, landing.y) + 0.9;
+    teleportPlayer(landing, playerState.safeYaw);
+  }
   else respawnPlayer();
 }

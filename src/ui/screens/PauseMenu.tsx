@@ -74,16 +74,15 @@ export function PauseMenu() {
             <MenuCard title={STR.paused} subtitle={`${getLevel(levelId).name} · ${formatTime(levelClock.time)}`} onBack={resume} width="w-[min(94vw,400px)]">
               <div className="flex flex-col gap-2.5">
                 <MenuButton variant="primary" icon={<Play className="h-6 w-6" />} label={STR.resume} onClick={resume} />
-                {!level.hub && (
-                  <MenuButton
-                    icon={<Flag className="h-6 w-6" />}
-                    label="Bumalik sa Checkpoint"
-                    onClick={() => {
-                      respawnPlayer();
-                      resume();
-                    }}
-                  />
-                )}
+                <MenuButton
+                  icon={<Flag className="h-6 w-6" />}
+                  label="Respawn"
+                  hint="Aangat nang kaunti, tapos babagsak sa huling checkpoint."
+                  onClick={() => {
+                    respawnPlayer();
+                    resume();
+                  }}
+                />
                 <LabelToggles />
                 <MenuButton icon={<Settings className="h-6 w-6" />} label={STR.menu.settings} onClick={() => useGame.getState().go('settings', 'game')} />
                 <MenuButton icon={<BookImage className="h-6 w-6" />} label={STR.menu.album} onClick={() => useGame.getState().go('album', 'game')} />

@@ -60,3 +60,8 @@ export function stageGarita(L: LevelBuilder) {
 export function stageFortBridge(L: LevelBuilder) {
   L.spawn('fort-bridge', (b) => buildDrawbridge(b, 9.6, 3.4), { pos: [-65, 0, -89.4] }, { tags: ['drawbridge', 'has_bridge', 'bridge'] });
 }
+
+/** The Puerta Real tower stair, staged facing the same way as the bastion gap. */
+export function stageTowerStairs(L: LevelBuilder) {
+  L.spawn('tower-stairs', (b) => b.stairs(3, 9 / 26, 0.4, 26, { color: 0xb8a47e, pattern: Pattern.cobble }), { pos: [0, 0, 0], rot: [0, Math.PI, 0] }, { tags: ['stairs', 'escalera'] });
+}

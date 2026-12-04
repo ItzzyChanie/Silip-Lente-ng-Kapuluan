@@ -128,7 +128,7 @@ export function objectiveTarget(level: LevelDef, d: ObjectiveDef): GuideTarget |
     if (typeof d.at === 'string') {
       const pl = placeById(level, d.at);
       if (pl) return { pos: new THREE.Vector3(...pl.pos), name: d.subject ?? pl.name };
-    } else return { pos: new THREE.Vector3(...d.at), name: '' };
+    } else return { pos: new THREE.Vector3(...d.at), name: d.subject ?? '' };
   }
   switch (d.kind) {
     case 'reach':

@@ -12,7 +12,7 @@ import { buildBelfry } from '@/models/colonial';
 import { buildAcacia } from '@/models/flora';
 import type { DecorDef } from '@/terrain/Decor';
 import type { SceneryDef } from '@/terrain/Scenery';
-import { stageDrawbridge, stageFortBridge, stageGarita } from '../stages';
+import { stageDrawbridge, stageFortBridge, stageGarita, stageTowerStairs } from '../stages';
 import type { PosterDef } from '@/photo/posters';
 import type { GapDef } from '@/game/gaps';
 import type { LevelDef, PlaceDef } from '../types';
@@ -61,6 +61,7 @@ const places: PlaceDef[] = [
   { id: 'colegio', name: 'Colegio', icon: 'school', pos: [-30, 15, -84], minor: true },
   { id: 'fort_santiago', name: 'Fort Santiago', icon: 'fort', pos: [-55, 17, -128], desc: 'Fuerte de Santiago, kung saan ikinulong si Rizal' , view: [-66, 6, -86] },
   { id: 'poster_fuerte', name: 'Lumang Larawan ng Tulay ng Fuerte', icon: 'photo', pos: [-61.5, iH(-61.5, -78) + 4.2, -78], desc: '[E] Kunin ang lumang larawan ng tulay' },
+  { id: 'poster_tower_stairs', name: 'Lumang Larawan ng Hagdan ng Torre', icon: 'photo', pos: [-4, iH(-4, 57) + 1.85, 57], desc: '[E] Kunin ang lumang larawan ng hagdan' },
   { id: 'fort_moat', name: 'Puwang: Tulay ng Fort Santiago', icon: 'slot', pos: [-65, 3, -94], desc: 'Nawawala ang tulay! Hanapin ang lumang larawan nito.' },
   { id: 'fort_gate', name: 'Fort Santiago Gate', icon: 'gate', pos: [-65, 15.5, -101] },
   { id: 'rizal_shrine', name: 'Rizal Shrine', icon: 'museum', pos: [-60, 9, -126] },
@@ -90,10 +91,22 @@ const POSTER_FUERTE: PosterDef = {
   shot: FORT_VIEW,
   range: 22,
 };
+const POSTER_TOWER_STAIRS: PosterDef = {
+  id: 'lumang-hagdan-torre',
+  title: 'Lumang Larawan: Hagdan ng Torre ng Puerta Real',
+  position: [-4, iH(-4, 57) + 1.85, 57],
+  yaw: 0,
+  stage: stageTowerStairs,
+  shot: { pos: [0, 1.55, 2], yaw: 0, pitch: 0.25 },
+  range: 18,
+};
 
 const gaps: GapDef[] = [
   { id: 'tulay', title: 'Tulay ng Puerta Real', box: { min: [-2.4, -1.6, MOAT_S.z0], max: [2.4, 0.6, MOAT_S.z1] }, poster: POSTER_TULAY, view: { pos: [0, iH(0, 103.2) + 1.55, 103.2], yaw: 0, pitch: -0.3 } },
   { id: 'fuerte', title: 'Tulay ng Fort Santiago', box: { min: [-66.8, -1.6, MOAT_F.z0], max: [-63.2, 0.6, MOAT_F.z1] }, poster: POSTER_FUERTE, view: FORT_VIEW },
+  // The copied tower stair is 3 m wide and about 10.4 m long. Keep the
+  // completion footprint close to that geometry so alignment also completes it.
+  { id: 'santa-barbara-stairs', title: 'Hagdan ng Baluarte de Santa Barbara', box: { min: [-93.6, 0, -133], max: [-90.4, 9, -122] }, poster: POSTER_TOWER_STAIRS, view: { pos: [-92, 1.55, -120], yaw: 0, pitch: 0.25 } },
 ];
 
 const decor: DecorDef[] = [
@@ -188,6 +201,7 @@ export const intramuros: LevelDef = {
   posters: [
     POSTER_TULAY,
     POSTER_FUERTE,
+    POSTER_TOWER_STAIRS,
     {
       id: 'lumang-garita',
       title: 'Lumang Larawan: Ang Garita sa Muralla',
@@ -242,7 +256,8 @@ export const intramuros: LevelDef = {
         { id: 'tomas', kind: 'talk', text: 'Kausapin si Don Tomas sa Plaza de Roma', npc: 'tomas', hints: ['Diretso sa Calle Real hanggang Plaza de Roma (sa harap ng Manila Cathedral).', 'Si Don Tomas ang may tandang ! malapit sa walang-lamang pedestal.', 'Lumapit kay Don Tomas at pindutin ang E.'] },
         { id: 'fountain', kind: 'placeInZone', text: 'Ibalik ang fuente sa pedestal ng Plaza de Roma (kunan ang fuente sa Plaza San Luis)', tag: 'fountain', zone: { pos: [0, 1.2, -20], radius: 3 }, slot: { y: 1.28 }, from: 'plaza_san_luis', subject: 'Fuente', hints: ['Ang kaparehong fuente ay nasa Plaza San Luis, sa tapat ng San Agustin Church.', 'Kunan ng litrato ang fuente (Right Click para itaas ang kamera, Left Click para kumuha). Dapat buo ang fuente sa litrato.', 'Bumalik sa Plaza de Roma, humarap sa kumikinang na bilog sa pedestal at ilagay ang litrato.'] },
         { id: 'fuerte', kind: 'flag', text: 'Ibalik ang nawawalang Tulay ng Fort Santiago (lumang larawan sa dulo ng Calle de Santiago)', flag: 'gap:fuerte', at: 'fort_moat', from: 'poster_fuerte', subject: 'Tulay', hints: ['Pumunta sa harap ng Fort Santiago Gate: nawawala ang tulay sa ibabaw ng moat.', 'May lumang larawan ng tulay sa poster stand malapit (sa dulo ng Calle de Santiago). Pindutin ang E para kunin.', 'Hawak ang larawan, tumayo sa kumikinang na bilog sa harap ng moat, humarap sa gate. Kapag naging berde ang frame, mag-click.'] },
-        { id: 'bastion', kind: 'reach', text: 'Umakyat sa Baluarte de Santa Barbara sa Fort Santiago', zone: { pos: [(BASTION.x0 + BASTION.x1) / 2, FORT_H + 0.6, -135], radius: 6 }, at: 'santa_barbara', hints: ['Pumunta sa Baluarte de Santa Barbara sa loob ng Fort Santiago (hilagang-kanluran).', 'Gumuho ang hagdan nito. Ang Torre ng Puerta Real ay may hagdan na kasing-taas (9 m)!', 'Kunan nang diretso ang Hagdan ng Torre (sa likod ng Puerta Real), tapos sa Fort Santiago humarap sa baluarte at ilagay ito sa paanan.'] },
+        { id: 'bastion_stairs', kind: 'flag', text: 'Ilagay ang hagdan sa puwang sa paanan ng Baluarte de Santa Barbara', flag: 'gap:santa-barbara-stairs', at: [-92, 0, -120], subject: 'Ilagay ang hagdan dito', from: 'poster_tower_stairs', hints: ['Pumunta sa Baluarte de Santa Barbara sa loob ng Fort Santiago.', 'Kunin ang lumang larawan ng hagdan sa tabi ng Hagdan ng Torre, malapit sa Puerta Real.', 'Pumunta sa paanan ng baluarte, humarap sa pader at hawakan ang litrato ng hagdan. Lumapit o umatras hanggang maging berde ang frame, saka mag-click para ilagay.'] },
+        { id: 'bastion', kind: 'reach', text: 'Umakyat sa hagdan at marating ang ibabaw ng Baluarte de Santa Barbara', zone: { pos: [(BASTION.x0 + BASTION.x1) / 2, FORT_H + 0.6, -135], radius: 6 }, at: 'santa_barbara', hints: ['Naibalik na ang hagdan sa paanan ng Baluarte de Santa Barbara.', 'Umakyat sa hagdan hanggang sa ibabaw ng baluarte.', 'Sundan ang beacon papunta sa Liwanag Portal sa tuktok.'] },
         { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal sa ibabaw ng baluarte', hints: ['Nasa ibabaw ng Baluarte de Santa Barbara ang Liwanag Portal.', 'Sundan ang ilaw at lakarin papasok sa bilog.', 'Tumayo sa gitna ng portal.'] },
       ],
     },

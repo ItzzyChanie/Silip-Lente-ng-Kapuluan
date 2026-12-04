@@ -145,6 +145,9 @@ export function WorldLabels({ level }: { level: LevelDef }) {
       if (d.kind === 'placeInZone') {
         const what = d.subject ?? (d.tag ? (placeById(level, d.tag)?.name ?? d.tag) : 'litrato');
         out.push({ key: `slot:${o.missionId}:${d.id}`, icon: colorblind ? '⬇️' : ICON.slot, name: `Ilagay dito ang litrato ng ${what}`, pos: new THREE.Vector3(d.zone.pos[0], d.zone.pos[1] + 2.6, d.zone.pos[2]), accent: ACCENT.slot });
+      } else if (d.kind === 'flag' && d.at && d.subject) {
+        const pos = typeof d.at === 'string' ? placeById(level, d.at)?.pos : d.at;
+        if (pos) out.push({ key: `slot:${o.missionId}:${d.id}`, icon: colorblind ? '⬇️' : ICON.slot, name: `Ilagay dito ang litrato ng ${d.subject}`, pos: new THREE.Vector3(pos[0], pos[1] + 2.6, pos[2]), accent: ACCENT.slot });
       } else if (d.kind === 'photograph') {
         // A registry place becomes the photo target itself (no second label on top of it).
         const pl = placeById(level, d.tag);

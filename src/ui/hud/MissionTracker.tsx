@@ -12,8 +12,9 @@ import { formatTime } from '@/engine/levelClock';
 import { useEffect, useRef } from 'react';
 import { guideScreen } from '@/game/ObjectiveBeacon';
 import { trackedMission } from '@/game/guidance';
+import { objDef } from '@/game/missions';
 
-function Objectives({ m, compact }: { m: MissionState; compact?: boolean }) {
+function Objectives({ m, level, compact }: { m: MissionState; level: ReturnType<typeof getLevel>; compact?: boolean }) {
   return (
     <ul className="mt-1 space-y-0.5">
       {m.objectives.map((o) => (
@@ -21,6 +22,17 @@ function Objectives({ m, compact }: { m: MissionState; compact?: boolean }) {
           {o.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-rice" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink/40" />}
           <span>
             {o.text}
+            {!compact && (() => {
+              const def = objDef(m.id, o.id);
+              if (!def?.from) return null;
+              const source = level.places?.find((p) => p.id === def.from)?.name ?? def.from;
+              const targetId = typeof def.at === 'string' ? def.at : undefined;
+              const target = targetId ? level.places?.find((p) => p.id === targetId)?.name : undefined;
+              const guide = def.kind === 'flag'
+                ? `Postcard guide: kunin ang ${def.subject ?? 'lumang larawan'} sa ${source} (E), saka piliin at ilagay sa ${target ?? 'kumikinang na marka'}.`
+                : `Photo guide: kunan ang ${def.subject ?? 'bagay'} sa ${source}, saka ilagay sa ${target ?? 'minarkahang lugar'}.`;
+              return <span className="mt-0.5 block text-xs font-medium leading-relaxed text-jeep-blue">{guide}</span>;
+            })()}
             {o.target !== undefined && !compact && (
               <span className="ml-1 font-bold text-jeep-blue">
                 ({o.progress ?? 0}/{o.target})
@@ -61,7 +73,7 @@ export function MissionTracker() {
           <Flag className="h-4 w-4" /> {main.title}
           {main.done && <CheckCircle2 className="h-4 w-4 text-rice" />}
         </p>
-        <Objectives m={main} compact />
+        <Objectives m={main} level={getLevel(useGame.getState().levelId)} compact />
         <WhereLine />
         {timed && (
           <p className={`mt-1 flex items-center gap-1 font-display font-bold ${timed.timeLeft! < 15 ? 'animate-pulse text-jeep-red' : 'text-jeep-blue'}`}>
@@ -83,7 +95,7 @@ export function MissionLog() {
     <AnimatePresence>
       {open && (
         <motion.div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/30 p-3 sm:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="card my-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,620px)] overflow-y-auto overscroll-contain p-5 pt-7" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
+          <motion.div onWheel={(e) => e.stopPropagation()} className="card my-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,620px)] overflow-y-auto overscroll-contain p-5 pt-7" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
             <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl font-extrabold text-jeep-red">Mission Log</h2>
@@ -92,6 +104,7 @@ export function MissionLog() {
               </span>
             </div>
             <p className="mb-2 font-display font-bold text-narra">{level.name}</p>
+            <p className="mb-3 rounded-xl bg-jeep-blue/10 p-2 text-xs leading-relaxed text-ink/75">Gabay sa larawan: sundan ang beacon papunta sa puwang o bagay. Kunin ang postcard sa stand gamit ang E, piliin ito gamit ang 1–5 o mouse wheel, at mag-click para ilagay kapag berde ang frame. Para sa sarili mong kuha, itaas ang camera gamit ang kanang click at kumuha gamit ang kaliwang click.</p>
             {missions.length === 0 && <p className="py-6 text-center opacity-60">Malaya kang maglibot dito!</p>}
             <div className="space-y-2">
               {missions.map((m) => (
@@ -103,7 +116,7 @@ export function MissionLog() {
                     {m.failed && <span className="rounded-full bg-jeep-red px-2 text-xs text-white">Bigo</span>}
                   </p>
                   {m.desc && <p className="text-xs italic opacity-75">{m.desc}</p>}
-                  <Objectives m={m} />
+                  <Objectives m={m} level={level} />
                 </div>
               ))}
             </div>

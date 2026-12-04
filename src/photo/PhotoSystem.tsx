@@ -15,7 +15,7 @@ import { sfx } from '@/audio/sfx';
 import { LENSES, LENS_ORDER, frameFit } from './lenses';
 import { hasSkill, lensDef, SLOWMO_SCALE, zoomRange } from '@/game/skills';
 import { timeScale } from '@/engine/timeScale';
-import { toast } from '@/store/hudStore';
+import { toast, useHud } from '@/store/hudStore';
 
 /** Switch to the next unlocked lens. */
 export function cycleLens() {
@@ -49,6 +49,7 @@ export function PhotoSystem() {
     const cam = camera as THREE.PerspectiveCamera;
     const ui = usePhotoUI.getState();
     const game = useGame.getState();
+    const missionLogOpen = useHud.getState().missionLog;
     cooldown.current = Math.max(0, cooldown.current - dt);
     let mode: PhotoMode = ui.mode;
     let selected = ui.selected;
@@ -74,7 +75,7 @@ export function PhotoSystem() {
           sfx.select();
         }
       });
-      if (slots > 0 && mode !== 'aim') {
+      if (!missionLogOpen && slots > 0 && mode !== 'aim') {
         if (input.codePressed('WheelUp')) {
           selected = selected === null ? slots - 1 : (selected + slots - 1) % slots;
           sfx.select();
@@ -85,7 +86,7 @@ export function PhotoSystem() {
       }
       // ----- Lenses: C cycles unlocked lenses; wheel sets Zoom magnification while aiming -----
       if (input.pressed('lens')) cycleLens();
-      if (mode === 'aim' && ui.lens === 'zoom' && (input.codePressed('WheelUp') || input.codePressed('WheelDown'))) {
+      if (!missionLogOpen && mode === 'aim' && ui.lens === 'zoom' && (input.codePressed('WheelUp') || input.codePressed('WheelDown'))) {
         const [zMin, zMax] = zoomRange();
         const z = Math.round(Math.min(zMax, Math.max(zMin, ui.zoom + (input.codePressed('WheelUp') ? 0.25 : -0.25))) * 100) / 100;
         if (z !== ui.zoom) {

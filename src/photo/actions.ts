@@ -246,8 +246,10 @@ export function placeSelected(camera: THREE.PerspectiveCamera) {
 
   camera.updateMatrixWorld();
   let camWorld = camera.matrixWorld.clone();
-  // Gap alignment assist: close enough to the photo's viewpoint → snap to it exactly.
-  if (gapAssist.ready && gapAssist.gap && placing.posterId === gapAssist.gap.poster.id) {
+  // Gap alignment assist: normally snap when the player is close and facing the
+  // target. Some fitted pieces (such as stairs against a wall) always use their
+  // saved view so small camera-angle differences cannot leave a visible seam.
+  if (gapAssist.gap && placing.posterId === gapAssist.gap.poster.id && (gapAssist.ready || gapAssist.gap.alwaysSnap)) {
     camWorld = alignment(gapAssist.gap, camWorld).view;
     toast('reward', 'Tugma!', 'Naka-align ang litrato.');
   }

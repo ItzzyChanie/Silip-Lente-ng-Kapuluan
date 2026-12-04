@@ -27,6 +27,8 @@ export interface GapDef {
   view: { pos: [number, number, number]; yaw: number; pitch: number };
   /** Optional ride gate that opens as soon as this route gap is restored. */
   restoreFlag?: string;
+  /** Always place the matching poster from this saved view, regardless of the live camera angle. */
+  alwaysSnap?: boolean;
 }
 
 /** Live alignment state for the HUD (green frame) and the stand-here marker. */

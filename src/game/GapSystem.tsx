@@ -125,16 +125,17 @@ export function GapSystem({ level }: { level: LevelDef }) {
     const photo = meta ? session.photos.get(meta.id) : undefined;
     const gap = photo?.posterId ? open.find((g) => g.poster.id === photo.posterId) ?? null : null;
     gapAssist.gap = ui.mode === 'hold' ? gap : null;
-    if (!gapAssist.gap) {
+    const activeGap = gapAssist.gap;
+    if (!activeGap) {
       gapAssist.ready = false;
       return;
     }
     camera.updateMatrixWorld();
-    const a = alignment(gapAssist.gap, camera.matrixWorld);
+    const a = alignment(activeGap, camera.matrixWorld);
     const tol = tolerance();
     gapAssist.dist = a.dist;
     gapAssist.angle = a.angle;
-    gapAssist.ready = a.dist < tol.pos && a.angle < tol.deg;
+    gapAssist.ready = activeGap.alwaysSnap || (a.dist < tol.pos && a.angle < tol.deg);
   });
 
   return (

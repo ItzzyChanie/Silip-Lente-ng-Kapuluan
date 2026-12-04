@@ -283,6 +283,8 @@ function outside(L: LevelBuilder, r: () => number) {
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: [106.5, WALL_H + 0.07, -4], rot: [0, -Math.PI / 2, 0] }, FIXED);
   // The fort bridge's old photo, at the end of Calle de Santiago.
   L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(-61.5, -78), rot: [0, -Math.PI / 2, 0] }, FIXED);
+  // Postcard of the Puerta Real tower stairs, beside the foot of the stair run.
+  L.spawn('poster-stand', (b) => buildPosterStand(b), { pos: on(-4, 57) }, FIXED);
   for (let i = 0; i < 14; i++) {
     const x = -140 + i * 21 + r() * 6;
     const z = 120 + r() * 14;

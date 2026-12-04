@@ -4,7 +4,7 @@
 
 <p align="center"><em>The title screen and main menu of SILIP: Lente ng Kapuluan.</em></p>
 
-**Silip: Lente ng Kapuluan** is a colorful, cartoony 3D adventure and photo-puzzle game set across imaginative versions of the Philippines. It takes inspiration from *Viewfinder* and reimagines its photograph-and-world-bending idea through Filipino places, stories, humor, and everyday life.
+**Silip: Lente ng Kapuluan** is a web-based colorful, cartoony 3D adventure and photo-puzzle game set across imaginative versions of the Philippines. It takes inspiration from _Viewfinder_ and reimagines its photograph-and-world-bending idea through Filipino places, stories, humor, and everyday life.
 
 Play as a young photographer carrying Lola Remy's enchanted camera. Explore, meet people, discover landmarks, and help communities restore what has been lost. A photograph is more than a picture: place it into the world and the scene inside becomes real, creating bridges, stairs, paths, and other ways forward. Each world combines exploration, environmental puzzles, photography challenges, and local stories.
 
@@ -44,8 +44,8 @@ Views from the lobby and all eight worlds. These are existing gameplay screensho
 ## 1. One-time setup (beginner friendly)
 
 1. **Install Node.js (LTS version)** from <https://nodejs.org>. Pick the big green "LTS" button,
-   run the installer and keep clicking *Next* with the default options.
-2. *(Optional)* Install **VS Code** from <https://code.visualstudio.com> to look at or edit the code.
+   run the installer and keep clicking _Next_ with the default options.
+2. _(Optional)_ Install **VS Code** from <https://code.visualstudio.com> to look at or edit the code.
 3. Check that Node works: open **PowerShell** (Windows key → type "PowerShell") and run:
    ```
    node -v
@@ -76,43 +76,45 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 
 ## 4. Controls
 
-| Key | Action |
-| --- | --- |
-| **W A S D** | Move |
-| **Shift** | Run |
-| **Space** | Jump |
-| **Mouse** | Look around |
-| **V** | Switch first-person / third-person |
-| **Right Click (hold)** | Raise camera |
-| **Left Click** | Snap photo (camera raised) / place photo (photo held) |
-| **1–5 / Mouse wheel** | Hold a photo |
-| **C** | Switch lens (Standard, Wide, Panorama, Zoom, Lumang Litrato, Flash, Salamin, Double Exposure) |
-| **Mouse wheel (camera raised, Zoom lens)** | Zoom 0.5×–3×: placed photos grow or shrink |
-| **Q** | Put photo away |
-| **R** | Undo the last placement |
-| **E** | Interact / talk (in dialogue: E / Space / Click to continue, 1–3 to choose) |
-| **Tab** | Open / close the scrollable mission log |
-| **Hold Ctrl** | Show the mouse cursor to scroll or click menus; release Ctrl to return to the game cursor |
-| **G (hold)** | Emote wheel: flick the mouse toward an emote, release |
-| **T** | Ask Tarsi for a hint (1: where, 2: what, 3: how) |
-| **H** | Gabay guide book: welcome, controls, goals, landmarks |
-| **M** | Map: places, you, the current objective, fast travel to visited viewpoints |
-| **Space (swimming)** | Swim up / climb out at a low edge |
-| **C (swimming)** | Dive a little |
-| **F** | Photo mode |
-| **Esc** | Pause / free the mouse |
-| **`** (backtick, left of 1) | Developer panel (lighting, graphics presets, physics debug) |
-| **F3** *(dev)* | Debug overlay: colliders, water volumes, gaps, routes/paths, registry places |
-| **F8** *(dev)* | Bug report: downloads a screenshot + position + mission state |
+| Key                                        | Action                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| **W A S D**                                | Move                                                                                          |
+| **Shift**                                  | Run                                                                                           |
+| **Space**                                  | Jump                                                                                          |
+| **Mouse**                                  | Look around                                                                                   |
+| **V**                                      | Switch first-person / third-person                                                            |
+| **Right Click (hold)**                     | Raise camera                                                                                  |
+| **Left Click**                             | Snap photo (camera raised) / place photo (photo held)                                         |
+| **1–5 / Mouse wheel**                      | Hold a photo                                                                                  |
+| **C**                                      | Switch lens (Standard, Wide, Panorama, Zoom, Lumang Litrato, Flash, Salamin, Double Exposure) |
+| **Mouse wheel (camera raised, Zoom lens)** | Zoom 0.5×–3×: placed photos grow or shrink                                                    |
+| **Q**                                      | Put photo away                                                                                |
+| **R**                                      | Undo the last placement                                                                       |
+| **E**                                      | Interact / talk (in dialogue: E / Space / Click to continue, 1–3 to choose)                   |
+| **Tab**                                    | Open / close the scrollable mission log                                                       |
+| **Hold Ctrl**                              | Show the mouse cursor to scroll or click menus; release Ctrl to return to the game cursor     |
+| **G (hold)**                               | Emote wheel: flick the mouse toward an emote, release                                         |
+| **T**                                      | Ask Tarsi for a hint (1: where, 2: what, 3: how)                                              |
+| **H**                                      | Gabay guide book: welcome, controls, goals, landmarks                                         |
+| **M**                                      | Map: places, you, the current objective, fast travel to visited viewpoints                    |
+| **Space (swimming)**                       | Swim up / climb out at a low edge                                                             |
+| **C (swimming)**                           | Dive a little                                                                                 |
+| **F**                                      | Photo mode                                                                                    |
+| **Esc**                                    | Pause / free the mouse                                                                        |
+| **`** (backtick, left of 1)                | Developer panel (lighting, graphics presets, physics debug)                                   |
+| **F3** _(dev)_                             | Debug overlay: colliders, water volumes, gaps, routes/paths, registry places                  |
+| **F8** _(dev)_                             | Bug report: downloads a screenshot + position + mission state                                 |
 
 ### Finding your way
+
 - Every place has a big floating name (Settings → Gabay & Oras: Always / Nearby / Off, text size, colorblind markers).
 - The current objective has a pillar of light, an arrow at the screen edge with the distance, and a 📍 line in the tracker.
-- Missing parts of a world (*puwang*) glow purple. Find their old photo, hold it, stand on the green ring: when the
+- Missing parts of a world (_puwang_) glow purple. Find their old photo, hold it, stand on the green ring: when the
   frame turns green, click — it snaps into place.
 - "Paano Maglaro" (How to Play) is on the title screen and main menu.
 
 ### Lenses (press C to switch)
+
 - **Wide / Panorama**: capture bigger areas or long strips. **Zoom**: scroll while aiming; placed photos grow or shrink.
 - **Lumang Litrato**: the only lens that can place Lola's old (sepia) photos.
 - **Flash**: a photo taken in daylight (or in a sunbeam) carries its light into dark places.
@@ -121,6 +123,7 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
   it: both appear together in a single placement.
 
 ### Getting around Manila (the finale, the biggest map)
+
 - **The jeep** (Mang Kanor, at the terminal by Jones Bridge): the Jeepney Rush crosses the city, stopping at red
   lights. You can take and place photos from your seat.
 - **The train (LRT)**: climb the stairs or escalator of a station on Taft Avenue and press **E** on the platform
@@ -129,6 +132,7 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 - **Manila Bay sunset**: only in the afternoon. Lola's Orasan on the baywalk brings the afternoon back.
 
 ### Plaza Silip buildings
+
 - **Sari-sari Store** (Aling Nena): Film Rolls and cosmetics — try them on in the 3D preview first.
 - **Photo Studio** (Kuya Jun): change your look and wear what you own (drag the preview to spin it).
 - **Lola's Workshop**: spend Liwanag fragments (orbs in each world + first 3-star clears) on camera skills.
@@ -177,6 +181,7 @@ scripts/smoke-test.mjs  automated test: drives the game in a headless browser an
 ```
 
 ### How the world is built (for the curious)
+
 Every object is built from code with the **ModelBuilder**: small bevelled boxes, cylinders,
 arches and so on are merged into a few meshes. All world geometry carries the same vertex data
 (color, wind sway, surface pattern), so the photo mechanic can cut and copy anything.
@@ -206,7 +211,7 @@ node scripts/probe-shots.mjs mayon "x,z,yaw,pitch,first|third,dy;..." name  # sc
 node scripts/eval-level.mjs mayon "g.groundAt(0, 0)"  # load a level and print a debug expression
 ```
 
-## 7. Deploying for free *(filled in fully in the final phase)*
+## 7. Deploying for free _(filled in fully in the final phase)_
 
 - **Netlify**: drag the `dist` folder onto <https://app.netlify.com/drop>.
 - **Vercel / GitHub Pages**: upload the project; build command `npm run build`, output folder `dist`.

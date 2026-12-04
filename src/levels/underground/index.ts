@@ -60,6 +60,8 @@ const places: PlaceDef[] = [
   { id: 'gap_bw', name: 'Puwang: Boardwalk', icon: 'slot', pos: [BOARDWALK.x, BOARDWALK.y + 3, (BOARDWALK.gap0 + BOARDWALK.gap1) / 2] },
   { id: 'dalampasigan', name: 'Sabang Beach', icon: 'water', pos: g(92, 166, 5), desc: 'Mga bangka, alimango at isda sa dagat', view: g(58, 158, 3) },
   { id: 'gubat', name: 'Jungle Trail', icon: 'nature', pos: g(-4, 72, 8), desc: 'May mga unggoy, bayawak at kalaw!', view: g(-9, 89, 2.5) },
+  { id: 'unggoy_trail', name: 'Bahagi ng Trail na may mga Unggoy', icon: 'nature', pos: [-20, SHELF_Y + 2, 70], desc: 'Karaniwang gumagala rito ang mga unggoy.', minor: true },
+  { id: 'bayawak_trail', name: 'Trail ng mga Bayawak', icon: 'nature', pos: [24, SHELF_Y + 2, 76], desc: 'Hanapin ang bayawak sa mga bato at dahon sa bahaging ito ng trail.', minor: true },
   { id: 'ranger', name: 'Ranger Station', icon: 'house', pos: g(14, 70, 6), minor: true },
   { id: 'joy_photo', name: 'Litrato ni Ranger Joy', icon: 'photo', pos: g(JOY_STAND.x, JOY_STAND.z, 4.2), desc: '[E] Kunin ang litrato ng kalaw', minor: true },
   { id: 'bato_unggoy', name: 'Bato ng Unggoy', icon: 'nature', pos: [MONKEY_ROCK.x, SHELF_Y + MONKEY_ROCK.h + 2, MONKEY_ROCK.z], desc: 'Dito tumatambay si Pilyo, ang pilyong unggoy', minor: true },
@@ -73,7 +75,7 @@ const places: PlaceDef[] = [
   { id: 'poster_tulay', name: 'Lumang Larawan: Tulay sa Kweba', icon: 'photo', pos: [5.5, 4.2, -70], desc: '[E] Kunin ang lumang larawan' },
   { id: 'gap_tulay', name: 'Puwang: Tulay sa Kweba', icon: 'slot', pos: [FOOTBRIDGE.x, 3, (FISSURE.z0 + FISSURE.z1) / 2] },
   { id: 'lawa', name: 'Lawa sa Kweba', icon: 'water', pos: [-29, 3, -86], minor: true },
-  { id: 'alitaptap', name: 'Mga Alitaptap', icon: 'nature', pos: [-49, 3, -86], minor: true },
+  { id: 'alitaptap', name: 'Mga Alitaptap', icon: 'nature', pos: [-49, -2.2, -86], desc: 'Sa loob ng kuweba, malapit sa lawa.', minor: true },
   { id: 'balete', name: 'Puno ng Balete', icon: 'nature', pos: [13, 9, -98], desc: 'Dito nakatira ang Kapre', view: [-2, 3, -74] },
 ];
 
@@ -340,8 +342,8 @@ export const underground: LevelDef = {
       desc: 'Tulungan si Ranger Joy na bilangin ang mga hayop sa gubat.',
       reward: { piso: 100 },
       objectives: [
-        { id: 'unggoy', kind: 'photograph', text: 'Kunan ang isang unggoy', tag: 'monkey', at: 'gubat' },
-        { id: 'bayawak', kind: 'photograph', text: 'Kunan ang isang bayawak', tag: 'lizard', at: 'gubat' },
+        { id: 'unggoy', kind: 'photograph', text: 'Kunan ang isang unggoy', tag: 'monkey', at: 'unggoy_trail', subject: 'Unggoy' },
+        { id: 'bayawak', kind: 'photograph', text: 'Kunan ang isang bayawak', tag: 'lizard', at: 'bayawak_trail', subject: 'Bayawak' },
       ],
     },
     {

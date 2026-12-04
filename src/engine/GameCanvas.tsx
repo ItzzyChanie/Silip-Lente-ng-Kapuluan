@@ -64,6 +64,7 @@ import { Ambience } from '@/audio/Ambience';
 import { Flyers, Motes } from '@/art/Ambient';
 import { globalUniforms, outlineMaterial } from '@/art/materials';
 import { useGame } from '@/store/gameStore';
+import { useLoad } from '@/store/loadStore';
 import { useSettings } from '@/store/settingsStore';
 import type { LevelDef } from '@/levels/types';
 
@@ -86,28 +87,6 @@ function Ticker() {
   return null;
 }
 
-/**
- * Compile every shader the level needs while the loading screen is up, so the
- * first seconds of play don't stutter. Runs again for each level start.
- */
-function Precompile() {
-  const { gl, scene, camera } = useThree();
-  const epoch = useGame((s) => s.levelEpoch);
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      // Synchronous compile: compileAsync can throw inside three.js when a
-      // material is swapped out mid-compile (photo placement right after load).
-      try {
-        gl.compile(scene, camera);
-      } catch {
-        /* a missing program just compiles on first draw */
-      }
-    }, 300);
-    return () => window.clearTimeout(t);
-  }, [gl, scene, camera, epoch]);
-  return null;
-}
-
 /** Keeps the outline shader's resolution uniform in sync with the canvas. */
 function OutlineResolution() {
   const size = useThree((s) => s.size);
@@ -126,6 +105,11 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
   const lightPreset = useGame((s) => s.lightPreset);
   const physicsDebug = useGame((s) => s.physicsDebug);
   const resetKey = useGame((s) => s.resetKey);
+  const levelEpoch = useGame((s) => s.levelEpoch);
+  // Physics waits for the floor: the world is built over several frames.
+  // Match the visit as well as the level: returning to a previously visited
+  // level must not reuse its old ready flag while the new floor is still building.
+  const built = useLoad((s) => s.ready && s.levelId === level.id && s.epoch === levelEpoch);
   const gfx = GRAPHICS[graphics];
   const play = mode === 'play';
 
@@ -133,11 +117,17 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
   useMemo(() => {
     playerState.spawn.set(...level.spawn.pos);
     playerState.spawnYaw = level.spawn.yaw;
+    playerState.safe = null;
+    playerState.safeYaw = level.spawn.yaw;
+    playerState.velocity.set(0, 0, 0);
+    playerState.ride = null;
+    playerState.dismountRide = null;
+    playerState.swimming = false;
     respawnPlayer();
     playerState.pitch = -0.08;
     playerState.frozen = false;
     levelClock.reset();
-  }, [level, mode, resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [level, mode, resetKey, levelEpoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     useGame.getState().setLightPreset(level.lighting);
@@ -172,7 +162,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
       }}
     >
       <Suspense fallback={null}>
-        <Physics timeStep="vary" gravity={[0, -24, 0]} debug={physicsDebug} paused={!play}>
+        <Physics timeStep="vary" gravity={[0, -24, 0]} debug={physicsDebug} paused={!play || !built}>
           <WorldRoot level={level} graphics={graphics} />
           {play && <PlayerController />}
           {play && <PhotoSystem />}
@@ -236,7 +226,6 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
         <PostFX preset={graphics} />
         <Ticker />
         <OutlineResolution />
-        <Precompile />
       </Suspense>
     </Canvas>
   );

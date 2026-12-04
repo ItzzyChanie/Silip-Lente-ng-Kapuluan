@@ -18,7 +18,8 @@ export const PIER = { x: 10, y: 1.6, w: 3, z0: 112.5, z1: 147, gap0: 126, gap1: 
 /** The mangrove swamp and its elevated boardwalk up to the shelf. */
 export const SWAMP = { z0: 92, z1: 112, y: 0, bed: -2.2 };
 export const BOARDWALK = { x: -10, y: 1.4, w: 2.2, z0: 97, z1: 113, gap0: 101, gap1: 109 };
-export const BW_STAIRS = { n: 11, rise: (SHELF_Y - 1.4) / 11, run: 0.38 };
+// Give the stair a long enough run to overlap the shelf at its upper end.
+export const BW_STAIRS = { n: 11, rise: (SHELF_Y - 1.4) / 11, run: 0.62 };
 /** The lagoon at the cave mouth and Islaw's dock. */
 export const LAGOON = { x0: -30, x1: 30, z0: 14, z1: 40, y: -0.3 };
 export const DOCK = { x: 0, z: 42, y: 0.2 };

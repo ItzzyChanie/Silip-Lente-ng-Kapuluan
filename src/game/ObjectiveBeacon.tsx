@@ -60,7 +60,7 @@ export function ObjectiveBeacon({ level }: { level: LevelDef }) {
   const tmp = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock }) => {
     const cur = currentObjective();
-    const t = cur ? objectiveTarget(level, cur.def) : null;
+    const t = cur && useSettings.getState().showGuides ? objectiveTarget(level, cur.def) : null;
     if (!t) {
       parts.g.visible = false;
       guideScreen.active = false;

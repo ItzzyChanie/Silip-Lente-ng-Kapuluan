@@ -99,7 +99,7 @@ export const STR = {
     emote: 'Emote wheel',
     toggleView: '1st / 3rd person',
     photoMode: 'Photo mode',
-    hint: 'Ask Tarsi for a hint',
+    hint: 'Open Tarsi’s hint shop',
     guide: 'Gabay (guide book)',
     map: 'Map',
     dive: 'Dive (swimming)',

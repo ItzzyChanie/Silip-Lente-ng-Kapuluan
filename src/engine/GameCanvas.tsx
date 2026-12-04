@@ -199,7 +199,7 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
             {(level.trains || level.vistas || level.signalHeads || level.stations) && <CityLife level={level} />}
             <NunoSystem level={level} />
             <DialogueController />
-            <HintSystem level={level} />
+            <HintSystem />
             <HudController level={level} />
             <WorldPopups />
             <Sparkles />

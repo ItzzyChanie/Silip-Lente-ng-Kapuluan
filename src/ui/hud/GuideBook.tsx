@@ -117,7 +117,7 @@ export function GuideBook() {
               {tab === 'Welcome' && (level.welcome ? <WelcomeContent level={level} /> : <p className="py-4 text-sm">Mag-explore ka! Sundan ang ilaw para sa susunod na gagawin.</p>)}
               {tab === 'Controls' && (
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-                  {[...STR.controlList, ['T', 'Hint ni Tarsi'], ['H', 'Gabay (ito)'], ['M', 'Mapa']].map(([k, label]) => (
+                  {[...STR.controlList, ['T', 'Hint shop ni Tarsi'], ['H', 'Gabay (ito)'], ['M', 'Mapa']].map(([k, label]) => (
                     <div key={k + label} className="flex items-center gap-2">
                       <span className="keycap">{k}</span>
                       <span>{label}</span>

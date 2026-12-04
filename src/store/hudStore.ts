@@ -30,8 +30,8 @@ interface HudState {
   /** Highlighted wheel sector (-1 = none). */
   wheelSel: number;
   missionLog: boolean;
-  /** Full-screen overlays that free the mouse without pausing: the map (M) and the Gabay guide book (H). */
-  overlay: null | 'map' | 'guide';
+  /** Full-screen overlays that free the mouse without pausing: map, Gabay, and Tarsi's hint shop. */
+  overlay: null | 'map' | 'guide' | 'hint';
   /** Big title banner when entering a place. */
   banner: { title: string; sub: string; key: number } | null;
 }

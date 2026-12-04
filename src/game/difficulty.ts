@@ -8,8 +8,6 @@ export interface DifficultyDef {
   desc: string;
   /** Film per level; Infinity = unlimited. */
   film: number;
-  /** Tarsi hints per level; Infinity = anytime. */
-  hints: number;
   timers: boolean;
   speedrunTimer: boolean;
   rank: number;
@@ -21,9 +19,8 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyDef> = {
     id: 'chill',
     name: 'Chill',
     tagline: 'Petiks lang',
-    desc: 'Unlimited film, Tarsi hints anytime, no timers. Perfect for exploring.',
+    desc: 'Unlimited film, no timers, and the hint shop is always available for Liwanag.',
     film: Infinity,
-    hints: Infinity,
     timers: false,
     speedrunTimer: false,
     rank: 0,
@@ -33,9 +30,8 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyDef> = {
     id: 'normal',
     name: 'Normal',
     tagline: 'Sakto lang',
-    desc: 'Generous film and 3 hints per level. The way the game is meant to be played.',
+    desc: 'Generous film and no timers. Buy Tarsi’s hints with Liwanag when you need them.',
     film: 30,
-    hints: 3,
     timers: false,
     speedrunTimer: false,
     rank: 1,
@@ -45,9 +41,8 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyDef> = {
     id: 'mahirap',
     name: 'Mahirap',
     tagline: 'Medyo hard',
-    desc: 'Limited film, 1 hint per level and timers on some missions.',
+    desc: 'Limited film and timers on some missions. Buy Tarsi’s hints with Liwanag when you need them.',
     film: 14,
-    hints: 1,
     timers: true,
     speedrunTimer: false,
     rank: 2,
@@ -57,9 +52,8 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyDef> = {
     id: 'batikan',
     name: 'Batikan',
     tagline: 'Pro mode',
-    desc: 'Strict film, no hints and a speedrun timer that never stops. Finish to unlock the golden camera.',
+    desc: 'Strict film and a speedrun timer that never stops. Buy Tarsi’s hints with Liwanag if needed; finish to unlock the golden camera.',
     film: 8,
-    hints: 0,
     timers: true,
     speedrunTimer: true,
     rank: 3,

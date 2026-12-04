@@ -76,7 +76,7 @@ const PAGES: Page[] = [
     icon: '🎮',
     title: 'Mga Kontrol',
     lines: [],
-    steps: [...STR.controlList.map(([k, l]) => [k, l] as [string, string]), ['T', 'Hint ni Tarsi'], ['H', 'Gabay (guide book)'], ['M', 'Mapa'], ['Tab', 'Mission log']],
+    steps: [...STR.controlList.map(([k, l]) => [k, l] as [string, string]), ['T', 'Hint shop ni Tarsi'], ['H', 'Gabay (guide book)'], ['M', 'Mapa'], ['Tab', 'Mission log']],
   },
   {
     icon: '🧭',
@@ -85,7 +85,7 @@ const PAGES: Page[] = [
       '🏷️ May malalaking pangalan sa ibabaw ng bawat lugar. Pareho ito sa sinasabi ng mga tao at ng mission.',
       '🗺️ M: ang mapa, may mga lugar, ikaw, at ang layunin. Puwede kang mag-fast travel sa mga tanawin na napuntahan mo na.',
       '📘 H: ang Gabay. Nandito ulit ang welcome, mga kontrol, mga layunin at mga landmark.',
-      '🐒 T: humingi ng hint kay Tarsi (1: saan, 2: ano, 3: paano). Kapag na-stuck ka nang matagal, siya mismo ang mag-aalok.',
+      '🐒 T: buksan ang hint shop ni Tarsi. Ang basic hint ay 1 Liwanag; ang sunod-sunod na advanced na gabay ay 5 Liwanag.',
       '🏃 Nasa lobby (Plaza Silip) ka sa simula. Sumakay ng jeep sa Jeepney Terminal para pumunta sa unang lugar: Intramuros!',
     ],
   },

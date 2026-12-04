@@ -82,8 +82,8 @@ export function MissionLog() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-ink/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="card w-[min(94vw,620px)] p-5 pt-7" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
+        <motion.div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/30 p-3 sm:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="card my-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,620px)] overflow-y-auto overscroll-contain p-5 pt-7" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
             <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
             <div className="flex items-center justify-between">
               <h2 className="font-display text-2xl font-extrabold text-jeep-red">Mission Log</h2>

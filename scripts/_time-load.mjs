@@ -1,0 +1,30 @@
+import { chromium } from 'playwright-core';
+const level = process.argv[2] || 'manila';
+const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+await page.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded', timeout: 180000 });
+await page.waitForFunction(() => window.__silip && window.__silip.perf.frames > 30, null, { timeout: 180000 });
+const r = await page.evaluate(async (id) => {
+  const reg = await import('/src/levels/registry.ts');
+  const tp = await import('/src/terrain/terrainPieces.ts');
+  const tc = await import('/src/terrain/terrainCache.ts');
+  const L = reg.getLevel(id);
+  const t0 = performance.now();
+  const grid = L.terrain ? tc.terrainGrid(L.terrain) : null;
+  const t1 = performance.now();
+  const terr = L.terrain ? tp.buildTerrainPieces(L.terrain, grid) : [];
+  const t2 = performance.now();
+  const pieces = L.build();
+  const t3 = performance.now();
+  return { grid: Math.round(t1 - t0), terrain: Math.round(t2 - t1), build: Math.round(t3 - t2), pieces: pieces.length + terr.length };
+}, level);
+console.log(level, JSON.stringify(r));
+// Full load with frame gaps (how long the page is frozen at a time).
+await page.evaluate(() => { window.__gaps = []; let last = performance.now(); const f = () => { const n = performance.now(); if (n - last > 200) window.__gaps.push([Math.round(last), Math.round(n - last)]); last = n; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+const t0 = Date.now();
+await page.evaluate((l) => window.__silip.quickStart(l, 'normal'), level);
+await page.waitForFunction(() => window.__silip.game.getState().screen === 'game', null, { timeout: 170000 });
+const tGame = Date.now() - t0;
+await new Promise((r) => setTimeout(r, 8000));
+console.log('to game screen ms', tGame, 'freezes >200ms:', JSON.stringify(await page.evaluate(() => window.__gaps.map((g) => g[1]))));
+await browser.close();

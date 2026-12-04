@@ -139,7 +139,7 @@ The `dist/` folder is a normal static website. Deploy instructions are in sectio
 
 ## Saving and privacy
 
-Progress and settings are saved in this browser's local storage on your computer. There is no sign-in, game account, or cloud save required. Saves are local to this browser and device: clearing browser data or switching browsers/devices can remove or leave behind that progress. The project does not include an online account-based save system.
+The game automatically saves your three save slots and settings in your browser's **local storage**. This is persistent browser storage, not temporary memory, so progress remains after you close the tab. Saves belong to this browser profile and the site's address; they do not sync to another browser or device. Clearing this site's browser data can erase them. There is no sign-in or cloud save, and game progress is not uploaded to the game server.
 
 ## How to play
 
@@ -211,7 +211,8 @@ node scripts/probe-shots.mjs mayon "x,z,yaw,pitch,first|third,dy;..." name  # sc
 node scripts/eval-level.mjs mayon "g.groundAt(0, 0)"  # load a level and print a debug expression
 ```
 
-## 7. Deploying for free _(filled in fully in the final phase)_
+## 7. Deploying
 
 - **Netlify**: drag the `dist` folder onto <https://app.netlify.com/drop>.
-- **Vercel / GitHub Pages**: upload the project; build command `npm run build`, output folder `dist`.
+- **Vercel**: import the Git repository in the Vercel dashboard. Use `npm run build` as the build command and `dist` as the output directory. When Git integration is enabled, pushes to other branches create Preview deployments; pushes to the configured production branch deploy to the production site. A manual deployment does not automatically connect future Git pushes.
+- **GitHub Pages**: deploy the generated `dist` folder with a Pages workflow; set the Vite `base` option if the site is served from a repository subpath.

@@ -54,7 +54,7 @@ export function PhotoSystem() {
     let mode: PhotoMode = ui.mode;
     let selected = ui.selected;
 
-    if (!input.locked || playerState.frozen || playerState.swimming) {
+    if (!input.locked || playerState.frozen || (playerState.swimming && !playerState.ride)) {
       // The camera is put away while swimming (no photos underwater).
       if (mode === 'aim' || (playerState.swimming && mode === 'hold')) mode = 'idle';
     } else {

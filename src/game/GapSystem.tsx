@@ -107,6 +107,7 @@ export function GapSystem({ level }: { level: LevelDef }) {
         }
         if (cover / Math.max(1e-3, area) < 0.4) continue;
         setFlag(gapFlag(g.id));
+        if (g.restoreFlag) setFlag(g.restoreFlag);
         const c = gapCenter(g);
         sparkleBurst(c, 0xc8b8ff, 60);
         sfx.place();

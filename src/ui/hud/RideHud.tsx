@@ -11,13 +11,16 @@ const MAP_SPAN = 68;
 
 function Minimap() {
   const levelId = useGame((s) => s.levelId);
+  const cameraMode = useGame((s) => s.cameraMode);
   const image = useMap((s) => s.levelId === levelId ? s.image : null);
   const bounds = useMap((s) => s.bounds);
   const rideLevel = useRideHud((s) => s.levelId);
   const rideModel = useRideHud((s) => s.model);
   const ridePosition = useRideHud((s) => s.position);
   const rideYaw = useRideHud((s) => s.yaw);
-  const playerHeading = playerState.yaw;
+  // In third person the avatar faces its movement heading while the camera
+  // can orbit independently. Point the map marker with the avatar, not camera.
+  const playerHeading = cameraMode === 'third' ? playerState.bodyYaw : playerState.yaw;
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => setTick((v) => v + 1), 120);

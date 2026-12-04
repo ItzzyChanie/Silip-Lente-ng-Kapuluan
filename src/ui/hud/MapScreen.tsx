@@ -27,6 +27,7 @@ export function closeOverlay() {
 export function MapScreen() {
   const open = useHud((s) => s.overlay === 'map');
   const levelId = useGame((s) => s.levelId);
+  const cameraMode = useGame((s) => s.cameraMode);
   const image = useMap((s) => s.image);
   const bounds = useMap((s) => s.bounds);
   const [, tick] = useState(0);
@@ -48,7 +49,7 @@ export function MapScreen() {
   const H = z1 - z0;
   const at = (x: number, z: number) => ({ left: `${((x - x0) / W) * 100}%`, top: `${((z - z0) / H) * 100}%` });
   const P = playerState.position;
-  const playerHeading = playerState.yaw;
+  const playerHeading = cameraMode === 'third' ? playerState.bodyYaw : playerState.yaw;
   const cur = open ? currentObjective() : null;
   const target = cur ? objectiveTarget(level, cur.def) : null;
   const save = activeSave();

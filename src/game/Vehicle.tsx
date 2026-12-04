@@ -124,6 +124,7 @@ function VehicleInner({ def }: { def: RideDef }) {
       path.at(s.d, _p, _d);
       const side = new THREE.Vector3(_d.z, 0, -_d.x);
       const exit = _p.clone().addScaledVector(side, 2.2);
+      // Yaw 0 faces -Z, so the outward side vector's yaw faces back toward the vehicle.
       const exitYaw = Math.atan2(exit.x - _p.x, exit.z - _p.z);
       s.state = 'idle';
       s.wait = 0;

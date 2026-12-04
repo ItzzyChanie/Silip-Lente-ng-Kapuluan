@@ -243,8 +243,15 @@ export function buildAnimal(kind: AnimalKind, tint?: number): AnimalRig {
     case 'lizard': {
       const rig = base(0.25);
       rig.body.add(part((b) => {
-        b.box(0.06, 0.03, 0.18, { color: tint ?? 0xc8b88a, r: 0.012 }, { pos: [0, 0.02, 0] });
-        b.box(0.02, 0.02, 0.14, { color: tint ?? 0xc8b88a, r: 0.008 }, { pos: [0, 0.02, -0.15] });
+        const c = tint ?? 0x7b9b45;
+        b.box(0.2, 0.1, 0.42, { color: c, r: 0.045 }, { pos: [0, 0.12, 0] });
+        b.box(0.15, 0.08, 0.18, { color: c, r: 0.04 }, { pos: [0, 0.15, 0.27] });
+        b.add(S.sphere(0.025, 8, 6), { color: 0xffd84a }, { pos: [-0.045, 0.18, 0.34] });
+        b.add(S.sphere(0.025, 8, 6), { color: 0xffd84a }, { pos: [0.045, 0.18, 0.34] });
+        b.cyl(0.025, 0.42, { color: c, bevel: 0.02, radial: 6 }, { pos: [0, 0.11, -0.38], rot: [Math.PI / 2, 0, 0] });
+        for (const x of [-0.11, 0.11]) for (const z of [-0.13, 0.18]) {
+          b.box(0.07, 0.1, 0.07, { color: c, r: 0.025 }, { pos: [x, 0.06, z] });
+        }
       }));
       return rig;
     }

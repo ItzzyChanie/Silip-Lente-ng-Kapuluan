@@ -222,7 +222,7 @@ export const underground: LevelDef = {
     subtitle: 'Puerto Princesa · Palawan',
     about: 'Ang Underground River sa Palawan ay isang mahabang ilog sa loob ng bundok ng apog (limestone), sa ilalim ng matatarik na karst na balot ng gubat. Mula sa bayan at dalampasigan ng Sabang, dadaan ka sa bakawan, sa gubat ng mga unggoy, bayawak at kalaw, hanggang sa turquoise na lagoon. Sa loob ng kweba: mga pormasyong bato na parang kabute, kabayo, mais at kandila, mga paniki, kumikinang na mineral, at isang madilim na Silid ng Katedral. Madilim sa loob, kaya kailangan mo ng liwanag. May Kapre na nagbabantay sa dulo!',
     goal: 'Ibalik ang pantalan at ang boardwalk, sumakay sa bangka papasok sa kweba, dalhin ang liwanag sa dilim, at kausapin ang Kapre ng Balete.',
-    steps: ['Kunin ang lumang litrato ng pantalan sa stand at ilagay ito sa kumikinang na bilog.', 'Sa lagoon: kumuha ng Flash photo sa liwanag ng araw bago sumakay sa bangka ni Mang Islaw.', 'M = Mapa, H = Gabay, T = hint.'],
+    steps: ['Kunin ang lumang litrato ng pantalan sa stand at ilagay ito sa kumikinang na bilog.', 'Sa lagoon: kumuha ng Flash photo sa liwanag ng araw bago sumakay sa bangka ni Mang Islaw. Sa pasukan ng kuweba, piliin ito at mag-click para ilagay sa loob; aandar muli ang bangka kapag umilaw ang daan.', 'Pagdating sa silid ng balete, ibalik ang tulay, kausapin ang Kapre, saka hanapin at kunan ang mga alitaptap sa tabi ng lawa. M = Mapa, H = Gabay, T = hint.'],
     landmarks: ['sabang', 'dalampasigan', 'bakawan', 'gubat', 'bunganga', 'balete'],
   },
   lighting: 'cave',
@@ -250,7 +250,8 @@ export const underground: LevelDef = {
     // Swamp and lagoon water reach ~1.5 m past their flat beds, so the edges tuck under the banks.
     { kind: 'water', min: [-130, SWAMP.z0 - 1.5], max: [130, SWAMP.z1 + 1.5], y: SWAMP.y, hazard: true },
     { kind: 'water', min: [LAGOON.x0 - 1.5, LAGOON.z0], max: [LAGOON.x1 + 1.5, LAGOON.z1 + 1.5], y: LAGOON.y, hazard: true },
-    { kind: 'water', min: [-25, -66], max: [15, LAGOON.z0], y: -0.3, hazard: true, swim: false },
+    // The entrance tunnel is safe to swim through when the player dismounts at the Flash gate.
+    { kind: 'water', min: [-25, -66], max: [15, LAGOON.z0], y: -0.3, hazard: true, swim: true },
     { kind: 'water', min: [-38, -106], max: [-20, -66], y: -0.4, hazard: true, swim: false },
     { kind: 'water', min: [FISSURE.x0, FISSURE.z0], max: [FISSURE.x1, FISSURE.z1], y: FISSURE.y, hazard: true, swim: false },
     // The Katedral's black chasm (falling in sends you back to its entrance).
@@ -272,6 +273,8 @@ export const underground: LevelDef = {
     { pos: g(PIER.x, 116, 0.2), radius: 4, yaw: 0 },
     { pos: g(-8, 86, 0.2), radius: 4, yaw: 0 },
     { pos: g(0, DOCK.z + 4, 0.2), radius: 4, yaw: 0 },
+    // Dismounting at the Flash gate updates the respawn point to the cave entrance.
+    { pos: [0, -0.3, 11.5], radius: 3.5, yaw: 0 },
     { pos: [0, 0.2, -71], radius: 4, yaw: 0 },
     { pos: [KATEDRAL.entryX + 3.5, 0.2, KATEDRAL.stoneZ], radius: 3.5, yaw: Math.PI / 2 },
   ],
@@ -281,7 +284,7 @@ export const underground: LevelDef = {
     speed: 4.2,
     seat: [0, 0.45, -0.6],
     prompt: 'Sumakay sa bangka ni Mang Islaw',
-    stops: [{ at: 26, flag: 'lit_river', check: 'lit', len: 11, msg: ['Ang dilim sa loob!', 'Hindi makita ni Mang Islaw ang daan. Maglagay ng Flash photo (kuha sa liwanag) sa harap!'] }],
+    stops: [{ at: 26, flag: 'lit_river', check: 'lit', len: 11, msg: ['Huminto ang bangka sa madilim na pasukan', 'Hawakan ang Flash photo na kinunan sa maliwanag na lagoon, humarap sa loob ng kuweba, at mag-click para ilagay. Aandar muli ang bangka kapag umilaw ang daan. Pindutin ang E lang kung gusto mong bumaba; puwede kang lumangoy at sumakay muli.'] }],
     exit: { pos: [0, 0.2, -71], yaw: 0 },
   },
   posters: [POSTER_PIER, POSTER_BW, POSTER_FB, POSTER_JOY, POSTER_JOY_DROP],
@@ -327,11 +330,11 @@ export const underground: LevelDef = {
         { id: 'pier', kind: 'flag', text: 'Ibalik ang sirang pantalan ng Sabang', flag: 'gap:pier', at: 'gap_pier', from: 'poster_pier', subject: 'Pantalan', hints: ['Ang pantalan ay nasa hilaga ng bayan, tawid sa ilog.', 'Ang lumang larawan ay nasa stand malapit sa simula ng pantalan.', 'Maglakad sa pantalan hanggang sa kumikinang na bilog, humarap sa sira, at ilagay.'] },
         { id: 'boardwalk', kind: 'flag', text: 'Ibalik ang mangrove boardwalk', flag: 'gap:boardwalk', at: 'gap_bw', from: 'poster_bw', subject: 'Boardwalk', hints: ['Ang boardwalk ay nasa kanluran ng dulo ng pantalan.', 'May postcard ng boardwalk sa stand sa simula nito.', 'Tumayo sa kumikinang na bilog sa boardwalk at ilagay ang postcard.'] },
         { id: 'board', kind: 'flag', text: 'Sumakay sa bangka ni Mang Islaw', flag: 'boarded', at: 'daungan' },
-        { id: 'light', kind: 'flag', text: 'Liwanagan ang madilim na ilog (Flash lens)', flag: 'lit_river' },
+        { id: 'light', kind: 'flag', text: 'Sa pasukan ng kuweba, ilagay ang Flash photo sa unahan para ilawan ang daan', flag: 'lit_river', at: 'kuweba', hints: ['Huminto si Mang Islaw dahil madilim ang lagusan.', 'Piliin ang Flash photo na kinunan sa liwanag ng lagoon. Manatili sa bangka o bumaba gamit ang E.', 'Humarap sa lagusan at mag-click para ilagay ang litrato. Kapag umilaw ang daan, aandar muli ang bangka.'] },
         { id: 'arrive', kind: 'flag', text: 'Makarating sa silid ng balete', flag: 'ride_done' },
         { id: 'tulay', kind: 'flag', text: 'Ibalik ang tulay sa ibabaw ng bitak', flag: 'gap:tulay', at: 'gap_tulay', from: 'poster_tulay', subject: 'Tulay', hints: ['Nasa harap mo ang malalim na bitak sa sahig ng kweba.', 'May lumang larawan ng tulay sa stand sa tabi ng babaan.', 'Tumayo sa kumikinang na bilog at ilagay ang litrato.'] },
-        { id: 'talk', kind: 'talk', text: 'Kausapin ang malungkot na Kapre', npc: 'kapre', at: 'balete' },
-        { id: 'gift', kind: 'deliver', text: 'Ipakita sa Kapre ang litrato ng mga alitaptap', npc: 'kapre', tag: 'fireflies', from: 'alitaptap', subject: 'Alitaptap' },
+        { id: 'talk', kind: 'talk', text: 'Ibalik ang tulay, saka kausapin ang Kapre sa puno ng balete', npc: 'kapre', at: 'balete' },
+        { id: 'gift', kind: 'deliver', text: 'Hanapin at kunan ang mga alitaptap sa tabi ng lawa, saka ipakita ang litrato sa Kapre', npc: 'kapre', tag: 'fireflies', from: 'alitaptap', subject: 'Alitaptap' },
         { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal' },
       ],
     },
@@ -343,7 +346,7 @@ export const underground: LevelDef = {
       reward: { piso: 100 },
       objectives: [
         { id: 'unggoy', kind: 'photograph', text: 'Kunan ang isang unggoy', tag: 'monkey', at: 'unggoy_trail', subject: 'Unggoy' },
-        { id: 'bayawak', kind: 'photograph', text: 'Kunan ang isang bayawak', tag: 'lizard', at: 'bayawak_trail', subject: 'Bayawak' },
+        { id: 'bayawak', kind: 'photograph', text: 'Kunan ang isang buong bayawak na nakikita sa Trail ng mga Bayawak', tag: 'lizard', at: 'bayawak_trail', subject: 'Bayawak', hints: ['Hanapin ang mga bato at dahon sa trail sa ibabaw ng bangka at lagoon.', 'Tumingin sa maliliit na berdeng bayawak na gumagala sa lupa.', 'Lumapit para mapuno ng bayawak ang frame, saka kumuha ng litrato.'] },
       ],
     },
     {
@@ -378,6 +381,9 @@ export const underground: LevelDef = {
     { id: 'bilis', title: 'Mabilis na Bangkero', kind: 'challenge', objectives: [{ id: 'b', kind: 'underTime', text: 'Tapusin sa loob ng 6 na minuto', seconds: 360 }] },
   ],
   onObjective: (id, missionId) => {
+    if (missionId === 'main' && id === 'arrive') {
+      toast('info', 'Nasa kweba ka na!', 'Ibalik ang tulay sa unahan para makarating sa puno ng balete. Kausapin ang Kapre, saka hanapin ang mga alitaptap sa tabi ng lawa at kunan sila.');
+    }
     if (missionId === 'pilyo' && id === 'saging') {
       setFlag('unggoy_bumaba');
       toast('unlock', 'Bumaba si Pilyo!', 'Bumaba ang unggoy para sa saging... at nabitawan niya ang litrato ni Ranger Joy sa paanan ng bato!');

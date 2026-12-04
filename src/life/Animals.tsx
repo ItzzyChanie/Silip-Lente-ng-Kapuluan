@@ -84,7 +84,7 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
       const rig = buildAnimal(def.kind, tint);
       const s = def.spots?.[i];
       const home = s ? new THREE.Vector3(...s) : new THREE.Vector3(def.area[0] + (r() - 0.5) * def.area[2], 0, def.area[1] + (r() - 0.5) * def.area[2]);
-      if (!s) home.y = def.behavior === 'swim' || def.behavior === 'jump' ? def.y ?? 0 : ground(home.x, home.z);
+      if (!s) home.y = def.behavior === 'swim' || def.behavior === 'jump' ? def.y ?? 0 : ground(home.x, home.z) + (def.kind === 'lizard' ? 0.12 : 0);
       const a: Agent = { rig, pos: home.clone(), home, home0: home.clone(), herdI: -1, herdWait: i * 1.6, target: home.clone(), yaw: r() * Math.PI * 2, wait: r() * 3, t: r() * 10, mode: 'idle', follow: 0, phase: r() * 6 };
       if (def.behavior === 'flock') {
         a.mode = 'air';
@@ -171,7 +171,7 @@ function Group({ def, ground, graphics }: { def: LifeDef; ground: Ground; graphi
               R.head.rotation.x = 0;
             }
           }
-          a.pos.y = def.behavior === 'swim' ? (def.y ?? 0) + Math.sin(a.t * 2 + a.phase) * 0.02 : ground(a.pos.x, a.pos.z);
+          a.pos.y = def.behavior === 'swim' ? (def.y ?? 0) + Math.sin(a.t * 2 + a.phase) * 0.02 : ground(a.pos.x, a.pos.z) + (def.kind === 'lizard' ? 0.12 : 0);
           animateLegs(R, a.mode === 'move' ? a.t * 10 : 0);
           break;
         }

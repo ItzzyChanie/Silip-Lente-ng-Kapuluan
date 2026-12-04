@@ -38,6 +38,8 @@ export const playerState = {
   frozen: false,
   /** Seat position (feet) while riding a vehicle; the vehicle updates it every frame. */
   ride: null as THREE.Vector3 | null,
+  /** Installed by the active rideable vehicle; E uses it to dismount. */
+  dismountRide: null as (() => void) | null,
   /** Swimming (in a water volume deeper than the player). */
   swimming: false,
   /** The camera is below a water surface (blue tint, muffled sound). */

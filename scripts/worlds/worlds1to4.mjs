@@ -149,7 +149,13 @@ export async function intramuros() {
   await sleep(5000);
   p = await pos();
   check((await flagOn('boarded')) && p.x > -32, `intramuros: boarded the kalesa tour and it is moving (${JSON.stringify(p)})`);
-  await S(() => (window.__silip.playerState.ride = null)); // hop off
+  check(await S(() => document.body.innerText.includes('Bumaba sa sasakyan')), 'intramuros: E-to-exit prompt appears while riding');
+  await tap('KeyE');
+  check(!(await S(() => !!window.__silip.playerState.ride)), 'intramuros: pressed E to get off the kalesa');
+  await tap('KeyE');
+  check(!!(await S(() => window.__silip.playerState.ride)), 'intramuros: pressed E to board the kalesa again');
+  await tap('KeyE');
+  check(!(await S(() => !!window.__silip.playerState.ride)), 'intramuros: pressed E again to get off');
   await finish('intramuros', [-92, 9.6, -136.5]);
 }
 
@@ -522,6 +528,12 @@ export async function vigan() {
   await sleep(4000);
   p = await pos();
   check((await flagOn('boarded')) && p.x > -22, `vigan: boarded the kalesa tour and it is moving (${JSON.stringify(p)})`);
-  await S(() => (window.__silip.playerState.ride = null));
+  check(await S(() => document.body.innerText.includes('Bumaba sa sasakyan')), 'vigan: E-to-exit prompt appears while riding');
+  await tap('KeyE');
+  check(!(await S(() => !!window.__silip.playerState.ride)), 'vigan: pressed E to get off the kalesa');
+  await tap('KeyE');
+  check(!!(await S(() => window.__silip.playerState.ride)), 'vigan: pressed E to board the kalesa again');
+  await tap('KeyE');
+  check(!(await S(() => !!window.__silip.playerState.ride)), 'vigan: pressed E again to get off');
   await finish('vigan', [53, 16.6, -160]);
 }

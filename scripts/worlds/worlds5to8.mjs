@@ -299,6 +299,11 @@ export async function underground() {
   const stopped = (await pos()).z;
   await sleep(1000);
   check(Math.abs((await pos()).z - stopped) < 0.05 && !(await flagOn('lit_river')), `underground: the bangka waits at the dark stretch (z=${stopped})`);
+  check(await S(() => document.body.innerText.includes('Bumaba sa sasakyan')), 'underground: E-to-exit prompt appears while riding');
+  await tap('KeyE');
+  check(!(await S(() => !!window.__silip.playerState.ride)), 'underground: pressed E to get off the bangka');
+  await tap('KeyE');
+  check(!!(await S(() => window.__silip.playerState.ride)), 'underground: pressed E to board the bangka again');
   await look(0, 0);
   await sleep(300);
   await selectLast();
@@ -573,6 +578,11 @@ export async function manila() {
   await place();
   await sleep(1000);
   check((await objDone('main', 'bridge')) && (await flagOn('gap:jones')), 'manila: placed the Jones Bridge postcard from the jeep (gap 2, snap) and the jeep rolls on');
+  check(await S(() => document.body.innerText.includes('Bumaba sa sasakyan')), 'manila: E-to-exit prompt appears while riding');
+  await tap('KeyE');
+  check(!(await S(() => !!window.__silip.playerState.ride)), 'manila: pressed E to get off Mang Kanor\'s jeep');
+  await tap('KeyE');
+  check(!!(await S(() => window.__silip.playerState.ride)), 'manila: pressed E to board Mang Kanor\'s jeep again');
   await shot('manila-bridge');
   // The rush: along the river, down Luneta, along Kalaw, then north on Taft to the stalled traffic.
   await waitFor(() => { const q = window.__silip.playerState.position; return q.x > 45 && q.z > -197 && q.z < -150; }, null, 180000);

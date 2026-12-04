@@ -81,6 +81,7 @@ function VehicleInner({ def }: { def: RideDef }) {
   const epoch = useGame((s) => s.levelEpoch);
   const resetKey = useGame((s) => s.resetKey);
   const path = useMemo(() => new Path(def.path), [def]);
+  const boardInteractPos = useMemo(() => new THREE.Vector3(), []);
   const model = useMemo(() => {
     const g = meshFrom((b) => {
       if (def.model === 'jeepney') {
@@ -116,10 +117,24 @@ function VehicleInner({ def }: { def: RideDef }) {
 
   // Board with E while the vehicle waits at the start.
   useEffect(() => {
-    const start = path.at(0, new THREE.Vector3());
-    return registerInteractable({
+    path.at(0, boardInteractPos);
+    const dismount = () => {
+      const s = st.current;
+      if (s.state !== 'boarding' && s.state !== 'riding') return;
+      path.at(s.d, _p, _d);
+      const side = new THREE.Vector3(_d.z, 0, -_d.x);
+      const exit = _p.clone().addScaledVector(side, 2.2);
+      const exitYaw = Math.atan2(exit.x - _p.x, exit.z - _p.z);
+      s.state = 'idle';
+      s.wait = 0;
+      playerState.ride = null;
+      teleportPlayer(exit, exitYaw);
+      toast('info', 'Bumaba ka sa sasakyan', 'Pindutin muli ang E para sumakay at magpatuloy.');
+    };
+    playerState.dismountRide = dismount;
+    const unregister = registerInteractable({
       id: 'vehicle',
-      position: start,
+      position: boardInteractPos,
       radius: 4.5,
       prompt: def.prompt,
       enabled: () => st.current.state === 'idle',
@@ -132,10 +147,14 @@ function VehicleInner({ def }: { def: RideDef }) {
         playerState.yaw = s.yaw + Math.PI; // the player's yaw 0 looks toward -Z; the model's front is +Z
         sfx.pickup();
         setFlag('boarded');
-        toast('info', TOAST[def.model], 'Puwede kang kumuha at maglagay ng litrato habang umaandar.');
+        toast('info', TOAST[def.model], 'Puwede kang kumuha ng litrato habang umaandar. Pindutin muli ang E para bumaba.');
       },
     });
-  }, [def, path]);
+    return () => {
+      unregister();
+      if (playerState.dismountRide === dismount) playerState.dismountRide = null;
+    };
+  }, [def, path, boardInteractPos]);
 
   /** City driving: wait at red lights and behind traffic. */
   const mustYield = (pth: typeof path, d: number) => {
@@ -224,6 +243,7 @@ function VehicleInner({ def }: { def: RideDef }) {
     }
     // Pose: follow the path, turning smoothly; the rider's view turns along.
     path.at(s.d, _p, _d);
+    boardInteractPos.copy(_p);
     const target = Math.atan2(_d.x, _d.z);
     let dy = target - s.yaw;
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));

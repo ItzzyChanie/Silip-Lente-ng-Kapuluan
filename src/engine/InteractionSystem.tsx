@@ -12,10 +12,17 @@ const _to = new THREE.Vector3();
 export function InteractionSystem() {
   const camera = useThree((s) => s.camera);
   useFrame(() => {
+    const st = useInteract.getState();
+    const busy = usePhotoUI.getState().mode === 'aim' || playerState.frozen;
+    if (playerState.ride) {
+      const prompt = playerState.dismountRide ? 'Bumaba sa sasakyan' : null;
+      if (st.targetId !== 'ride-exit' || st.prompt !== prompt) useInteract.setState({ targetId: prompt ? 'ride-exit' : null, prompt });
+      if (!busy && input.locked && input.pressed('interact')) playerState.dismountRide?.();
+      return;
+    }
     camera.getWorldDirection(_fwd);
     let best: Interactable | null = null;
     let bestScore = -Infinity;
-    const busy = usePhotoUI.getState().mode === 'aim' || playerState.frozen;
     if (!busy) {
       for (const it of interactables()) {
         if (it.enabled && !it.enabled()) continue;
@@ -33,7 +40,6 @@ export function InteractionSystem() {
         }
       }
     }
-    const st = useInteract.getState();
     if ((best?.id ?? null) !== st.targetId) useInteract.setState({ targetId: best?.id ?? null, prompt: best?.prompt ?? null });
     if (best && input.locked && input.pressed('interact')) best.onInteract();
   });

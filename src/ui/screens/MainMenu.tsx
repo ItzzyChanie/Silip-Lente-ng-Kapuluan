@@ -6,6 +6,7 @@ import { DIFFICULTIES } from '@/game/difficulty';
 import { MenuButton, MenuCard, Backdrop } from '../kit';
 import { STR } from '@/i18n/strings';
 import { formatPlayTime } from './saveFormat';
+import logoUrl from '@/logo/silip-logo.png';
 
 export function startSave(slot: number) {
   const save = useSave.getState();
@@ -24,10 +25,7 @@ export function MainMenu() {
     <Backdrop dim={0.25}>
       <div className="flex w-full max-w-5xl items-center justify-between gap-6 px-6">
         <div className="hidden flex-col md:flex">
-          <h1 className="font-display text-8xl font-extrabold leading-none text-jeep-yellow [-webkit-text-stroke:5px_#2a1f1a] [paint-order:stroke_fill] drop-shadow-[0_6px_0_#2a1f1a]">
-            {STR.gameTitle}
-          </h1>
-          <p className="mt-2 w-fit rounded-full border-4 border-ink bg-jeep-blue px-4 font-display text-xl font-bold text-white">{STR.gameSubtitle}</p>
+          <img src={logoUrl} alt="SILIP logo" className="h-56 w-56 object-contain" />
         </div>
         <MenuCard width="w-[min(94vw,400px)]">
           <div className="flex flex-col gap-2.5">

@@ -4,6 +4,7 @@
  * again when the map opens if the world changed a lot. Also tracks explored
  * cells and visited viewpoints while playing.
  */
+import { useLoad } from '@/store/loadStore';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -109,7 +110,8 @@ export function MapCapture({ level }: { level: LevelDef }) {
 
   useFrame((_, dt) => {
     const s = st.current;
-    s.t += dt;
+    // Count from when the world is fully built (it goes in over several frames).
+    if (useLoad.getState().ready) s.t += dt;
     if (s.captured < 0 && s.t > 2.5 && world.pieces.length) {
       capture();
       thumbs();

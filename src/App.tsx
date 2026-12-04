@@ -3,11 +3,12 @@
  * screens and HUD layered on top, routed by `useGame().screen`.
  */
 import { AnimatePresence } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { GameCanvas } from '@/engine/GameCanvas';
 import { input } from '@/engine/input';
 import { useGame, type Screen } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
+import { useLoad } from '@/store/loadStore';
 import { FpsCounter } from '@/ui/hud/FpsCounter';
 import { DevPanel } from '@/ui/DevPanel';
 import { Viewfinder } from '@/ui/hud/Viewfinder';
@@ -68,6 +69,13 @@ function useGlobalWiring() {
     });
     const unsubErr = input.onLockErr((msg) => useGame.getState().setLockError(msg));
     const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
+        const g = useGame.getState();
+        if (g.screen === 'game' && g.started && g.locked && !g.result) {
+          e.preventDefault();
+          input.exitLock();
+        }
+      }
       if (e.code === 'Backquote') {
         const g = useGame.getState();
         if (!g.devPanel) input.exitLock();
@@ -75,11 +83,18 @@ function useGlobalWiring() {
       }
     };
     window.addEventListener('keydown', onKey);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code !== 'ControlLeft' && e.code !== 'ControlRight') return;
+      const g = useGame.getState();
+      if (g.screen === 'game' && g.started && !g.locked && !g.result && !g.devPanel && !useHud.getState().overlay) input.requestLock();
+    };
+    window.addEventListener('keyup', onKeyUp);
     return () => {
       unsubSettings();
       unsubLock();
       unsubErr();
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
     };
   }, []);
 }
@@ -127,10 +142,23 @@ export default function App() {
 
   const inLevel = PLAY_SCREENS.includes(screen) || ((screen === 'settings' || screen === 'album') && returnTo === 'game');
   const level = inLevel ? getLevel(levelId) : MENU_LEVEL;
+  const mode: 'play' | 'menu' = inLevel ? 'play' : 'menu';
+  // Entering a level: the loading screen paints first and says so (useLoad.prepare);
+  // only then does the canvas get the new world. Mounting a big world freezes the
+  // page for a while, and the player should be looking at the loading screen by
+  // then, not at a stuck menu.
+  const levelEpoch = useGame((s) => s.levelEpoch);
+  const prepared = useLoad((s) => s.levelId === levelId && s.epoch === levelEpoch);
+  const [shown, setShown] = useState({ level, mode });
+  useEffect(() => {
+    if (shown.level === level && shown.mode === mode) return;
+    if (screen === 'loading' && !prepared) return;
+    setShown({ level, mode });
+  }, [level, mode, screen, shown, prepared]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#8fd3ff]">
-      <GameCanvas level={level} mode={inLevel ? 'play' : 'menu'} />
+      <GameCanvas level={shown.level} mode={shown.mode} />
       {screen === 'game' && <Hud />}
       <AnimatePresence mode="wait">
         {screen === 'title' && <TitleScreen key="title" />}

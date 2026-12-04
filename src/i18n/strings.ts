@@ -123,7 +123,19 @@ export const STR = {
     thanks: 'Maraming salamat sa paglalaro!',
   },
   loading: {
-    messages: ['Nililinis ang lente...', 'Bumibili ng film sa tindahan...', 'Hinihintay ang jeep...', 'Halos nandiyan na!'],
+    title: 'Binubuo ang mundo…',
+    stages: {
+      scene: 'Inihahanda ang mga tao, sasakyan at karatula',
+      terrain: 'Hinuhubog ang lupa at tubig',
+      build: 'Itinatayo ang mga bahay, gusali at puno',
+      place: 'Inilalagay ang lahat sa mundo',
+      paint: 'Pinipintahan ang mundo',
+      finish: 'Huling ayos bago pumasok',
+    },
+    ready: 'Handa na! Papasok na…',
+    alive: 'Tumatakbo ang laro — hindi ito naka-hang.',
+    slow: 'Malaki ang mundong ito kaya medyo natatagalan. Kahit huminto sandali ang bar, tuloy pa rin ang pagbuo. Huwag isara o i-refresh ang page.',
+    seconds: (n: number) => `${n}s`,
   },
   pause: {
     restart: 'Restart Level',

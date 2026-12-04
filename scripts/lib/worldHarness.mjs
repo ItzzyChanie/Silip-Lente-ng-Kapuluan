@@ -104,7 +104,9 @@ export const shot = (n) => page.screenshot({ path: `test-shots/w-${n}.png` });
 
 export async function start(level) {
   await S(([l, d]) => window.__silip.quickStart(l, d), [level, DIFF]);
-  await page.waitForFunction((l) => window.__silip.game.getState().screen === 'game' && window.__silip.game.getState().levelId === l, level, { timeout: 30000 });
+  // Manila has a much larger build and a staged loading screen; allow its
+  // terrain + 682 pieces + shader warm-up to complete on slower test machines.
+  await page.waitForFunction((l) => window.__silip.game.getState().screen === 'game' && window.__silip.game.getState().levelId === l, level, { timeout: 60000 });
   await sleep(1500);
   await S(() => { window.__silip.input.forceLocked(true); window.__silip.game.getState().setCameraMode('first'); });
   await sleep(500);

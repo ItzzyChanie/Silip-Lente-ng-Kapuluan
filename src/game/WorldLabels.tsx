@@ -189,9 +189,12 @@ export function WorldLabels({ level }: { level: LevelDef }) {
       l.sprite.visible = false;
       if (l.near) l.near.visible = false;
       const d = l.spec.pos.distanceTo(P);
-      const max = mode === 'off' ? 0 : mode === 'nearby' ? (l.spec.minor ? 22 : 55) : l.spec.minor ? 30 : 450;
-      const imp = !l.spec.key.startsWith('place:') || cur?.def.at === l.spec.key.split(':')[1];
-      if (mode === 'off' || !(d < max || (imp && d < 600))) continue;
+      // Place names and guide labels ("Ilagay dito…", "Kunan…", the portal sign) have their own switches.
+      const isPlace = l.spec.key.startsWith('place:');
+      if (isPlace ? !st.showPlaceLabels || mode === 'off' : !st.showGuides) continue;
+      const max = mode === 'nearby' ? (l.spec.minor ? 22 : 55) : l.spec.minor ? 30 : 450;
+      const imp = !isPlace || cur?.def.at === l.spec.key.split(':')[1];
+      if (!(d < max || (imp && d < 600))) continue;
       cands.push({ l, d, imp });
     }
     cands.sort((a, b) => (a.imp === b.imp ? a.d - b.d : a.imp ? -1 : 1));

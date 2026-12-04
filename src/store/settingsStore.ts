@@ -16,8 +16,14 @@ export interface SettingsState {
   hudScale: number;
   reduceMotion: boolean;
   showFps: boolean;
-  /** Floating place labels: always, only near the player, or hidden. */
+  /** How far floating place names reach: always, only near the player ('off' = legacy, see showPlaceLabels). */
   labels: 'always' | 'nearby' | 'off';
+  /** Floating names of places: buildings, shops, houses, landmarks. */
+  showPlaceLabels: boolean;
+  /** Guides: "Ilagay dito ang litrato ng…", "Kunan: …", the portal sign, the objective light pillar and edge arrow. */
+  showGuides: boolean;
+  /** Name tags above people (NPCs). */
+  showNpcNames: boolean;
   /** Text size multiplier for labels and dialogue. */
   textScale: number;
   /** Colorblind-friendly markers (shapes + high-contrast colors). */
@@ -47,6 +53,9 @@ export const useSettings = create<SettingsState>()(
       reduceMotion: false,
       showFps: false,
       labels: 'always',
+      showPlaceLabels: true,
+      showGuides: true,
+      showNpcNames: true,
       textScale: 1,
       colorblind: false,
       tutorials: true,
@@ -68,7 +77,10 @@ export const useSettings = create<SettingsState>()(
         const b = { ...DEFAULT_BINDINGS, ...(p.bindings ?? {}) };
         // v2: H opens the Gabay guide book; Tarsi's hint moved to T.
         if (b.hint.length === 1 && b.hint[0] === 'KeyH') b.hint = ['KeyT'];
-        return { ...current, ...p, bindings: b };
+        // v3: labels 'off' becomes the separate show/hide switches.
+        const off = p.labels === 'off' && p.showPlaceLabels === undefined;
+        const lab = off ? { labels: 'always' as const, showPlaceLabels: false, showGuides: false } : {};
+        return { ...current, ...p, ...lab, bindings: b };
       },
     },
   ),

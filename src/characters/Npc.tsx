@@ -41,6 +41,8 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
   const body = useRef<RapierRigidBody>(null);
   const [bubble, setBubble] = useState<string | null>(null);
   const [showTags, setShowTags] = useState(false);
+  const showNames = useSettings((st) => st.showNpcNames);
+  const showGuides = useSettings((st) => st.showGuides);
   const st = useRef({
     pos: new THREE.Vector3(...def.pos),
     yaw: def.yaw,
@@ -201,10 +203,10 @@ export function Npc({ def, onAction }: { def: NpcDef; onAction?: (action: string
                 <div className="absolute -bottom-[9px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-ink/80 bg-white" />
               </div>
             )}
-            {marker && !bubble && (
+            {marker && showGuides && !bubble && (
               <div className="animate-bounce font-display text-3xl font-extrabold text-jeep-yellow [-webkit-text-stroke:2px_#2a1f1a]">{marker}</div>
             )}
-            {def.nameTag && (
+            {def.nameTag && showNames && (
               <div className="whitespace-nowrap rounded-full border-2 border-ink/70 bg-ink/70 px-2 py-0.5 font-display text-xs font-bold text-white">{def.name}</div>
             )}
           </div>

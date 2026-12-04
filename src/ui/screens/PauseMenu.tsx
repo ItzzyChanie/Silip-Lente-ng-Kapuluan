@@ -84,6 +84,7 @@ export function PauseMenu() {
                     }}
                   />
                 )}
+                <LabelToggles />
                 <MenuButton icon={<Settings className="h-6 w-6" />} label={STR.menu.settings} onClick={() => useGame.getState().go('settings', 'game')} />
                 <MenuButton icon={<BookImage className="h-6 w-6" />} label={STR.menu.album} onClick={() => useGame.getState().go('album', 'game')} />
                 <MenuButton
@@ -121,4 +122,33 @@ export function quitToMenu() {
   g.setResult(null);
   g.setStarted(false);
   g.go('menu');
+}
+
+/** Quick show/hide for the floating labels (same switches as Settings → Gabay). */
+function LabelToggles() {
+  const s = useSettings();
+  const chips: [string, boolean, (v: boolean) => void][] = [
+    ['Pangalan ng lugar', s.showPlaceLabels, (v) => s.set({ showPlaceLabels: v })],
+    ['Mga gabay', s.showGuides, (v) => s.set({ showGuides: v })],
+    ['Pangalan ng tao', s.showNpcNames, (v) => s.set({ showNpcNames: v })],
+  ];
+  return (
+    <div className="rounded-2xl border-2 border-ink/20 bg-white/60 px-3 py-2">
+      <p className="mb-1.5 text-left font-display text-sm font-extrabold">Mga label sa mundo</p>
+      <div className="flex flex-wrap gap-1.5">
+        {chips.map(([label, on, set]) => (
+          <button
+            key={label}
+            data-nav
+            aria-pressed={on}
+            onClick={() => set(!on)}
+            className={`rounded-full border-2 px-2.5 py-1 font-display text-sm font-bold transition-colors ${on ? 'border-ink bg-jeep-yellow text-ink' : 'border-ink/30 bg-white/70 text-ink/50 line-through'}`}
+          >
+            {on ? '👁 ' : '🚫 '}
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

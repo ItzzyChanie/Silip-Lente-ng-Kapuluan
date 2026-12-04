@@ -183,7 +183,10 @@ function GuideTab() {
   const s = useSettings();
   return (
     <div className="space-y-1">
-      <Choice label="Mga pangalan sa lugar (labels)" value={s.labels} options={[['always', 'Laging kita'], ['nearby', 'Malapit lang'], ['off', 'Wala']]} onChange={(v) => s.set({ labels: v })} />
+      <Toggle label="Pangalan ng mga lugar (gusali, tindahan, bahay, landmark)" value={s.showPlaceLabels} onChange={(v) => s.set({ showPlaceLabels: v })} hint="Ang malalaking pangalan na lumulutang sa ibabaw ng mga lugar." />
+      {s.showPlaceLabels && <Choice label="Gaano kalayo makikita ang mga pangalan" value={s.labels === 'off' ? 'always' : s.labels} options={[['always', 'Laging kita'], ['nearby', 'Malapit lang']]} onChange={(v) => s.set({ labels: v })} />}
+      <Toggle label="Mga gabay (“Ilagay dito ang litrato ng…”, “Kunan: …”, ilaw at arrow)" value={s.showGuides} onChange={(v) => s.set({ showGuides: v })} hint="Ang haligi ng liwanag, ang arrow sa gilid ng screen, at ang mga label ng gawain. Nasa mission tracker (Tab) pa rin ang mga gawain." />
+      <Toggle label="Pangalan ng mga tao (NPC)" value={s.showNpcNames} onChange={(v) => s.set({ showNpcNames: v })} />
       <Slider label="Laki ng teksto (labels & dialogue)" value={s.textScale} min={0.75} max={1.6} step={0.05} onChange={(v) => s.set({ textScale: v })} format={(v) => `${Math.round(v * 100)}%`} />
       <Toggle label="Colorblind-friendly markers" value={s.colorblind} onChange={(v) => s.set({ colorblind: v })} />
       <Toggle label="Ipakita ang tutorials at welcome card" value={s.tutorials} onChange={(v) => s.set({ tutorials: v })} />

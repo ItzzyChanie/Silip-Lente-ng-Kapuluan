@@ -542,6 +542,14 @@ export async function manila() {
   await shot('manila-start');
   await lens('standard');
   const poster = (id) => S((id) => window.__silip.currentLevel().posters.find((q) => q.id === id).position, id);
+  const beaconAt = (placeId) => S(async (id) => {
+    const { objectiveTarget } = await import('/src/game/guidance.ts');
+    const level = window.__silip.currentLevel();
+    const objective = level.missions.find((m) => m.id === 'main').objectives.find((o) => o.id === 'spirit');
+    const target = objectiveTarget(level, objective);
+    const place = level.places.find((p) => p.id === id);
+    return !!target && !!place && target.name === place.name && target.pos.distanceTo(new window.__silip.THREE.Vector3(...place.pos)) < 0.01;
+  }, placeId);
   // Gap 1: the Pasig Esplanade.
   let pp = await poster('mnl-esplanade');
   await tp([pp[0], pp[1] - 1.75 + 0.3, pp[2] - 1.7], Math.PI, -0.05);
@@ -621,6 +629,7 @@ export async function manila() {
   await walkUntil(() => window.__silip.playerState.position.y > 4.9, 10000);
   p = await pos();
   check(p.y > 4.9, `manila: climbed the museum stairs to the entrance (${JSON.stringify(p)})`);
+  check(await beaconAt('poster_arko'), "manila: spirit beacon points to Lola's Arko photo stand first");
   pp = await poster('lola-arko');
   await tp([pp[0], pp[1] - 1.75 + 0.3, pp[2] + 1.7], 0, -0.05);
   await tap('KeyE');
@@ -629,9 +638,11 @@ export async function manila() {
   const gotLola = await S(() => window.__silip.photoUI.getState().slots.some((m) => m.source === 'lola'));
   check(gotLola, "manila: picked up Lola's photo of the Arko");
   if (!gotLola) throw new Error("Lola's photo missing");
+  check(await beaconAt('parol'), 'manila: spirit beacon moves to the Higanteng Parol after collecting Lola’s photo');
   await S(() => window.__silip.photoUI.setState({ selected: null, mode: 'idle' }));
   await tp([-14, 0.3, -122], 0, 0.25);
   await snap();
+  check(await beaconAt('arko_mark'), 'manila: spirit beacon moves to the Arko placement marker after both photos are collected');
   await lens('double');
   await S(() => { const i = window.__silip.photoUI.getState().slots.findIndex((m) => m.source === 'lola'); window.__silip.photoUI.setState({ selected: i, mode: 'hold' }); });
   await sleep(500);

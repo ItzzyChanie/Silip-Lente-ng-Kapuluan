@@ -59,7 +59,7 @@ const POSTER_ARKO: PosterDef = { id: 'lola-arko', title: 'Litrato ni Lola: Ang A
 
 const gaps: GapDef[] = [
   { id: 'esplanade', title: 'Pasig Esplanade', box: { min: [ESPLANADE.gap0, RIVER.bed, ESPLANADE.z0], max: [ESPLANADE.gap1, EY + 0.9, ESPLANADE.z1] }, poster: POSTER_ESP, view: VIEW_ESP },
-  { id: 'jones', title: 'Gitna ng Jones Bridge', box: { min: [BRIDGE.x - BRIDGE.w / 2, RIVER.bed, BRIDGE.gap0], max: [BRIDGE.x + BRIDGE.w / 2, BRIDGE.rise + 1.2, BRIDGE.gap1] }, poster: POSTER_JONES, view: VIEW_JONES },
+  { id: 'jones', title: 'Gitna ng Jones Bridge', box: { min: [BRIDGE.x - BRIDGE.w / 2, RIVER.bed, BRIDGE.gap0], max: [BRIDGE.x + BRIDGE.w / 2, BRIDGE.rise + 1.2, BRIDGE.gap1] }, poster: POSTER_JONES, view: VIEW_JONES, restoreFlag: 'bridge_ok' },
   { id: 'lrt', title: 'Riles ng Tren', box: { min: [LRT.x - 4, LRT.y - 1, LRT.gap0], max: [LRT.x + 4, LRT.y + 1, LRT.gap1] }, poster: POSTER_LRT, view: VIEW_LRT },
   { id: 'museo', title: 'Hagdan ng Museo', box: { min: [-MUSEUM.w / 2, 0, museumStepZ(MUSEUM.gap1) - MUSEUM.stepD / 2], max: [MUSEUM.w / 2, (MUSEUM.gap1 + 1) * MUSEUM.stepH, museumStepZ(MUSEUM.gap0) + MUSEUM.stepD / 2] }, poster: POSTER_MUSEO, view: VIEW_MUSEO },
 ];
@@ -93,8 +93,10 @@ const places: PlaceDef[] = [
   { id: 'museo_kalikasan', name: 'Museo ng Kalikasan', icon: 'museum', pos: [NATHIST.x, 22, NATHIST.z], desc: 'Pasukin: ang Tree of Life sa ilalim ng salaming simboryo', view: [-22, 6, -132] },
   { id: 'museo_antropolohiya', name: 'Museo ng Antropolohiya', icon: 'museum', pos: [ANTHRO.x, 19, ANTHRO.z], desc: 'Mga haligi at kasaysayan ng ating mga ninuno', view: [-14, 5, -96] },
   { id: 'plaza', name: 'Plaza Liwanag', icon: 'plaza', pos: [0, 7, -136], desc: 'Nandito si Lola Remy at ang Liwanag Portal', view: [0, 5, -112] },
+  { id: 'arko_mark', name: 'Marka ng Arko (ilagay dito)', icon: 'slot', pos: [0, 3, -140], minor: true },
   { id: 'parol', name: 'Higanteng Parol', icon: 'star', pos: [-14, 9, -130], minor: true },
   { id: 'poster_museo', name: 'Lumang Larawan: Hagdan ng Museo', icon: 'photo', pos: [12, 4.2, -147], desc: '[E] Kunin ang lumang larawan' },
+  { id: 'poster_arko', name: 'Litrato ni Lola: Arko (E)', icon: 'photo', pos: POSTER_ARKO.position, desc: '[E] Kunin ang lumang litrato ni Lola' },
   { id: 'museo', name: 'Museo ng Sining', icon: 'museum', pos: [0, 24, MUSEUM_TERRACE_Z - 18], desc: 'Nasa itaas si Lola Remy', view: [0, 6, -118] },
   { id: 'gap_museo', name: 'Puwang: Hagdan ng Museo', icon: 'slot', pos: [0, 5, museumStepZ(8)] },
   { id: 'lola', name: 'Lola Remy', icon: 'npc', pos: [-4, MUSEUM.terraceY + 3, MUSEUM_TERRACE_Z - 2.5], minor: true },
@@ -186,7 +188,7 @@ const NPCS: NpcDef[] = [
     interact: { prompt: 'Kausapin si Lola Remy', line: 'Apo!' },
     talk: [
       { id: 'done', done: ['main:spirit'], line: 'Salamat, apo. Buo na ang album natin.', marker: null },
-      { id: 'arko', line: 'Kunin mo ang litrato ko ng Arko, at kunan mo ang higanteng parol. Pagsamahin mo sila (Double Exposure) sa lugar ng Arko sa plaza.' },
+      { id: 'arko', line: 'Nasa stand sa terasa ng Museo ng Sining ang lumang litrato ko ng Arko. Kunan mo naman ang Higanteng Parol sa Plaza Liwanag. Pindutin ang C hanggang Double Exposure ang lente. Piliin ang litrato ko at mag-click para sa unang exposure; piliin ang kuha ng parol at mag-click muli para pagsamahin. Ilagay ang pinagsamang larawan sa kumikinang na marka ng Arko sa Plaza Liwanag.' },
     ],
   },
   {
@@ -549,8 +551,8 @@ export const manila: LevelDef = {
     prompt: 'Sumakay sa jeep ni Mang Kanor',
     cityDriving: true,
     stops: [
-      { at: STOP_BRIDGE.at, flag: 'bridge_ok', check: 'ground', len: STOP_BRIDGE.len, msg: ['Para! Walang tulay!', 'Gumuho ang gitna ng Jones Bridge. Ilagay ang postcard ng tulay mula sa jeep!'] },
-      { at: STOP_BARRICADE.at, flag: 'clear_ok', check: 'clear', len: STOP_BARRICADE.len, msg: ['Trapik sa Taft! May harang!', 'Hindi makadaan ang jeep. Alisin ang harang gamit ang isang litrato.'] },
+      { at: STOP_BRIDGE.at, flag: 'bridge_ok', check: 'ground', len: STOP_BRIDGE.len, name: 'Jones Bridge', msg: ['Para! Walang tulay!', 'May puwede kang bumaba rito para kunin ang postcard kung nakalimutan mo. Ilagay ito sa puwang, pagkatapos bumalik sa jeep at pindutin ang E.'] },
+      { at: STOP_BARRICADE.at, flag: 'clear_ok', check: 'clear', len: STOP_BARRICADE.len, name: 'Harang sa Taft Avenue', msg: ['Trapik sa Taft! May harang!', 'Puwede kang bumaba rito. Kunan ang langit, ilagay ang litrato sa harap ng harang, saka bumalik sa jeep para magpatuloy sa Plaza Liwanag.'] },
     ],
     exit: { pos: [28, 0.2, RIDE_END_Z], yaw: Math.PI / 2 },
   },
@@ -600,7 +602,7 @@ export const manila: LevelDef = {
     'Ang lumang litrato ng Esplanade ay nasa stand malapit sa simula.',
     'Nakaupo ka man sa jeep, gumagana pa rin ang kamera! Ilagay ang postcard ng Jones Bridge kapag huminto ang jeep.',
     'Ang harang sa Taft? Ang litrato ng langit ay walang laman: kapag inilagay, nawawala ang nasa harap.',
-    'Gamitin ang Double Exposure (C): ilagay ang litrato ni Lola bilang unang exposure, tapos ang litrato ng higanteng parol bilang pangalawa.',
+    'Para palayain ang espiritu: kunin ang lumang litrato ni Lola sa stand sa terasa ng Museo ng Sining, at kunan ang Higanteng Parol sa Plaza Liwanag. Pindutin ang C hanggang Double Exposure ang lente; piliin at i-click muna ang litrato ni Lola, saka piliin at i-click ang kuha ng parol. Ilagay ang pinagsamang larawan sa kumikinang na marka ng Arko sa Plaza Liwanag.',
     'Mabilis ang tren: umakyat sa hagdan o escalator ng Estasyon Sentral at sumakay papuntang Pamantasan (o Hidalgo, kapag naayos na ang riles).',
     'Si Muning, ang pusa ni Bea, ay mahilig sa matataas na lugar. May hagdan sa hilagang pader ng mall papunta sa paradahan sa bubong.',
     'Ang paglubog ng araw sa Manila Bay ay makikita lang kapag hapon. Kung gabi na, gamitin ang Orasan ni Lola sa baywalk.',
@@ -615,11 +617,11 @@ export const manila: LevelDef = {
       objectives: [
         { id: 'esplanade', kind: 'flag', text: 'Ibalik ang gumuhong bahagi ng Pasig Esplanade', flag: 'gap:esplanade', at: 'gap_esp', from: 'poster_esp', subject: 'Esplanade', hints: ['Nasa Esplanade ka, sa tabi ng Ilog Pasig.', 'Ang lumang litrato ay nasa stand malapit sa simula.', 'Maglakad hanggang sa kumikinang na bilog bago ang sira at ilagay.'] },
         { id: 'board', kind: 'flag', text: 'Sumakay sa jeep ni Mang Kanor', flag: 'boarded', at: 'sakayan', hints: ['Ang sakayan ay nasa paanan ng Jones Bridge, sa hilaga ng ilog.', 'Umakyat sa hagdan sa dulo ng Esplanade papunta sa kalye.', 'Lumapit sa jeep at pindutin ang E.'] },
-        { id: 'bridge', kind: 'flag', text: 'Ibalik ang gitna ng Jones Bridge (mula sa jeep)', flag: 'bridge_ok', at: 'gap_jones', from: 'poster_jones', subject: 'Jones Bridge', hints: ['Ang postcard ng Jones Bridge ay nasa stand sa sakayan.', 'Kunin ito bago sumakay.', 'Kapag huminto ang jeep, humarap sa sira at ilagay ang postcard.'] },
-        { id: 'clear', kind: 'flag', text: 'Alisin ang harang sa Taft Avenue', flag: 'clear_ok', at: 'harang', hints: ['Dadaan ang jeep sa Luneta, sa Kalaw, at pahilaga sa Taft.', 'May trak na nakaharang sa tapat ng Bulwagan ng Lungsod.', 'Kunan ang langit, at ilagay ang litrato sa harap ng harang: mawawala ito.'] },
+        { id: 'bridge', kind: 'flag', text: 'Ibalik ang gitna ng Jones Bridge, pagkatapos bumalik sa jeep', flag: 'bridge_ok', at: 'gap_jones', from: 'poster_jones', subject: 'Jones Bridge', hints: ['Kung nakalimutan mo ang postcard, bumaba rito at balikan ang stand sa sakayan.', 'Ilagay ang postcard sa puwang sa Jones Bridge. Pagkatapos, bumalik sa jeep at pindutin ang E.', 'Manatili sa jeep habang bumibiyahe sa Taft. Laktawan ang biyahe kung gusto mong dumiretso sa susunod na hintuan.'] },
+        { id: 'clear', kind: 'flag', text: 'Alisin ang harang sa Taft Avenue at bumalik sa jeep', flag: 'clear_ok', at: 'harang', hints: ['Manatili sa jeep hanggang huminto ito sa harang sa Taft Avenue.', 'Bumaba kung kinakailangan, itaas ang camera at kunan ang langit.', 'Ilagay ang litrato sa harap ng harang. Kapag nawala ito, bumalik sa jeep para magpatuloy sa Plaza Liwanag.'] },
         { id: 'arrive', kind: 'flag', text: 'Makarating sa Plaza Liwanag', flag: 'ride_done', at: 'plaza' },
         { id: 'museo', kind: 'flag', text: 'Ibalik ang hagdan ng Museo ng Sining', flag: 'gap:museo', at: 'gap_museo', from: 'poster_museo', subject: 'Hagdan', hints: ['Ang Museo ay nasa dulo ng Plaza Liwanag.', 'Ang lumang litrato ng hagdan ay nasa stand sa plaza.', 'Tumayo sa kumikinang na bilog sa harap ng hagdan at ilagay.'] },
-        { id: 'spirit', kind: 'placeInZone', text: 'Pagsamahin ang nakaraan at ngayon (Double Exposure)', allTags: ['arko', 'parol'], zone: { pos: [0, 3, -140], radius: 6 }, at: 'plaza', from: 'lola' },
+        { id: 'spirit', kind: 'placeInZone', text: 'Pagsamahin ang lumang litrato ni Lola at ang Higanteng Parol gamit ang Double Exposure; ilagay sa marka ng Arko sa Plaza Liwanag', allTags: ['arko', 'parol'], lens: 'double', zone: { pos: [0, 3, -140], radius: 6 }, at: 'arko_mark', sources: [{ place: 'poster_arko', tag: 'arko' }, { place: 'parol', tag: 'parol' }], hints: ['Kunin ang lumang litrato ni Lola sa stand sa terasa ng Museo ng Sining; nandoon din ang Higanteng Parol sa Plaza Liwanag.', 'Kunan ang Higanteng Parol. Pindutin ang C hanggang mapili ang Double Exposure.', 'Piliin ang litrato ni Lola at mag-click para sa unang exposure. Piliin ang kuha ng parol at mag-click muli para pagsamahin; ilagay ang resulta sa kumikinang na marka ng Arko sa Plaza Liwanag.'] },
         { id: 'portal', kind: 'portal', text: 'Pumasok sa Liwanag Portal' },
       ],
     },
@@ -700,6 +702,7 @@ export const manila: LevelDef = {
   onObjective: (id) => {
     if (id === 'spirit') toast('unlock', 'Lumitaw ang Diwata ng Alaala!', '"Salamat, apo. Ang nakaraan at ang ngayon, magkasama." Bukas na ang huling portal.');
     if (id === 'riles') toast('reward', 'Tumatakbo na ulit ang tren!', 'Bukas na ang biyahe hanggang Estasyon Hidalgo.');
-    if (id === 'bridge') toast('reward', 'Buo na ang Jones Bridge!', 'Tuloy ang biyahe: Luneta, mga museo, at Taft!');
+    if (id === 'bridge') toast('reward', 'Buo na ang Jones Bridge!', 'Bumalik sa jeep ni Mang Kanor at pindutin ang E para magpatuloy. Manatili sa loob hanggang Taft.');
+    if (id === 'clear') toast('reward', 'Maluwag na ang Taft Avenue!', 'Bumalik sa jeep at pindutin ang E. Manatili sa loob hanggang Plaza Liwanag.');
   },
 };

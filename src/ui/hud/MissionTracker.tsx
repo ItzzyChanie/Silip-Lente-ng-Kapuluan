@@ -28,7 +28,9 @@ function Objectives({ m, level, compact }: { m: MissionState; level: ReturnType<
               const source = level.places?.find((p) => p.id === def.from)?.name ?? def.from;
               const targetId = typeof def.at === 'string' ? def.at : undefined;
               const target = targetId ? level.places?.find((p) => p.id === targetId)?.name : undefined;
-              const guide = def.kind === 'flag'
+              const guide = def.kind === 'placeInZone' && def.lens === 'double'
+                ? `Double Exposure (C): kunin ang lumang litrato ni Lola Remy sa stand sa terasa ng Museo ng Sining, at kunan ang Higanteng Parol sa Plaza Liwanag. Piliin ang Double Exposure; piliin at i-click muna ang litrato ni Lola, saka piliin at i-click ang kuha ng parol para pagsamahin at ilagay ito sa kumikinang na marka sa Arko, sa Plaza Liwanag.`
+                : def.kind === 'flag'
                 ? `Postcard guide: kunin ang ${def.subject ?? 'lumang larawan'} sa ${source} (E), saka piliin at ilagay sa ${target ?? 'kumikinang na marka'}.`
                 : `Photo guide: kunan ang ${def.subject ?? 'bagay'} sa ${source}, saka ilagay sa ${target ?? 'minarkahang lugar'}.`;
               return <span className="mt-0.5 block text-xs font-medium leading-relaxed text-jeep-blue">{guide}</span>;

@@ -5,11 +5,13 @@ export type Zone = { pos: [number, number, number]; radius: number };
 export interface ObjectiveGuide {
   /** Where the objective happens: a place id from the level's registry, or a position (for the waypoint). */
   at?: string | [number, number, number];
-  /** Tiered hints Tarsi gives when the player is stuck: 1) where to go, 2) what to do there, 3) exactly how. */
+  /** Authored guidance steps for Tarsi's shop, shown from the player's current progress onward. */
   hints?: string[];
   /** Where to get what the objective needs first (e.g. the fountain to photograph). The waypoint points
    *  there until a photo carrying the objective's tag is in the roll. */
   from?: string;
+  /** Ordered photo sources for objectives that need more than one photo; guidance moves to the first missing tag. */
+  sources?: { place: string; tag: string }[];
   /** Display name of the thing involved ("Fuente"), used in labels like "Ilagay dito ang litrato ng Fuente". */
   subject?: string;
   /** "mission:objective" that must be done before this one shows labels/waypoints (it can still complete). */

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { world } from '@/engine/world';
 import { useMissions } from '@/store/missionStore';
 import { usePhotoUI } from '@/store/photoStore';
+import { session } from '@/photo/session';
 import { activeSubjects } from '@/life/subjects';
 import type { LevelDef, PlaceDef } from '@/levels/types';
 import type { ObjectiveDef } from './missionTypes';
@@ -100,6 +101,24 @@ export interface GuideTarget {
 
 /** Where an objective happens (null when it has no single place, e.g. "collect 5 coins"). */
 export function objectiveTarget(level: LevelDef, d: ObjectiveDef): GuideTarget | null {
+  // Multi-photo objectives guide the player to each source in order, then to the placement target.
+  if (d.sources?.length) {
+    const slots = usePhotoUI.getState().slots;
+    const nextSource = d.sources.find((source) => !slots.some((slot) => slot.tags.includes(source.tag)));
+    if (nextSource) {
+      const pl = placeById(level, nextSource.place);
+      if (pl) return { pos: new THREE.Vector3(...pl.pos), name: pl.name };
+    }
+  }
+  // A flag task may need a pre-made postcard before it can be placed. Lead to
+  // its stand until that exact poster is in the player's photo slots.
+  if (d.kind === 'flag' && d.from) {
+    const source = placeById(level, d.from);
+    const poster = source && level.posters?.map((item) => ({ item, distance: Math.hypot(item.position[0] - source.pos[0], item.position[2] - source.pos[2]) }))
+      .sort((a, b) => a.distance - b.distance)[0]?.item;
+    const hasPoster = poster && usePhotoUI.getState().slots.some((slot) => session.photos.get(slot.id)?.posterId === poster.id);
+    if (source && poster && !hasPoster) return { pos: new THREE.Vector3(...source.pos), name: source.name };
+  }
   // First go get what's needed (e.g. photograph the fountain), then bring it to the slot.
   if (d.from && 'tag' in d && d.tag && !usePhotoUI.getState().slots.some((s) => s.tags.includes(d.tag!))) {
     const pl = placeById(level, d.from);

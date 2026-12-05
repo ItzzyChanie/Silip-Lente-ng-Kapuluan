@@ -1,21 +1,25 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import '@fontsource/baloo-2/latin-600.css';
-import '@fontsource/baloo-2/latin-700.css';
-import '@fontsource/baloo-2/latin-800.css';
-import '@fontsource/nunito/latin-400.css';
-import '@fontsource/nunito/latin-700.css';
-import './index.css';
-import App from './App';
-import { installDebugHooks } from './engine/debugHooks';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import "@fontsource/baloo-2/latin-600.css";
+import "@fontsource/baloo-2/latin-700.css";
+import "@fontsource/baloo-2/latin-800.css";
+import "@fontsource/nunito/latin-400.css";
+import "@fontsource/nunito/latin-700.css";
+import "./index.css";
+import App from "./App";
+import { installDebugHooks } from "./engine/debugHooks";
+import { Analytics } from "@vercel/analytics/react";
 
 if (import.meta.env.DEV) installDebugHooks();
 
 // Dev Model Viewer: ?viewer (inspect every model on a turntable).
-const viewer = import.meta.env.DEV && new URLSearchParams(location.search).has('viewer');
-const ModelViewer = React.lazy(() => import('./dev/ModelViewer').then((m) => ({ default: m.ModelViewer })));
+const viewer =
+  import.meta.env.DEV && new URLSearchParams(location.search).has("viewer");
+const ModelViewer = React.lazy(() =>
+  import("./dev/ModelViewer").then((m) => ({ default: m.ModelViewer })),
+);
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {viewer ? (
       <React.Suspense fallback={null}>
@@ -24,5 +28,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     ) : (
       <App />
     )}
+    <Analytics />
   </React.StrictMode>,
 );

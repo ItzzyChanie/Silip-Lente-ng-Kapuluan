@@ -57,9 +57,9 @@ export function boardwalkSpan(b: B, x0: number, x1: number) {
 function station(L: LevelBuilder) {
   L.spawn('ranger-hut', (b) => buildRangerHut(b), { pos: on(TABLE.x + 16, TABLE.z + 4), rot: [0, -Math.PI / 2, 0] }, { ...FIXED, tags: ['hut', 'ranger_station'] });
   L.spawn('table-toy', (b) => {
-    // At 3× from the bank edge, the 6 m toy becomes an 18 m bridge whose deck lies level with the banks.
+    // At 3×, the 8 m toy becomes a 24 m bridge, leaving enough overlap on both banks despite placement offsets.
     buildTable(b, 8, 1.4, 1.2);
-    b.at({ pos: [0, 1.2, 3.6] }, () => buildToyBridge(b, 6));
+    b.at({ pos: [0, 1.2, 3.6] }, () => buildToyBridge(b, 8));
   }, { pos: on(TABLE.x, TABLE.z) }, { tags: ['toy_bridge', 'bridge'] });
   L.spawn('stall', (b) => buildMarketStall(b, 'goods', 4), { pos: on(CROSSING.x - 14, CROSSING.zS + 20), rot: [0, Math.PI / 2, 0] }, { tags: ['market', 'souvenir'] });
 }

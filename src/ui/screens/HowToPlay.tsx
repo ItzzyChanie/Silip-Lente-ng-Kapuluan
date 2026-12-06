@@ -10,6 +10,7 @@ import { useGame } from '@/store/gameStore';
 import { Backdrop, MenuCard } from '../kit';
 import { TarsiIcon } from '../Tarsi';
 import { STR } from '@/i18n/strings';
+import { input } from '@/engine/input';
 
 interface Page {
   icon: string;
@@ -76,7 +77,7 @@ const PAGES: Page[] = [
     icon: '🎮',
     title: 'Mga Kontrol',
     lines: [],
-    steps: [...STR.controlList.map(([k, l]) => [k, l] as [string, string]), ['T', 'Hint shop ni Tarsi'], ['H', 'Gabay (guide book)'], ['M', 'Mapa'], ['Tab', 'Mission log']],
+    steps: input.touch ? STR.touchControlList : [...STR.controlList.map(([k, l]) => [k, l] as [string, string]), ['T', 'Hint shop ni Tarsi'], ['H', 'Gabay (guide book)'], ['M', 'Mapa'], ['Tab', 'Mission log']],
   },
   {
     icon: '🧭',
@@ -106,25 +107,50 @@ export function HowToPlay() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+  // A new page starts at its top.
+  useEffect(() => {
+    document.querySelector('[data-howto-page]')?.closest('.overflow-y-auto')?.scrollTo({ top: 0 });
+  }, [i]);
+  const nav = (
+          <div className="flex items-center justify-between">
+            <button className="btn-ghost flex items-center gap-1 disabled:opacity-30" disabled={i === 0} onClick={() => setI(i - 1)}>
+              <ArrowLeft className="h-5 w-5" /> Bumalik
+            </button>
+            <div className="flex gap-1.5">
+              {PAGES.map((p, k) => (
+                <button key={p.title} className={`h-3 w-3 rounded-full border-2 border-ink ${k === i ? 'bg-jeep-yellow' : 'bg-white'}`} onClick={() => setI(k)} aria-label={p.title} />
+              ))}
+            </div>
+            {i < PAGES.length - 1 ? (
+              <button className="btn btn-primary flex items-center gap-1" onClick={() => setI(i + 1)}>
+                Susunod <ArrowRight className="h-5 w-5" />
+              </button>
+            ) : (
+              <button className="btn btn-primary" onClick={leave}>
+                Tara na!
+              </button>
+            )}
+          </div>
+  );
   return (
     <Backdrop dim={0.35}>
-      <MenuCard title="Paano Maglaro" subtitle={`${i + 1} / ${PAGES.length}`} onBack={leave} width="w-[min(96vw,760px)]">
+      <MenuCard title="Paano Maglaro" subtitle={`${i + 1} / ${PAGES.length}`} onBack={leave} width="w-[min(96vw,760px)]" footer={nav}>
         <AnimatePresence mode="wait">
-          <motion.div key={i} initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -30, opacity: 0 }} className="min-h-[330px] text-left">
-            <p className="flex items-center gap-2 font-display text-3xl font-extrabold text-jeep-red">
-              <span className="text-4xl">{page.icon}</span> {page.title}
+          <motion.div key={i} data-howto-page initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -30, opacity: 0 }} className="min-h-[330px] text-left short:min-h-0">
+            <p className="flex items-center gap-2 font-display text-3xl font-extrabold text-jeep-red short:text-xl">
+              <span className="text-4xl short:text-2xl">{page.icon}</span> {page.title}
             </p>
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-2 short:mt-1.5 short:space-y-1">
               {page.lines.map((l) => (
-                <p key={l} className="leading-snug">
+                <p key={l} className="leading-snug short:text-sm">
                   {l}
                 </p>
               ))}
             </div>
             {page.steps && (
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2 short:mt-1.5 short:grid-cols-3 short:gap-1">
                 {page.steps.map(([k, t]) => (
-                  <div key={k + t} className="flex items-start gap-2 rounded-2xl border-2 border-ink/20 bg-white p-2 text-sm">
+                  <div key={k + t} className="flex items-start gap-2 rounded-2xl border-2 border-ink/20 bg-white p-2 text-sm short:items-center short:gap-1.5 short:rounded-xl short:p-1 short:text-xs">
                     <span className="keycap shrink-0">{k}</span>
                     <span>{t}</span>
                   </div>
@@ -139,25 +165,6 @@ export function HowToPlay() {
             )}
           </motion.div>
         </AnimatePresence>
-        <div className="mt-3 flex items-center justify-between">
-          <button className="btn-ghost flex items-center gap-1 disabled:opacity-30" disabled={i === 0} onClick={() => setI(i - 1)}>
-            <ArrowLeft className="h-5 w-5" /> Bumalik
-          </button>
-          <div className="flex gap-1.5">
-            {PAGES.map((p, k) => (
-              <button key={p.title} className={`h-3 w-3 rounded-full border-2 border-ink ${k === i ? 'bg-jeep-yellow' : 'bg-white'}`} onClick={() => setI(k)} aria-label={p.title} />
-            ))}
-          </div>
-          {i < PAGES.length - 1 ? (
-            <button className="btn btn-primary flex items-center gap-1" onClick={() => setI(i + 1)}>
-              Susunod <ArrowRight className="h-5 w-5" />
-            </button>
-          ) : (
-            <button className="btn btn-primary" onClick={leave}>
-              Tara na!
-            </button>
-          )}
-        </div>
       </MenuCard>
     </Backdrop>
   );

@@ -3,7 +3,8 @@
  * counters, plus a timer for timed missions. Tab opens the full mission log.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, ChevronDown, ChevronUp, Circle, Clock, Flag, Star, Trophy, X, Compass } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Circle, Clock, Flag, Star, Trophy, Compass } from 'lucide-react';
+import { CloseButton, ScrollArea, useBackdropDismiss } from '../kit';
 import { input } from '@/engine/input';
 import { useHudUnzoom, useTouchHudZoom } from './TouchControls';
 import { useMissions, type MissionState } from '@/store/missionStore';
@@ -15,6 +16,7 @@ import { useEffect, useRef } from 'react';
 import { guideScreen } from '@/game/ObjectiveBeacon';
 import { trackedMission } from '@/game/guidance';
 import { objDef } from '@/game/missions';
+import { forTouch } from '../touchText';
 
 function Objectives({ m, level, compact }: { m: MissionState; level: ReturnType<typeof getLevel>; compact?: boolean }) {
   return (
@@ -23,7 +25,7 @@ function Objectives({ m, level, compact }: { m: MissionState; level: ReturnType<
         <li key={o.id} className={`flex items-start gap-1.5 text-sm leading-snug ${o.done ? 'text-ink/45 line-through' : ''}`}>
           {o.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-rice" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink/40" />}
           <span>
-            {o.text}
+            {forTouch(o.text)}
             {!compact && (() => {
               const def = objDef(m.id, o.id);
               if (!def?.from) return null;
@@ -35,7 +37,7 @@ function Objectives({ m, level, compact }: { m: MissionState; level: ReturnType<
                 : def.kind === 'flag'
                 ? `Postcard guide: kunin ang ${def.subject ?? 'lumang larawan'} sa ${source} (E), saka piliin at ilagay sa ${target ?? 'kumikinang na marka'}.`
                 : `Photo guide: kunan ang ${def.subject ?? 'bagay'} sa ${source}, saka ilagay sa ${target ?? 'minarkahang lugar'}.`;
-              return <span className="mt-0.5 block text-xs font-medium leading-relaxed text-jeep-blue">{guide}</span>;
+              return <span className="mt-0.5 block text-xs font-medium leading-relaxed text-jeep-blue">{forTouch(guide)}</span>;
             })()}
             {o.target !== undefined && !compact && (
               <span className="ml-1 font-bold text-jeep-blue">
@@ -127,35 +129,43 @@ export function MissionLog() {
   const missions = useMissions((s) => s.missions);
   const levelId = useGame((s) => s.levelId);
   const level = getLevel(levelId);
+  const close = () => useHud.setState({ missionLog: false });
+  const dismiss = useBackdropDismiss(close);
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/30 p-3 sm:p-5" style={unzoom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div onWheel={(e) => e.stopPropagation()} className="card my-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,620px)] overflow-y-auto overscroll-contain p-5 pt-7" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
-            <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl font-extrabold text-jeep-red">Mission Log</h2>
-              <span className="flex items-center gap-1 text-xs font-bold text-ink/60">
-                Tab <X className="h-3 w-3" />
+        <motion.div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-ink/30 p-3 sm:p-5" style={unzoom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} {...dismiss}>
+          <motion.div onWheel={(e) => e.stopPropagation()} className="card relative flex max-h-[calc(100vh-1.5rem)] w-[min(94vw,620px)] flex-col overflow-hidden pt-6 short:pt-4" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
+            <div className="jeep-stripe absolute inset-x-0 top-0 h-3" />
+            {/* Header stays put (X always reachable); the list scrolls. */}
+            <div className="flex items-center justify-between gap-2 px-5 short:px-4">
+              <div className="min-w-0">
+                <h2 className="font-display text-2xl font-extrabold leading-tight text-jeep-red short:text-xl">Mission Log</h2>
+                <p className="truncate font-display font-bold leading-tight text-narra short:text-sm">{level.name}</p>
+              </div>
+              <span className="flex items-center gap-2 text-xs font-bold text-ink/60">
+                {!input.touch && 'Tab'}
+                <CloseButton onClose={close} label="Isara ang Mission Log" />
               </span>
             </div>
-            <p className="mb-2 font-display font-bold text-narra">{level.name}</p>
-            <p className="mb-3 rounded-xl bg-jeep-blue/10 p-2 text-xs leading-relaxed text-ink/75">Gabay sa larawan: sundan ang beacon papunta sa puwang o bagay. Kunin ang postcard sa stand gamit ang E, piliin ito gamit ang 1–5 o mouse wheel, at mag-click para ilagay kapag berde ang frame. Para sa sarili mong kuha, itaas ang camera gamit ang kanang click at kumuha gamit ang kaliwang click.</p>
+            <ScrollArea className="px-5 pb-5 pt-2 short:px-4 short:pb-3">
+            <p className="mb-3 rounded-xl bg-jeep-blue/10 p-2 text-xs leading-relaxed text-ink/75 short:mb-2 short:leading-snug">{input.touch ? 'Gabay sa larawan: sundan ang beacon papunta sa puwang o bagay. Kunin ang postcard sa stand gamit ang Hand button, i-tap ang litrato sa ibaba para hawakan, at pindutin ang asul na button para ilagay kapag berde ang frame. Para sa sarili mong kuha, pindutin ang camera button at kumuha gamit ang pulang shutter.' : 'Gabay sa larawan: sundan ang beacon papunta sa puwang o bagay. Kunin ang postcard sa stand gamit ang E, piliin ito gamit ang 1–5 o mouse wheel, at mag-click para ilagay kapag berde ang frame. Para sa sarili mong kuha, itaas ang camera gamit ang kanang click at kumuha gamit ang kaliwang click.'}</p>
             {missions.length === 0 && <p className="py-6 text-center opacity-60">Malaya kang maglibot dito!</p>}
-            <div className="space-y-2">
+            <div className="space-y-2 short:space-y-1.5">
               {missions.map((m) => (
-                <div key={m.id} className={`rounded-2xl border-2 p-2.5 ${m.kind === 'main' ? 'border-jeep-red/40 bg-white' : 'border-jeep-blue/30 bg-white/70'}`}>
-                  <p className="flex items-center gap-1.5 font-display font-extrabold">
-                    {m.kind === 'main' ? <Flag className="h-4 w-4 text-jeep-red" /> : m.kind === 'side' ? <Compass className="h-4 w-4 text-rice" /> : <Trophy className="h-4 w-4 text-jeep-blue" />}
+                <div key={m.id} className={`rounded-2xl border-2 p-2.5 short:p-2 ${m.kind === 'main' ? 'border-jeep-red/40 bg-white' : 'border-jeep-blue/30 bg-white/70'}`}>
+                  <p className="flex items-center gap-1.5 font-display font-extrabold leading-tight">
+                    {m.kind === 'main' ? <Flag className="h-4 w-4 shrink-0 text-jeep-red" /> : m.kind === 'side' ? <Compass className="h-4 w-4 shrink-0 text-rice" /> : <Trophy className="h-4 w-4 shrink-0 text-jeep-blue" />}
                     {m.title}
                     {m.kind === 'challenge' && <Star className={`h-4 w-4 ${m.done ? 'text-jeep-yellow' : 'text-ink/20'}`} fill="currentColor" />}
                     {m.failed && <span className="rounded-full bg-jeep-red px-2 text-xs text-white">Bigo</span>}
                   </p>
-                  {m.desc && <p className="text-xs italic opacity-75">{m.desc}</p>}
+                  {m.desc && <p className="text-xs italic opacity-75">{forTouch(m.desc)}</p>}
                   <Objectives m={m} level={level} />
                 </div>
               ))}
             </div>
+            </ScrollArea>
           </motion.div>
         </motion.div>
       )}

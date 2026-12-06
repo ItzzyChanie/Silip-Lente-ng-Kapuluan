@@ -24,21 +24,21 @@ export function WorkshopPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <MenuCard title={STR.lobby.workshopTitle} subtitle={<span className="flex items-center justify-center gap-3">Lola Remy <Wallet save={save} /></span>} onBack={onClose} width="w-[min(97vw,900px)]">
-      <div className="flex flex-col gap-3 md:flex-row">
-        <div className="flex shrink-0 flex-col gap-2 md:w-[36%]">
-          <Preview3D {...tryOnLook(save, {})} focus="camera" cheer={cheer} className="h-52" />
-          <div className="rounded-2xl bg-ink/5 p-3">
-            <p className="font-display text-lg font-extrabold leading-tight">
+      <div className="flex flex-col gap-3 md:flex-row short:flex-row short:gap-2.5">
+        <div className="flex shrink-0 flex-col gap-2 md:w-[36%] short:w-[34%] short:gap-1.5">
+          <Preview3D {...tryOnLook(save, {})} focus="camera" cheer={cheer} className="h-52 short:h-[22vh]" />
+          <div className="rounded-2xl bg-ink/5 p-3 short:p-2">
+            <p className="font-display text-lg font-extrabold leading-tight short:text-sm">
               {skill.icon} {skill.name}
             </p>
-            <p className="text-sm">{skill.desc}</p>
-            <p className="mt-1 text-xs font-bold opacity-70">Cost: 💎 {skill.cost} Liwanag</p>
+            <p className="text-sm short:text-xs short:leading-snug">{skill.desc}</p>
+            <p className="mt-1 text-xs font-bold opacity-70 short:mt-0.5 short:text-[10px]">Cost: 💎 {skill.cost} Liwanag</p>
           </div>
           <MenuButton
             variant="primary"
             label={learned ? 'Learned ✓' : blocker ?? `Learn · 💎 ${skill.cost}`}
             disabled={!!blocker}
-            className="justify-center"
+            className="justify-center short:text-base"
             onClick={() => {
               if (learnSkill(pick)) {
                 sfx.place();
@@ -47,13 +47,13 @@ export function WorkshopPanel({ onClose }: { onClose: () => void }) {
               } else sfx.error();
             }}
           />
-          <p className="text-xs italic opacity-70">"Apo, ang Liwanag ay galing sa mga orb sa bawat lugar at sa tatlong bituin. Gamitin mo nang matalino!"</p>
+          <p className="text-xs italic opacity-70 short:hidden">"Apo, ang Liwanag ay galing sa mga orb sa bawat lugar at sa tatlong bituin. Gamitin mo nang matalino!"</p>
         </div>
 
-        <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
+        <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 short:gap-1.5">
           {BRANCHES.map((b) => (
-            <div key={b.id} className="flex flex-col items-center gap-1 rounded-2xl border-4 border-ink/15 bg-white/60 p-2">
-              <p className="mb-1 rounded-full px-2 font-display text-sm font-extrabold text-white" style={{ background: b.color }}>
+            <div key={b.id} className="flex flex-col items-center gap-1 rounded-2xl border-4 border-ink/15 bg-white/60 p-2 short:gap-0.5 short:border-[3px] short:p-1">
+              <p className="mb-1 rounded-full short:mb-0.5 short:text-xs px-2 font-display text-sm font-extrabold text-white" style={{ background: b.color }}>
                 {b.name}
               </p>
               {SKILLS.filter((s) => s.branch === b.id).map((s, i) => {
@@ -61,7 +61,7 @@ export function WorkshopPanel({ onClose }: { onClose: () => void }) {
                 const reqOk = !s.requires || (save?.skills.includes(s.requires) ?? false);
                 return (
                   <div key={s.id} className="flex w-full flex-col items-center">
-                    {i > 0 && <div className={`h-4 w-1.5 rounded ${reqOk ? '' : 'opacity-30'}`} style={{ background: b.color }} />}
+                    {i > 0 && <div className={`h-4 w-1.5 rounded short:h-2 ${reqOk ? '' : 'opacity-30'}`} style={{ background: b.color }} />}
                     <button
                       data-nav
                       data-skill={s.id}
@@ -69,11 +69,11 @@ export function WorkshopPanel({ onClose }: { onClose: () => void }) {
                         sfx.select();
                         setPick(s.id);
                       }}
-                      className={`relative flex w-full flex-col items-center rounded-xl border-4 p-2 text-center transition-transform hover:-translate-y-0.5 ${pick === s.id ? 'border-jeep-blue' : 'border-ink/25'} ${own ? 'bg-jeep-yellow/40' : reqOk ? 'bg-white' : 'bg-ink/10'}`}
+                      className={`relative flex w-full flex-col items-center rounded-xl border-4 p-2 text-center transition-transform hover:-translate-y-0.5 short:flex-row short:gap-1 short:border-[3px] short:p-1 short:text-left ${pick === s.id ? 'border-jeep-blue' : 'border-ink/25'} ${own ? 'bg-jeep-yellow/40' : reqOk ? 'bg-white' : 'bg-ink/10'}`}
                     >
-                      <span className={`text-2xl ${own || reqOk ? '' : 'grayscale'}`}>{s.icon}</span>
-                      <span className="font-display text-xs font-extrabold leading-tight">{s.name}</span>
-                      <span className="text-[11px] font-bold">{own ? <Check className="inline h-3.5 w-3.5 text-rice" /> : reqOk ? `💎 ${s.cost}` : <Lock className="inline h-3 w-3 opacity-50" />}</span>
+                      <span className={`text-2xl short:text-lg ${own || reqOk ? '' : 'grayscale'}`}>{s.icon}</span>
+                      <span className="font-display text-xs font-extrabold leading-tight short:min-w-0 short:flex-1 short:text-[10px]">{s.name}</span>
+                      <span className="text-[11px] font-bold short:shrink-0 short:text-[10px]">{own ? <Check className="inline h-3.5 w-3.5 text-rice" /> : reqOk ? `💎 ${s.cost}` : <Lock className="inline h-3 w-3 opacity-50" />}</span>
                     </button>
                   </div>
                 );

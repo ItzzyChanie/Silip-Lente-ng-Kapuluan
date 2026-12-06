@@ -45,7 +45,7 @@ export function NewGame() {
             )}
           </MenuCard>
         ) : (
-          <MenuCard key="setup" title={STR.newGame.title} subtitle={STR.newGame.slotN(slot + 1)} onBack={() => setSlot(null)} width="w-[min(94vw,640px)]">
+          <MenuCard key="setup" title={STR.newGame.title} subtitle={STR.newGame.slotN(slot + 1)} onBack={() => setSlot(null)} width="w-[min(94vw,640px)]" dismissOnOutside={false}>
             <label className="mb-3 flex items-center gap-3">
               <span className="font-display font-bold">{STR.newGame.name}</span>
               <input

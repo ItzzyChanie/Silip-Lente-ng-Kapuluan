@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useGame } from '@/store/gameStore';
 import { useSave, type AlbumEntry } from '@/store/saveStore';
 import { sfx } from '@/audio/sfx';
-import { Backdrop, MenuCard } from '../kit';
+import { Backdrop, MenuCard, ScrollArea } from '../kit';
 import { STR } from '@/i18n/strings';
 import { formatDate } from './saveFormat';
 
@@ -31,7 +31,7 @@ export function AlbumScreen() {
   return (
     <Backdrop dim={0.5}>
       <MenuCard title={STR.album.title} subtitle={STR.album.subtitle(entries.length)} onBack={() => (view ? setView(null) : go(returnTo))} width="w-[min(96vw,820px)]">
-        <div className="mb-3 flex justify-center gap-1.5">
+        <div className="mb-3 flex flex-wrap justify-center gap-1.5 short:mb-2">
           {(['all', 'photo', 'photomode', 'story'] as const).map((f) => (
             <button
               key={f}
@@ -49,7 +49,7 @@ export function AlbumScreen() {
         {entries.length === 0 ? (
           <p className="py-16 text-center font-display text-lg opacity-60">{STR.album.empty}</p>
         ) : (
-          <div className="grid max-h-[58vh] grid-cols-3 gap-3 overflow-y-auto p-1 sm:grid-cols-4">
+          <ScrollArea className="grid max-h-[58vh] grid-cols-3 gap-3 p-1 sm:grid-cols-4 short:max-h-none short:grid-cols-5 short:gap-2">
             {entries.map((a, i) => (
               <motion.button
                 key={a.id}
@@ -62,7 +62,7 @@ export function AlbumScreen() {
                 <img src={a.thumb} className="w-full rounded-sm" draggable={false} />
               </motion.button>
             ))}
-          </div>
+          </ScrollArea>
         )}
         <AnimatePresence>
           {view && (

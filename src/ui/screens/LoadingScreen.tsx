@@ -36,7 +36,21 @@ const RANGE: Record<LoadStage, [number, number]> = {
 /** Stages that are one long blocking step: the bar creeps toward their end on its own. */
 const CREEP: Partial<Record<LoadStage, number>> = { scene: 12, terrain: 2, build: 8, paint: 6 };
 
+/** Short screens (phones held sideways, small tablets): matches the Tailwind `low:` variant. */
+function useShortScreen() {
+  const q = '(max-height: 720px)';
+  const [short, setShort] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setShort(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return short;
+}
+
 export function LoadingScreen() {
+  const short = useShortScreen();
   const levelId = useGame((s) => s.levelId);
   const reduce = useSettings((s) => s.reduceMotion);
   const [mountedAt] = useState(() => performance.now());
@@ -91,14 +105,18 @@ export function LoadingScreen() {
   const current = LOAD_STAGES.indexOf(stage);
 
   return (
-    <motion.div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gradient-to-b from-[#ffd59a] via-[#ffb27a] to-[#ff8a5c] px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
+    <motion.div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gradient-to-b from-[#ffd59a] via-[#ffb27a] to-[#ff8a5c] px-4 low:flex-row low:gap-6 low:pt-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
       <Banderitas count={24} className="absolute inset-x-4 top-0" />
-      <div className={reduce ? '' : 'animate-hop'} style={{ transformOrigin: '50% 100%' }}>
-        <TarsiIcon size={130} hop={false} />
+      {/* Phones sideways: Tarsi, name and tip on the left, progress on the right. */}
+      <div className="flex flex-col items-center low:w-[36%] low:max-w-xs">
+        <div className={reduce ? '' : 'animate-hop'} style={{ transformOrigin: '50% 100%' }}>
+          <TarsiIcon size={short ? 84 : 130} hop={false} />
+        </div>
+        <p className="mt-2 text-center font-display text-3xl font-extrabold text-ink low:mt-1 low:text-2xl low:leading-tight">{getLevel(levelId).name}</p>
+        {short && <p className="mt-2 rounded-2xl border-[3px] border-ink/70 bg-capiz/90 px-3 py-1.5 text-center text-xs italic shadow-chunky">{tip}</p>}
       </div>
-      <p className="mt-2 text-center font-display text-3xl font-extrabold text-ink">{getLevel(levelId).name}</p>
 
-      <div className="mt-3 w-[min(92vw,460px)] rounded-3xl border-4 border-ink/80 bg-capiz/95 px-5 py-4 shadow-chunky" role="status" aria-live="polite">
+      <div className="mt-3 w-[min(92vw,460px)] rounded-3xl border-4 border-ink/80 bg-capiz/95 px-5 py-4 shadow-chunky low:mt-0 low:w-[min(56vw,440px)] low:py-3" role="status" aria-live="polite">
         <div className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
           {ready ? <Check className="h-5 w-5 text-rice" strokeWidth={3} /> : <Loader2 className="h-5 w-5 animate-spin text-jeep-blue" strokeWidth={3} />}
           <span>{ready ? STR.loading.ready : STR.loading.title}</span>
@@ -114,11 +132,11 @@ export function LoadingScreen() {
           />
         </div>
 
-        <ul className="mt-3 space-y-1 text-left">
+        <ul className="mt-3 space-y-1 text-left low:mt-2 low:grid low:grid-cols-2 low:gap-x-3 low:gap-y-0.5 low:space-y-0">
           {LOAD_STAGES.map((s, i) => {
             const state = ready || i < current ? 'done' : i === current ? 'now' : 'todo';
             return (
-              <li key={s} className={`flex items-center gap-2 font-display text-[15px] font-bold ${state === 'todo' ? 'text-ink/40' : 'text-ink'}`}>
+              <li key={s} className={`flex items-center gap-2 font-display text-[15px] font-bold low:text-[13px] ${state === 'todo' ? 'text-ink/40' : 'text-ink'}`}>
                 {state === 'done' ? (
                   <Check className="h-4 w-4 shrink-0 text-rice" strokeWidth={3.5} />
                 ) : state === 'now' ? (
@@ -140,14 +158,14 @@ export function LoadingScreen() {
           })}
         </ul>
 
-        <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-ink/70">
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-ink/70 low:mt-2 low:text-xs">
           <span className={`inline-block h-2 w-2 rounded-full bg-rice ${reduce ? '' : 'animate-pulse'}`} />
           {STR.loading.alive}
         </p>
         {elapsed > SLOW_MS && !ready && <p className="mt-2 rounded-xl border-2 border-jeep-yellow bg-jeep-yellow/25 px-3 py-2 text-sm font-semibold text-ink">{STR.loading.slow}</p>}
       </div>
 
-      <p className="mt-6 max-w-md rounded-2xl border-4 border-ink/70 bg-capiz/90 px-4 py-2 text-center italic shadow-chunky">{tip}</p>
+      {!short && <p className="mt-6 max-w-md rounded-2xl border-4 border-ink/70 bg-capiz/90 px-4 py-2 text-center italic shadow-chunky">{tip}</p>}
     </motion.div>
   );
 }

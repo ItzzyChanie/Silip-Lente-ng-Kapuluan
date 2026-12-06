@@ -9,7 +9,7 @@ import { useSave } from '@/store/saveStore';
 import { buy, buyBlocker, buyFilmRoll, COSMETIC_BY_KEY, equip, equippedId, filmRolls, FILM_ROLL, type CosmeticSlot } from '@/game/cosmetics';
 import { sfx } from '@/audio/sfx';
 import { toast } from '@/store/hudStore';
-import { MenuButton, MenuCard } from '../kit';
+import { MenuButton, MenuCard, ScrollArea } from '../kit';
 import { STR } from '@/i18n/strings';
 import { Preview3D } from './Preview3D';
 import { FramePreview, ItemGrid, SLOT_TABS, TabBar, tryOnLook, Wallet } from './CosmeticParts';
@@ -37,6 +37,82 @@ export function StorePanel({ onClose }: { onClose: () => void }) {
     } else sfx.error();
   };
 
+  const filmButton = (
+    <MenuButton
+      variant="primary"
+      icon={<ShoppingBag className="h-6 w-6" />}
+      label={`Buy Film Roll · ₱${FILM_ROLL.price}`}
+      onClick={() => {
+        if (buyFilmRoll()) {
+          sfx.pickup();
+          setCheer((c) => c + 1);
+        } else {
+          sfx.error();
+          toast('warning', rolls >= FILM_ROLL.max ? 'Puno na ang bag mo!' : 'Kulang ang pera mo, suki.', '');
+        }
+      }}
+    />
+  );
+
+  const info =
+    tab === 'film' ? (
+      <div className="rounded-2xl bg-ink/5 p-3 short:p-2">
+        <p className="flex items-center gap-1 font-display text-lg font-extrabold short:text-sm">
+          <Film className="h-5 w-5 text-sunset short:h-4 short:w-4" /> {FILM_ROLL.name}
+        </p>
+        <p className="text-sm short:text-xs">{FILM_ROLL.desc}</p>
+        <p className="mt-1 text-xs font-bold opacity-70 short:mt-0.5 short:text-[10px]">
+          In your bag: {rolls}/{FILM_ROLL.max} · Difficulties with unlimited film don't need it.
+        </p>
+      </div>
+    ) : item ? (
+      <div className="rounded-2xl bg-ink/5 p-3 short:flex short:items-center short:gap-2 short:px-2 short:py-1">
+        <p className="min-w-0 short:flex-1 short:truncate short:text-xs">
+          <span className="block font-display text-lg font-extrabold leading-tight short:inline short:text-sm">{item.name}</span>
+          <span className="text-sm short:text-xs"><span className="hidden short:inline"> · </span>{item.desc}</span>
+        </p>
+        {item.slot === 'shutter' && (
+          <button data-nav className="mt-1 flex shrink-0 items-center gap-1 rounded-lg bg-white px-2 text-sm font-bold short:mt-0 short:text-xs" onClick={() => sfx.shutterOf(item.id)}>
+            <Volume2 className="h-4 w-4" /> Listen
+          </button>
+        )}
+      </div>
+    ) : (
+      <p className="rounded-2xl bg-ink/5 p-3 text-sm italic short:px-2 short:py-1 short:text-xs">"Suki! Pili ka lang diyan, i-try mo muna bago bilhin!"</p>
+    );
+
+  const action =
+    tab === 'film' ? (
+      filmButton
+    ) : item ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {owned ? (
+          <MenuButton
+            variant="primary"
+            label={equippedId(save, item.slot) === item.id ? 'Equipped ✓' : 'Wear it now'}
+            onClick={() => {
+              if (equip(item.key)) {
+                sfx.select();
+                setCheer((c) => c + 1);
+              }
+            }}
+            className="flex-1 justify-center short:text-base"
+          />
+        ) : (
+          <MenuButton
+            variant="primary"
+            icon={<ShoppingBag className="h-6 w-6 short:h-5 short:w-5" />}
+            label={blocker ?? `Buy · ₱${item.price}`}
+            onClick={doBuy}
+            disabled={!!blocker}
+            className="flex-1 justify-center short:text-base"
+          />
+        )}
+      </div>
+    ) : (
+      <p className="hidden text-center text-xs font-bold opacity-60 short:block">Pumili ng item para i-try.</p>
+    );
+
   return (
     <MenuCard title={STR.lobby.storeTitle} subtitle={<span className="flex items-center justify-center gap-3">Aling Nena <Wallet save={save} /></span>} onBack={onClose} width="w-[min(97vw,900px)]">
       <TabBar
@@ -47,56 +123,22 @@ export function StorePanel({ onClose }: { onClose: () => void }) {
           setPick('');
         }}
       />
-      <div className="flex flex-col gap-3 md:flex-row">
-        <div className="flex shrink-0 flex-col gap-2 md:w-[40%]">
+      {/* Phones (short screens): preview + buy on the left, details + items on the right, all without scrolling. */}
+      <div className="flex flex-col gap-3 md:flex-row short:flex-row short:gap-2.5">
+        <div className="flex shrink-0 flex-col gap-2 md:w-[40%] short:w-[36%] short:gap-1.5">
           {tab === 'frame' ? (
-            <FramePreview frame={item?.id ?? equippedId(save, 'frame')} className="h-64" />
+            <FramePreview frame={item?.id ?? equippedId(save, 'frame')} className="h-64 short:h-[40vh]" />
           ) : (
-            <Preview3D {...look} focus={slotTab?.focus ?? 'avatar'} cheer={cheer} className="h-64" />
+            <Preview3D {...look} focus={slotTab?.focus ?? 'avatar'} cheer={cheer} className="h-64 short:h-[40vh]" />
           )}
-          {tab === 'film' ? (
-            <div className="rounded-2xl bg-ink/5 p-3">
-              <p className="flex items-center gap-1 font-display text-lg font-extrabold">
-                <Film className="h-5 w-5 text-sunset" /> {FILM_ROLL.name}
-              </p>
-              <p className="text-sm">{FILM_ROLL.desc}</p>
-              <p className="mt-1 text-xs font-bold opacity-70">
-                In your bag: {rolls}/{FILM_ROLL.max} · Difficulties with unlimited film don't need it.
-              </p>
-            </div>
-          ) : item ? (
-            <div className="rounded-2xl bg-ink/5 p-3">
-              <p className="font-display text-lg font-extrabold leading-tight">{item.name}</p>
-              <p className="text-sm">{item.desc}</p>
-              {item.slot === 'shutter' && (
-                <button data-nav className="mt-1 flex items-center gap-1 rounded-lg bg-white px-2 text-sm font-bold" onClick={() => sfx.shutterOf(item.id)}>
-                  <Volume2 className="h-4 w-4" /> Listen
-                </button>
-              )}
-            </div>
-          ) : (
-            <p className="rounded-2xl bg-ink/5 p-3 text-sm italic">"Suki! Pili ka lang diyan, i-try mo muna bago bilhin!"</p>
-          )}
+          <div className="short:hidden">{info}</div>
+          <div className="hidden short:block">{action}</div>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="max-h-[44vh] overflow-y-auto p-1">
-            {tab === 'film' ? (
-              <MenuButton
-                variant="primary"
-                icon={<ShoppingBag className="h-6 w-6" />}
-                label={`Buy Film Roll · ₱${FILM_ROLL.price}`}
-                onClick={() => {
-                  if (buyFilmRoll()) {
-                    sfx.pickup();
-                    setCheer((c) => c + 1);
-                  } else {
-                    sfx.error();
-                    toast('warning', rolls >= FILM_ROLL.max ? 'Puno na ang bag mo!' : 'Kulang ang pera mo, suki.', '');
-                  }
-                }}
-              />
-            ) : (
+        <div className="flex min-w-0 flex-1 flex-col gap-2 short:gap-1.5">
+          <div className="hidden short:block">{info}</div>
+          <ScrollArea className="max-h-[44vh] p-1 short:max-h-none short:p-0.5">
+            {tab === 'film' ? <span className="short:hidden">{filmButton}</span> : (
               <ItemGrid
                 slot={tab}
                 save={save}
@@ -108,33 +150,8 @@ export function StorePanel({ onClose }: { onClose: () => void }) {
                 badge={(c, own) => (own ? null : c.unlock && c.unlock.kind !== 'event' ? null : <span className="text-sunset">₱{c.price}</span>)}
               />
             )}
-          </div>
-          {tab !== 'film' && item && (
-            <div className="flex flex-wrap items-center gap-2">
-              {owned ? (
-                <MenuButton
-                  variant="primary"
-                  label={equippedId(save, item.slot) === item.id ? 'Equipped ✓' : 'Wear it now'}
-                  onClick={() => {
-                    if (equip(item.key)) {
-                      sfx.select();
-                      setCheer((c) => c + 1);
-                    }
-                  }}
-                  className="flex-1 justify-center"
-                />
-              ) : (
-                <MenuButton
-                  variant="primary"
-                  icon={<ShoppingBag className="h-6 w-6" />}
-                  label={blocker ?? `Buy · ₱${item.price}`}
-                  onClick={doBuy}
-                  disabled={!!blocker}
-                  className="flex-1 justify-center"
-                />
-              )}
-            </div>
-          )}
+          </ScrollArea>
+          <div className="short:hidden">{tab !== 'film' && action}</div>
         </div>
       </div>
     </MenuCard>

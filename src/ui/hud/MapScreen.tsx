@@ -5,7 +5,9 @@
  */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { LocateFixed, MapPin, Minus, Navigation, Plus, X } from 'lucide-react';
+import { LocateFixed, MapPin, Minus, Navigation, Plus } from 'lucide-react';
+import { CloseButton, ScrollArea, useBackdropDismiss } from '../kit';
+import { forTouch } from '../touchText';
 import * as THREE from 'three';
 import { playerState, teleportPlayer } from '@/engine/playerState';
 import { input } from '@/engine/input';
@@ -23,6 +25,8 @@ import { useHudUnzoom } from './TouchControls';
 const MAX_ZOOM = 5;
 /** Minor places (stalls, signs) only get a label once zoomed in this far. */
 const MINOR_ZOOM = 2;
+/** Width of the side panel (title, current goal, fast travel) in rem. */
+const SIDE_REM = 15;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Map view: zoom 1 = whole level; (cx, cy) = view center as fractions of the level. */
@@ -95,6 +99,7 @@ export function MapScreen() {
   const ride = useRideHud((s) => s.levelId === levelId ? s.position : null);
   const rideYaw = useRideHud((s) => s.yaw);
   const rideModel = useRideHud((s) => s.model);
+  const dismiss = useBackdropDismiss(closeOverlay);
   const travel = (id: string) => {
     const pl = level.places?.find((p) => p.id === id);
     if (!pl?.travel) return;
@@ -105,13 +110,15 @@ export function MapScreen() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-ink/60" style={unzoom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="card flex max-h-[94vh] w-[min(96vw,1100px)] gap-4 p-4 pt-6">
+        <motion.div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-ink/60" style={unzoom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} {...dismiss}>
+          <div className="card relative flex max-w-[96vw] gap-4 p-4 pt-6 short:gap-3 short:p-3 short:pt-5">
             <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
             <div
               ref={box}
-              className={`relative aspect-square max-h-[86vh] flex-1 select-none overflow-hidden rounded-2xl border-4 border-ink/80 bg-[#9ac78a] ${view.z > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
-              style={{ aspectRatio: `${W} / ${H}`, touchAction: 'none' }}
+              className={`relative flex-none select-none overflow-hidden rounded-2xl border-4 border-ink/80 bg-[#9ac78a] ${view.z > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+              // Sized from the level's real shape so the map is never stretched:
+              // as tall as the screen allows, narrower if the side panel needs room.
+              style={{ aspectRatio: `${W} / ${H}`, width: `min(calc(96vw - ${SIDE_REM + 3}rem), calc((94vh - 3rem) * ${W / H}))`, touchAction: 'none' }}
               onWheel={(e) => {
                 const { sx, sy } = frac(e.clientX, e.clientY);
                 setView((v) => zoomAt(v, v.z * (e.deltaY < 0 ? 1.25 : 0.8), sx, sy));
@@ -190,29 +197,34 @@ export function MapScreen() {
                 ))}
               </div>
             </div>
-            <div className="flex w-64 flex-col gap-2 overflow-y-auto">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-2xl font-extrabold text-jeep-red">Mapa</h2>
-                <button className="btn-ghost p-1" onClick={closeOverlay}>
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <p className="font-display font-bold text-narra">{level.name}</p>
-              {cur && (
-                <div className="rounded-2xl border-2 border-jeep-red/40 bg-white p-2 text-sm">
-                  <p className="font-extrabold text-jeep-red">Ngayon:</p>
-                  <p>{cur.def.text}</p>
-                  {target?.name && <p className="mt-1 font-bold text-jeep-blue">📍 {target.name}</p>}
+            {/* Side panel: as tall as the map (never taller), scrolls with the ↓ arrow. */}
+            <div className="relative flex-none" style={{ width: `${SIDE_REM}rem` }}>
+              <div className="absolute inset-0 flex flex-col">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-2xl font-extrabold leading-tight text-jeep-red short:text-xl">Mapa</h2>
+                    <p className="truncate font-display font-bold leading-tight text-narra short:text-sm">{level.name}</p>
+                  </div>
+                  <CloseButton onClose={closeOverlay} label="Isara ang mapa" />
                 </div>
-              )}
-              <p className="mt-1 font-extrabold">Fast travel (mga natanaw mo na)</p>
-              {(level.places ?? []).filter((p) => p.travel).map((p) => (
-                <button key={p.id} className="btn-ghost justify-start text-left text-sm disabled:opacity-40" disabled={!viewpoints.has(p.id)} onClick={() => travel(p.id)}>
-                  {ICON[p.icon]} {p.name}
-                  {!viewpoints.has(p.id) && <span className="ml-1 text-[10px]">(puntahan muna)</span>}
-                </button>
-              ))}
-              <p className="mt-auto text-xs font-bold text-ink/60">{input.touch ? 'Pinch o +/− para mag-zoom · i-drag para gumalaw' : 'Scroll o +/− para mag-zoom · i-drag para gumalaw · M / Esc para isara'} · ● Piso ● Liwanag ● Film (sa mga napuntahan mo)</p>
+                <ScrollArea wrapClassName="mt-2 flex-1" className="flex h-full flex-col gap-2 pb-1 short:gap-1.5">
+                  {cur && (
+                    <div className="rounded-2xl border-2 border-jeep-red/40 bg-white p-2 text-sm short:text-xs">
+                      <p className="font-extrabold text-jeep-red">Ngayon:</p>
+                      <p>{forTouch(cur.def.text)}</p>
+                      {target?.name && <p className="mt-1 font-bold text-jeep-blue">📍 {target.name}</p>}
+                    </div>
+                  )}
+                  <p className="mt-1 font-extrabold leading-tight short:text-sm">Fast travel (mga natanaw mo na)</p>
+                  {(level.places ?? []).filter((p) => p.travel).map((p) => (
+                    <button key={p.id} className="btn-ghost justify-start text-left text-sm disabled:opacity-40" disabled={!viewpoints.has(p.id)} onClick={() => travel(p.id)}>
+                      {ICON[p.icon]} {p.name}
+                      {!viewpoints.has(p.id) && <span className="ml-1 text-[10px]">(puntahan muna)</span>}
+                    </button>
+                  ))}
+                  <p className="mt-auto text-xs font-bold text-ink/60 short:text-[10px] short:leading-snug">{input.touch ? 'Pinch o +/− para mag-zoom · i-drag para gumalaw' : 'Scroll o +/− para mag-zoom · i-drag para gumalaw · M / Esc para isara'} · ● Piso ● Liwanag ● Film (sa mga napuntahan mo)</p>
+                </ScrollArea>
+              </div>
             </div>
           </div>
         </motion.div>

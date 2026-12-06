@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       // Phones held sideways: short screens get compact layouts.
-      screens: { short: { raw: "(max-height: 520px)" } },
+      screens: { short: { raw: "(max-height: 520px)" }, low: { raw: "(max-height: 720px)" } },
       fontFamily: {
         display: ['"Baloo 2"', 'system-ui', 'sans-serif'],
         body: ['Nunito', 'system-ui', 'sans-serif'],

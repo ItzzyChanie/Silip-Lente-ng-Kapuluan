@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import { playerState } from '@/engine/playerState';
 import { sfx } from '@/audio/sfx';
+import { forTouch } from '@/ui/touchText';
 
 export interface DialogueChoice {
   text: string;
@@ -331,8 +332,10 @@ export const useDialogue = create<DialogueState>()((set, get) => ({
   nodeId: null,
   onAction: null,
   start: (id, onAction) => {
-    const script = DIALOGUES[id];
-    if (!script) return;
+    const raw = DIALOGUES[id];
+    if (!raw) return;
+    // Phones: "Pindutin ang C..." becomes the matching on-screen button.
+    const script = { ...raw, nodes: raw.nodes.map((n) => ({ ...n, text: forTouch(n.text), choices: n.choices?.map((c) => ({ ...c, text: forTouch(c.text) })) })) };
     playerState.frozen = true;
     set({ script, nodeId: script.nodes[0].id, onAction: onAction ?? null });
   },

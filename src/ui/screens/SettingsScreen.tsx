@@ -13,7 +13,7 @@ import { ACTIONS, codeLabel, type Action } from '@/engine/bindings';
 import type { GraphicsPreset } from '@/engine/graphics';
 import { DIFFICULTIES, DIFFICULTY_ORDER } from '@/game/difficulty';
 import { sfx } from '@/audio/sfx';
-import { Backdrop, MenuCard, Slider, Toggle } from '../kit';
+import { Backdrop, MenuCard, ScrollArea, Slider, Toggle } from '../kit';
 import { STR } from '@/i18n/strings';
 
 type Tab = 'graphics' | 'controls' | 'audio' | 'guide' | 'access' | 'keys';
@@ -33,7 +33,7 @@ export function SettingsScreen() {
   return (
     <Backdrop dim={returnTo === 'game' ? 0.55 : 0.35}>
       <MenuCard title={STR.menu.settings} onBack={back} width="w-[min(96vw,680px)]">
-        <div className="mb-3 flex flex-wrap justify-center gap-1.5">
+        <div className="mb-3 flex flex-wrap justify-center gap-1.5 short:mb-2 short:gap-1">
           {tabs.map(([id, label, icon]) => (
             <button
               key={id}
@@ -42,14 +42,14 @@ export function SettingsScreen() {
                 sfx.click();
                 setTab(id);
               }}
-              className={`flex items-center gap-1 rounded-xl border-4 px-3 py-1 font-display font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue ${tab === id ? 'border-ink bg-jeep-yellow' : 'border-ink/30 bg-white'}`}
+              className={`flex items-center gap-1 rounded-xl border-4 px-3 py-1 font-display font-bold short:border-[3px] short:px-2 short:py-0 short:text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue ${tab === id ? 'border-ink bg-jeep-yellow' : 'border-ink/30 bg-white'}`}
             >
               {icon}
               {label}
             </button>
           ))}
         </div>
-        <div className="min-h-[300px]">
+        <div className="min-h-[300px] short:min-h-0">
           {tab === 'graphics' && <GraphicsTab />}
           {tab === 'controls' && <ControlsTab />}
           {tab === 'audio' && <AudioTab />}
@@ -260,7 +260,7 @@ function KeysTab() {
 
   return (
     <div>
-      <div className="grid max-h-[46vh] grid-cols-1 gap-1 overflow-y-auto pr-1 sm:grid-cols-2">
+      <ScrollArea className="grid max-h-[46vh] grid-cols-1 gap-1 pr-1 sm:grid-cols-2 short:max-h-none">
         {ACTIONS.filter((a) => a !== 'pause').map((a) => (
           <button
             key={a}
@@ -285,7 +285,7 @@ function KeysTab() {
             </span>
           </button>
         ))}
-      </div>
+      </ScrollArea>
       <div className="mt-2 flex items-center justify-between text-xs">
         <span className="opacity-70">{STR.settings.rebindHint}</span>
         <button data-nav className="btn btn-secondary py-1 text-sm" onClick={() => useSettings.getState().resetBindings()}>

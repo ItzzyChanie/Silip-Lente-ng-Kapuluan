@@ -11,7 +11,7 @@ import { useLobby } from '@/store/lobbyStore';
 import { levelRecord, useSave } from '@/store/saveStore';
 import { WORLDS, type WorldInfo } from '@/game/worlds';
 import { sfx, unlockAudio } from '@/audio/sfx';
-import { Backdrop, MenuButton, MenuCard } from '../kit';
+import { Backdrop, MenuButton, MenuCard, ScrollArea } from '../kit';
 import { STR } from '@/i18n/strings';
 import { formatPlayTime, totalStars } from '../screens/saveFormat';
 import { BoardPanel } from './BoardPanel';
@@ -38,7 +38,7 @@ function TerminalPanel() {
   const completed = (id: string) => !!save && levelRecord(save, id).completed;
   return (
     <MenuCard title={STR.lobby.terminalTitle} subtitle={STR.lobby.terminalSub} onBack={closePanel} width="w-[min(96vw,760px)]">
-      <div className="grid max-h-[62vh] grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
+      <ScrollArea className="grid max-h-[62vh] grid-cols-1 gap-2 p-1 sm:grid-cols-2 short:max-h-none short:grid-cols-3 short:gap-1.5">
         {WORLDS.map((w) => {
           const open = worldUnlocked(w, completed);
           const rec = save && w.levelId ? levelRecord(save, w.levelId) : null;
@@ -53,7 +53,7 @@ function TerminalPanel() {
                 sfx.click();
                 useLobby.getState().startRide(w.levelId);
               }}
-              className="relative overflow-hidden rounded-2xl border-4 border-ink/70 bg-white p-3 text-left shadow-chunky transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
+              className="relative overflow-hidden rounded-2xl border-4 border-ink/70 bg-white p-3 text-left shadow-chunky short:border-[3px] short:p-2 transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-jeep-blue disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
             >
               <div className="absolute inset-y-0 left-0 w-2" style={{ background: w.color }} />
               <div className="flex items-start justify-between gap-2 pl-2">
@@ -61,8 +61,8 @@ function TerminalPanel() {
                   <p className="font-display text-xs font-bold uppercase tracking-wide opacity-60">
                     {w.number ? `World ${w.number} · ${w.region}` : w.region}
                   </p>
-                  <p className="font-display text-lg font-extrabold leading-tight">{w.name}</p>
-                  <p className="text-xs leading-snug">{w.blurb}</p>
+                  <p className="font-display text-lg font-extrabold leading-tight short:text-base">{w.name}</p>
+                  <p className="text-xs leading-snug short:text-[11px] short:leading-tight">{w.blurb}</p>
                   <p className="mt-1 text-[11px] font-bold text-jeep-blue">Lens: {w.lens}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
@@ -82,7 +82,7 @@ function TerminalPanel() {
             </button>
           );
         })}
-      </div>
+      </ScrollArea>
     </MenuCard>
   );
 }
@@ -92,7 +92,7 @@ function ChurchPanel() {
   const pages = save?.storyPages.length ?? 0;
   return (
     <MenuCard title={STR.lobby.churchTitle} subtitle="Lola Remy" onBack={closePanel}>
-      <div className="rounded-2xl bg-ink/5 p-3 text-sm leading-relaxed">
+      <div className="rounded-2xl bg-ink/5 p-3 text-sm leading-relaxed short:p-2 short:text-xs short:leading-snug">
         <p className="font-display font-bold text-narra">
           <BookOpen className="mr-1 inline h-4 w-4" /> {STR.lobby.storySoFar}
         </p>
@@ -102,7 +102,8 @@ function ChurchPanel() {
           </p>
         ))}
       </div>
-      <div className="mt-2 max-h-48 overflow-y-auto rounded-2xl bg-[#fff6e0] p-3 text-sm" data-album-pages>
+      <ScrollArea className="mt-2 max-h-48 rounded-2xl bg-[#fff6e0] p-3 text-sm short:max-h-none short:p-2">
+        <div data-album-pages>
         <p className="font-display font-bold text-narra">Mga pahina ng album: {pages}/{STORY_PAGES.length}</p>
         {STORY_PAGES.filter((p) => save?.storyPages.includes(p.levelId)).map((p) => (
           <div key={p.levelId} className="mt-1.5">
@@ -113,15 +114,16 @@ function ChurchPanel() {
           </div>
         ))}
         {pages === 0 && <p className="text-xs italic opacity-70">Wala pa. Tapusin ang unang biyahe para maibalik ang unang pahina!</p>}
-      </div>
+        </div>
+      </ScrollArea>
       {save && (
-        <div className="mt-3 flex items-center justify-between rounded-2xl bg-jeep-yellow/25 p-3 font-display font-bold">
+        <div className="mt-3 flex items-center justify-between rounded-2xl bg-jeep-yellow/25 p-3 font-display font-bold short:mt-2 short:p-2 short:text-sm">
           <span>
             {save.name} · <Star className="inline h-4 w-4 text-jeep-yellow" fill="currentColor" /> {totalStars(save)} · ₱{save.piso} · {formatPlayTime(save.playTime)}
           </span>
         </div>
       )}
-      <div className="mt-3 flex flex-col gap-2">
+      <div className="mt-3 flex flex-col gap-2 short:mt-2 short:grid short:grid-cols-2">
         <MenuButton
           variant="primary"
           icon={<Save className="h-6 w-6" />}

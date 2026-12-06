@@ -25,10 +25,11 @@ export function MainMenu() {
     <Backdrop dim={0.25}>
       <div className="flex w-full max-w-5xl items-center justify-between gap-6 px-6">
         <div className="hidden flex-col md:flex">
-          <img src={logoUrl} alt="SILIP logo" className="h-72 w-72 object-contain" />
+          <img src={logoUrl} alt="SILIP logo" className="h-72 w-72 object-contain short:h-52 short:w-52" />
         </div>
-        <MenuCard width="w-[min(94vw,400px)]">
-          <div className="flex flex-col gap-2.5">
+        <MenuCard width="w-[min(94vw,400px)] short:w-[min(94vw,540px)]">
+          {/* Phones: two columns so the whole menu fits without scrolling. */}
+          <div className="flex flex-col gap-2.5 short:grid short:grid-cols-2 short:gap-2 short:[&>button:first-child]:col-span-2">
             {cont && (
               <MenuButton
                 variant="primary"

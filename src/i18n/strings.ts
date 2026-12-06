@@ -198,6 +198,21 @@ export const STR = {
     ['E', 'Interact'],
     ['Esc', 'Pause'],
   ] as [string, string][],
+  /** The same controls on phones / tablets (on-screen buttons). */
+  touchControlList: [
+    ['Joystick', 'Galaw (itulak nang todo = takbo)'],
+    ['Swipe', 'Lumingon (kanang bahagi ng screen)'],
+    ['⇧', 'Talon'],
+    ['📷', 'Itaas ang camera'],
+    ['🔴', 'Kumuha / ilagay ang litrato'],
+    ['✋', 'Kausapin / kunin / gamitin'],
+    ['Litrato', 'I-tap ang litrato sa ibaba para hawakan'],
+    ['↶', 'I-undo ang huling lagay'],
+    ['⏸', 'Pause'],
+    ['🗺', 'Mapa'],
+    ['📜', 'Mission log'],
+    ['•••', 'View, Gabay, Hint ni Tarsi, emote'],
+  ] as [string, string][],
   tips: [
     'Tip: Pindutin ang V para lumipat sa first-person. Mas astig kapag kukuha ka ng litrato!',
     'Tip: Hold Shift para tumakbo — parang hinahabol ng aso ni Aling Nena.',

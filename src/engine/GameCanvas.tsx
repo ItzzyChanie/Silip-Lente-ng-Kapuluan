@@ -129,6 +129,13 @@ export function GameCanvas({ level, mode }: { level: LevelDef; mode: 'menu' | 'p
     levelClock.reset();
   }, [level, mode, resetKey, levelEpoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The spawn height above was sampled before this level's terrain was active
+  // (still the previous world's ground): place the player again on the real
+  // floor once it is built, or they start below it and "fall out of the world".
+  useEffect(() => {
+    if (built) respawnPlayer();
+  }, [built]);
+
   useEffect(() => {
     useGame.getState().setLightPreset(level.lighting);
     if (play) useGame.getState().setCameraMode(level.camera ?? 'first');

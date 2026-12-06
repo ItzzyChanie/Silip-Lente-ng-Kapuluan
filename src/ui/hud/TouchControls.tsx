@@ -8,7 +8,7 @@
  * the keyboard (dialogue, HUD, photo system) works unchanged.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowBigUp, BookOpen, Camera, ChevronsDown, Ellipsis, Hand, ImagePlus, Lightbulb, Map, Pause, RotateCcw, ScrollText, Smartphone, Smile, SwitchCamera, X } from 'lucide-react';
+import { ArrowBigUp, BookOpen, Camera, ChevronsDown, Ellipsis, Hand, ImagePlus, Lightbulb, Map, Pause, RotateCcw, ScrollText, Smartphone, Smile, SwitchCamera, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { input } from '@/engine/input';
 import type { Action } from '@/engine/bindings';
 import { playerState } from '@/engine/playerState';
@@ -36,6 +36,19 @@ export function useTouchHudZoom() {
   return zoom;
 }
 
+/** Tablets (touch screens whose short side is 600 px or more): extra room between the controls and the screen edges. */
+export function useTabletPad() {
+  const calc = () => (input.touch && Math.min(window.innerWidth, window.innerHeight) >= 600 ? 24 : 0);
+  const [pad, setPad] = useState(calc);
+  useEffect(() => {
+    if (!input.touch) return;
+    const on = () => setPad(calc());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return pad;
+}
+
 /**
  * Style for a HUD overlay (dialog, log, guide) that should not shrink with the
  * phone HUD: `size` is the on-screen scale wanted (1 = normal size).
@@ -54,6 +67,7 @@ function useTouchPlaying() {
 
 export function TouchLookLayer() {
   const playing = useTouchPlaying();
+  const pad = useTabletPad();
   const stick = useRef<{ id: number; x: number; y: number } | null>(null);
   const looks = useRef(new globalThis.Map<number, { x: number; y: number; t: number; moved: number }>());
   const [base, setBase] = useState<{ x: number; y: number } | null>(null);
@@ -123,7 +137,7 @@ export function TouchLookLayer() {
           <div ref={knob} className="absolute left-1/2 top-1/2 -ml-8 -mt-8 h-16 w-16 rounded-full border-4 border-ink/70 bg-white/85 shadow-chunky" />
         </div>
       ) : (
-        <div className="pointer-events-none absolute bottom-8 left-10 h-28 w-28 rounded-full border-4 border-dashed border-white/50 bg-ink/10">
+        <div className="pointer-events-none absolute h-28 w-28 rounded-full border-4 border-dashed border-white/50 bg-ink/10" style={{ left: 40 + pad, bottom: 32 + pad }}>
           <div className="absolute left-1/2 top-1/2 -ml-6 -mt-6 h-12 w-12 rounded-full bg-white/40" />
         </div>
       )}
@@ -196,7 +210,12 @@ function SideBtn(props: Parameters<typeof Btn>[0]) {
 
 export function TouchButtons() {
   const playing = useTouchPlaying();
+  const pad = useTabletPad();
+  const hudZoom = useTouchHudZoom();
+  /** Button position measured from the bottom-right corner (+ tablet edge room). */
+  const at = (right: number, bottom: number) => ({ right: right + pad, bottom: bottom + pad });
   const mode = usePhotoUI((s) => s.mode);
+  const lens = usePhotoUI((s) => s.lens);
   const canUndo = usePhotoUI((s) => s.canUndo);
   const prompt = useInteract((s) => s.prompt);
   const talking = useDialogue((s) => !!s.script);
@@ -224,11 +243,11 @@ export function TouchButtons() {
   return (
     <div className="pointer-events-none absolute inset-0 z-[26] select-none">
       {/* Main cluster, bottom-right */}
-      <Btn action="jump" size={76} style={{ right: 24, bottom: 28 }}>
+      <Btn action="jump" size={76} style={at(24, 28)}>
         <ArrowBigUp className="h-9 w-9" />
       </Btn>
       {(aiming || mode === 'hold') && (
-        <Btn action="shoot" tap size={76} style={{ right: 112, bottom: 18 }} className={aiming ? '!bg-jeep-red text-white' : '!bg-jeep-blue text-white'}>
+        <Btn action="shoot" tap size={76} style={at(112, 18)} className={aiming ? '!bg-jeep-red text-white' : '!bg-jeep-blue text-white'}>
           {aiming ? <Camera className="h-9 w-9" /> : <ImagePlus className="h-9 w-9" />}
         </Btn>
       )}
@@ -236,7 +255,7 @@ export function TouchButtons() {
         <Btn
           size={60}
           active={aiming}
-          style={{ right: 100, bottom: 100 }}
+          style={at(100, 100)}
           onPress={() => {
             // Toggle: the photo system raises the camera while "aim" is held.
             if (aiming) input.touchAction('aim', false);
@@ -247,26 +266,38 @@ export function TouchButtons() {
         </Btn>
       )}
       {swimming && (
-        <Btn action="dive" size={60} style={{ right: 100, bottom: 100 }}>
+        <Btn action="dive" size={60} style={at(100, 100)}>
           <ChevronsDown className={icon} />
         </Btn>
       )}
-      <Btn action="interact" tap size={60} style={{ right: 176, bottom: 104 }} className={prompt || talking ? '' : 'opacity-50'} active={!!prompt}>
+      <Btn action="interact" tap size={60} style={at(176, 104)} className={prompt || talking ? '' : 'opacity-50'} active={!!prompt}>
         <Hand className={icon} />
       </Btn>
+      {/* Zoom lens: the mouse wheel's job (magnification changes the placed photo's size). */}
+      {aiming && lens === 'zoom' && (
+        <>
+          <Btn size={44} style={at(250, 118)} onPress={() => input.tapCode('WheelUp')}>
+            <ZoomIn className={small} />
+          </Btn>
+          <Btn size={44} style={at(250, 66)} onPress={() => input.tapCode('WheelDown')}>
+            <ZoomOut className={small} />
+          </Btn>
+        </>
+      )}
       {mode === 'hold' && (
-        <Btn action="putAway" tap size={44} style={{ right: 250, bottom: 24 }}>
+        <Btn action="putAway" tap size={44} style={at(250, 24)}>
           <X className={small} />
         </Btn>
       )}
       {canUndo && (
-        <Btn action="undo" tap size={44} style={{ right: 198, bottom: 24 }}>
+        <Btn action="undo" tap size={44} style={at(198, 24)}>
           <RotateCcw className={small} />
         </Btn>
       )}
 
       {/* Side column, right edge: pause, more (opens sideways), map, log */}
-      <div className="absolute right-3 top-14 flex flex-col items-end gap-2">
+      {/* Starts just under the clock (the clock is part of the zoomed HUD). */}
+      <div className="absolute flex flex-col items-end gap-2" style={{ right: 12 + pad, top: Math.round(92 * hudZoom) + 4 + pad / 2 }}>
         <SideBtn onPress={() => input.exitLock()}>
           <Pause className={small} />
         </SideBtn>

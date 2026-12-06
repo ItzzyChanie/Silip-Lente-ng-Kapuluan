@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useLoad } from '@/store/loadStore';
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { input } from './input';
@@ -137,6 +138,14 @@ export function PlayerController() {
       cam.pivotY = s.y;
       return;
     }
+    // While the level is still loading, its ground colliders may not exist yet:
+    // hold the player at the spawn point instead of letting them sink through it
+    // (which used to end in a "Nahulog ka!" rescue right after every world loaded).
+    const load = useLoad.getState();
+    if (game.screen === 'loading' || !load.ready || load.levelId !== game.levelId) {
+      playerState.velocity.set(0, 0, 0);
+      return;
+    }
 
     // ----- Emote wheel (hold G, flick the mouse, release) -----
     const w = wheel.current;
@@ -199,7 +208,7 @@ export function PlayerController() {
         if (usePhotoUI.getState().mode !== 'idle') usePhotoUI.setState({ mode: 'idle' });
         if (!t.tip) {
           t.tip = true;
-          toast('info', 'Lumalangoy ka!', 'WASD lumangoy · Space pataas / umakyat sa gilid · Ctrl o C sumisid.');
+          toast('info', 'Lumalangoy ka!', input.touch ? 'Joystick para lumangoy · ⇧ pataas / umakyat sa gilid · ⌄ sumisid.' : 'WASD lumangoy · Space pataas / umakyat sa gilid · Ctrl o C sumisid.');
         }
       } else if (!water?.swim || depth < 0.7) {
         playerState.swimming = false;

@@ -72,8 +72,10 @@ export function respawnPlayer() {
   // Spawn above the sampled ground so uneven terrain or a stale checkpoint Y
   // cannot put the capsule inside the floor. Gravity gives the player a short,
   // visible drop back onto the checkpoint.
+  // Never below the checkpoint's own height: some spawns stand on built decks
+  // above the terrain (Manila's Esplanade), which the terrain height can't see.
   const landing = playerState.spawn.clone();
-  landing.y = activeGround(landing.x, landing.z, landing.y) + 0.9;
+  landing.y = Math.max(activeGround(landing.x, landing.z, landing.y) + 0.9, playerState.spawn.y + 0.5);
   teleportPlayer(landing, playerState.spawnYaw);
 }
 

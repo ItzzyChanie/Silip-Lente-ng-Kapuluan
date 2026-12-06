@@ -54,10 +54,8 @@ export function PauseMenu() {
           }}
         >
           {!started ? (
-            <MenuCard title={level.welcome?.title ?? level.name} subtitle={level.welcome?.subtitle ?? STR.gameSubtitle} width={level.welcome && useSettings.getState().tutorials ? 'w-[min(96vw,860px)]' : 'w-[min(94vw,480px)]'}>
+            <MenuCard title={level.welcome?.title ?? level.name} subtitle={level.welcome?.subtitle ?? STR.gameSubtitle} width={level.welcome && useSettings.getState().tutorials ? 'w-[min(96vw,860px)]' : 'w-[min(94vw,480px)]'} footer={<><MenuButton variant="primary" icon={<MousePointerClick className="h-6 w-6" />} label={input.touch ? STR.tapToPlay : STR.clickToPlay} onClick={resume} className="justify-center text-2xl short:text-xl" />{lockError && <p className="mt-2 text-center text-sm font-bold text-jeep-red">{lockError}</p>}</>}>
               {level.welcome && useSettings.getState().tutorials && <WelcomeContent level={level} />}
-              <MenuButton variant="primary" icon={<MousePointerClick className="h-6 w-6" />} label={input.touch ? STR.tapToPlay : STR.clickToPlay} onClick={resume} className="justify-center text-2xl" />
-              {lockError && <p className="mt-2 text-center text-sm font-bold text-jeep-red">{lockError}</p>}
               {!(level.welcome && useSettings.getState().tutorials) && !input.touch && (
               <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-left text-sm">
                 {STR.controlList.map(([k, label]) => (
@@ -68,11 +66,11 @@ export function PauseMenu() {
                 ))}
               </div>
               )}
-              <p className="mt-4 rounded-2xl bg-jeep-yellow/30 px-3 py-2 text-sm italic">{tip}</p>
+              <p className="mt-4 rounded-2xl bg-jeep-yellow/30 px-3 py-2 text-sm italic short:hidden">{tip}</p>
             </MenuCard>
           ) : (
-            <MenuCard title={STR.paused} subtitle={`${getLevel(levelId).name} · ${formatTime(levelClock.time)}`} onBack={resume} width="w-[min(94vw,400px)]">
-              <div className="flex flex-col gap-2.5">
+            <MenuCard title={STR.paused} subtitle={`${getLevel(levelId).name} · ${formatTime(levelClock.time)}`} onBack={resume} width="w-[min(94vw,400px)] short:w-[min(96vw,780px)]">
+              <div className="flex flex-col gap-2.5 short:grid short:grid-cols-3 short:gap-2 short:[&>button]:text-base">
                 <MenuButton variant="primary" icon={<Play className="h-6 w-6" />} label={STR.resume} onClick={resume} />
                 <MenuButton
                   icon={<Flag className="h-6 w-6" />}
@@ -140,8 +138,8 @@ function LabelToggles() {
     ['Pangalan ng tao', s.showNpcNames, (v) => s.set({ showNpcNames: v })],
   ];
   return (
-    <div className="rounded-2xl border-2 border-ink/20 bg-white/60 px-3 py-2">
-      <p className="mb-1.5 text-left font-display text-sm font-extrabold">Mga label sa mundo</p>
+    <div className="rounded-2xl border-2 border-ink/20 bg-white/60 px-3 py-2 short:order-last short:col-span-2 short:py-1.5">
+      <p className="mb-1.5 text-left font-display text-sm font-extrabold short:mb-1">Mga label sa mundo</p>
       <div className="flex flex-wrap gap-1.5">
         {chips.map(([label, on, set]) => (
           <button
@@ -149,7 +147,7 @@ function LabelToggles() {
             data-nav
             aria-pressed={on}
             onClick={() => set(!on)}
-            className={`rounded-full border-2 px-2.5 py-1 font-display text-sm font-bold transition-colors ${on ? 'border-ink bg-jeep-yellow text-ink' : 'border-ink/30 bg-white/70 text-ink/50 line-through'}`}
+            className={`rounded-full border-2 px-2.5 py-1 font-display text-sm font-bold transition-colors short:py-0.5 ${on ? 'border-ink bg-jeep-yellow text-ink' : 'border-ink/30 bg-white/70 text-ink/50 line-through'}`}
           >
             {on ? '👁 ' : '🚫 '}
             {label}

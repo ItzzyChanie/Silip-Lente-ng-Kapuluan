@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Aperture, BatteryFull, Film } from 'lucide-react';
 import { usePhotoUI } from '@/store/photoStore';
 import { LENSES } from '@/photo/lenses';
+import { input } from '@/engine/input';
 import { useSave } from '@/store/saveStore';
 
 export function frameStyle(hw: number, hh: number) {
@@ -69,7 +70,7 @@ export function Viewfinder() {
         <div className="absolute -bottom-9 left-0 right-0 flex items-center justify-between font-display text-sm font-bold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.6)]">
           <span className="flex items-center gap-1.5">
             <Aperture className="h-4 w-4" style={{ color: L.color }} /> {L.name} · f/2.8 · 1/125
-            {lens === 'zoom' && <span className="ml-1 rounded-full bg-jeep-blue px-2">{zoom.toFixed(2)}× · scroll</span>}
+            {lens === 'zoom' && <span className="ml-1 rounded-full bg-jeep-blue px-2">{zoom.toFixed(2)}× · {input.touch ? '+ / −' : 'scroll'}</span>}
           </span>
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">

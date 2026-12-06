@@ -60,11 +60,19 @@ jobs:
           SILIP_KEY_ALIAS: ${{ secrets.SILIP_KEY_ALIAS }}
           SILIP_KEY_PASSWORD: ${{ secrets.SILIP_KEY_PASSWORD }}
         run: |
+          set -o pipefail
           chmod +x android/gradlew
+          # On failure, show Gradle's error summary as annotations on the run page.
+          gradle() {
+            (cd android && ./gradlew "$@" --no-daemon --stacktrace 2>&1) | tee "$RUNNER_TEMP/gradle.log" || {
+              { grep -m4 -E "error:|e: " "$RUNNER_TEMP/gradle.log"; grep -A6 -m1 "What went wrong" "$RUNNER_TEMP/gradle.log"; } | head -10 | while IFS= read -r l; do echo "::error::$l"; done
+              exit 1
+            }
+          }
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/silip.keystore"
             export SILIP_KEYSTORE_PATH="$RUNNER_TEMP/silip.keystore"
-            (cd android && ./gradlew assembleRelease --no-daemon)
+            gradle assembleRelease
             cp android/app/build/outputs/apk/release/app-release.apk silip.apk
           else
             if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
@@ -72,7 +80,7 @@ jobs:
               exit 1
             fi
             echo "::warning::No signing key yet: building a debug APK for testing only."
-            (cd android && ./gradlew assembleDebug --no-daemon)
+            gradle assembleDebug
             cp android/app/build/outputs/apk/debug/app-debug.apk silip.apk
           fi
           ls -lh silip.apk

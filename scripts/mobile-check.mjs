@@ -191,6 +191,12 @@ for (const dev of devices) {
           if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
           const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
           const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+          // Round buttons sit diagonally from each other: compare circles, not their square boxes.
+          const round = (x) => getComputedStyle(x.e).borderTopLeftRadius.endsWith('px') && parseFloat(getComputedStyle(x.e).borderTopLeftRadius) >= x.r.width / 2 - 1;
+          if (ox > 6 && oy > 6 && round(a) && round(b)) {
+            const gap = Math.hypot((a.r.left + a.r.right - b.r.left - b.r.right) / 2, (a.r.top + a.r.bottom - b.r.top - b.r.bottom) / 2) - (a.r.width + b.r.width) / 2;
+            if (gap > -6) continue;
+          }
           if (ox > 6 && oy > 6) hits.push(`${a.e.getAttribute('aria-label') ?? a.e.textContent.slice(0, 18)} × ${b.e.getAttribute('aria-label') ?? b.e.textContent.slice(0, 18)}`);
         }
       const off = boxes.filter(({ r }) => r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1).map(({ e }) => e.getAttribute('aria-label') ?? e.textContent.slice(0, 18));

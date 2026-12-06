@@ -15,7 +15,7 @@ import { useMissions } from '@/store/missionStore';
 import { usePhotoUI } from '@/store/photoStore';
 import { session } from '@/photo/session';
 import { TarsiIcon } from '../Tarsi';
-import { useHudUnzoom } from './TouchControls';
+import { PHONE_CLEAR, TABLET, useHudUnzoom, useTabletScale, useTouchHudZoom } from './TouchControls';
 
 type HintTier = 'basic' | 'advanced';
 type PurchaseRecord = { basic: number; advanced: number; latest: { tier: HintTier; index: number } | null };
@@ -46,6 +46,15 @@ function closeHintShop() {
 
 export function TarsiHint() {
   const unzoom = useHudUnzoom();
+  // Tablets: start the bubble right of the bigger joystick.
+  const k = useTabletScale();
+  const hudZoom = useTouchHudZoom();
+  // Small phones: the HUD shrinks but the joystick doesn't, so 216 px can fall short of it.
+  const clearStick = k
+    ? { left: Math.round(((TABLET.stick.x + TABLET.stick.r) * k + 16) / hudZoom), maxWidth: '22rem' }
+    : input.touch && PHONE_CLEAR.left / hudZoom > 216
+      ? { left: Math.round(PHONE_CLEAR.left / hudZoom), maxWidth: `min(22rem, calc(100vw - ${Math.round(PHONE_CLEAR.left / hudZoom) + 10}px))` }
+      : undefined;
   const hint = useHud((s) => s.hint);
   const open = useHud((s) => s.overlay === 'hint');
   const levelId = useGame((s) => s.levelId);
@@ -135,7 +144,7 @@ export function TarsiHint() {
     <>
       <AnimatePresence>
         {hint && !open && (
-          <motion.div key={hint.key} className="pointer-events-none absolute bottom-24 left-[216px] z-20 flex max-w-[min(22rem,calc(100vw-226px))] items-end gap-1" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -60, opacity: 0 }}>
+          <motion.div key={hint.key} className="pointer-events-none absolute bottom-24 left-[216px] z-20 flex max-w-[min(22rem,calc(100vw-226px))] items-end gap-1" style={clearStick} initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -60, opacity: 0 }}>
             <TarsiIcon size={72} />
             <div className="relative mb-6 rounded-2xl border-4 border-ink/80 bg-white px-3 py-2 font-display text-sm font-bold leading-snug shadow-chunky">
               <span className="block text-xs text-narra">Tarsi</span>{forTouch(hint.text)}

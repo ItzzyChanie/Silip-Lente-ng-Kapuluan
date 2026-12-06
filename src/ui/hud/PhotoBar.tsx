@@ -8,6 +8,20 @@ import { useInteract } from '@/engine/interact';
 import { usePhotoUI, MAX_SLOTS } from '@/store/photoStore';
 import { LENSES } from '@/photo/lenses';
 import { useGame } from '@/store/gameStore';
+import { input } from '@/engine/input';
+import type { Action } from '@/engine/bindings';
+
+/** Touch: tapping a HUD chip performs its action. */
+const tapProps = (a: Action) =>
+  input.touch
+    ? {
+        style: { pointerEvents: 'auto' as const, touchAction: 'none' as const },
+        onPointerDown: (e: React.PointerEvent) => {
+          e.stopPropagation();
+          input.tapAction(a);
+        },
+      }
+    : {};
 
 export function PhotoBar() {
   const doubleFirst = usePhotoUI((s) => s.doubleFirst);
@@ -22,7 +36,7 @@ export function PhotoBar() {
 
   return (
     <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-end gap-3">
-      <div className="flex flex-col items-center gap-1 rounded-2xl border-4 border-ink/80 bg-capiz/95 px-3 py-1.5 shadow-chunky">
+      <div className="flex flex-col items-center gap-1 rounded-2xl border-4 border-ink/80 bg-capiz/95 px-3 py-1.5 shadow-chunky" {...(unlocked > 1 ? tapProps('lens') : {})}>
         <span className="flex items-center gap-1 font-display text-lg font-extrabold leading-none">
           <Film className="h-5 w-5 text-jeep-red" />
           {unlimited ? '∞' : film}
@@ -30,7 +44,7 @@ export function PhotoBar() {
         <span className="flex items-center gap-1 text-[11px] font-bold leading-none" style={{ color: '#5e3a24' }}>
           <Aperture className="h-3.5 w-3.5" style={{ color: L.color }} />
           {L.name}
-          {unlocked > 1 && <span className="ml-0.5 rounded bg-ink/10 px-1">C</span>}
+          {unlocked > 1 && !input.touch && <span className="ml-0.5 rounded bg-ink/10 px-1">C</span>}
         </span>
       </div>
       <div className="flex gap-2">
@@ -46,6 +60,7 @@ export function PhotoBar() {
               initial={meta ? { y: 30, scale: 0.6 } : false}
               animate={{ y: active ? -10 : 0, scale: active ? 1.1 : 1 }}
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+              {...tapProps(`slot${i + 1}` as Action)}
             >
               {meta && <img src={meta.thumb} className="h-full w-full object-cover" draggable={false} />}
               {meta?.source === 'lola' && (
@@ -70,13 +85,15 @@ export function PhotoBar() {
           );
         })}
       </div>
-      <div
-        className={`flex items-center gap-1 rounded-2xl border-4 border-ink/80 px-2.5 py-2 font-display text-sm font-bold shadow-chunky ${
-          canUndo ? 'bg-white' : 'bg-white/50 text-ink/40'
-        }`}
-      >
-        <RotateCcw className="h-4 w-4" /> R
-      </div>
+      {!input.touch && (
+        <div
+          className={`flex items-center gap-1 rounded-2xl border-4 border-ink/80 px-2.5 py-2 font-display text-sm font-bold shadow-chunky ${
+            canUndo ? 'bg-white' : 'bg-white/50 text-ink/40'
+          }`}
+        >
+          <RotateCcw className="h-4 w-4" /> R
+        </div>
+      )}
     </div>
   );
 }

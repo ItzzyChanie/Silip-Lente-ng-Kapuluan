@@ -10,6 +10,7 @@ export const STR = {
   pressAnyKey: 'Press any key',
   titleFooter: 'An original fan-made indie game · v0.2',
   clickToPlay: 'Click to play',
+  tapToPlay: 'Tap to play',
   paused: 'Paused',
   resume: 'Resume',
   cancel: 'Cancel',

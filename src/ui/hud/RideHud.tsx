@@ -5,6 +5,7 @@ import { playerState } from '@/engine/playerState';
 import { useGame } from '@/store/gameStore';
 import { useMap } from '@/game/mapState';
 import { useRideHud } from '@/game/rideHud';
+import { input } from '@/engine/input';
 
 const SIZE = 200;
 const MAP_SPAN = 68;
@@ -85,7 +86,8 @@ export function RideHud() {
   if (screen !== 'game') return null;
   return (
     <>
-      <Minimap />
+      {/* Phones: no minimap (it sits where the joystick goes); the Map button opens the full map. */}
+      {!input.touch && <Minimap />}
       <AnimatePresence>
         {canSkip && (
           <motion.button

@@ -18,6 +18,7 @@ import { ICON } from '@/game/WorldLabels';
 import { useMap } from '@/game/mapState';
 import { STR } from '@/i18n/strings';
 import { closeOverlay } from './MapScreen';
+import { useHudUnzoom } from './TouchControls';
 
 export function WelcomeContent({ level }: { level: LevelDef }) {
   const thumbs = useMap((s) => s.thumbs);
@@ -78,6 +79,7 @@ export function EntryBanner() {
 const TABS = ['Welcome', 'Controls', 'Goals', 'Landmarks'] as const;
 
 export function GuideBook() {
+  const unzoom = useHudUnzoom();
   const open = useHud((s) => s.overlay === 'guide');
   const levelId = useGame((s) => s.levelId);
   const missions = useMissions((s) => s.missions);
@@ -94,8 +96,8 @@ export function GuideBook() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-ink/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="card w-[min(96vw,820px)] p-5 pt-7">
+        <motion.div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-ink/50" style={unzoom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="card flex max-h-[calc(100dvh-1.5rem)] w-[min(96vw,820px)] flex-col p-5 pt-7">
             <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold text-jeep-red">
@@ -113,7 +115,7 @@ export function GuideBook() {
                 </button>
               ))}
             </div>
-            <div className="max-h-[60vh] overflow-y-auto">
+            <div className="max-h-[60vh] min-h-0 flex-1 overflow-y-auto overscroll-contain short:max-h-none">
               {tab === 'Welcome' && (level.welcome ? <WelcomeContent level={level} /> : <p className="py-4 text-sm">Mag-explore ka! Sundan ang ilaw para sa susunod na gagawin.</p>)}
               {tab === 'Controls' && (
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">

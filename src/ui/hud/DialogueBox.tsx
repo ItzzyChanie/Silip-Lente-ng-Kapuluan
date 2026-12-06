@@ -3,8 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useDialogue } from '@/game/dialogue';
 import { useTypewriter } from '@/game/DialogueController';
 import { TarsiIcon } from '../Tarsi';
+import { useHudUnzoom } from './TouchControls';
 
 export function DialogueBox() {
+  // Phones: keep dialogue a bit bigger than the rest of the small HUD.
+  const unzoom = useHudUnzoom(0.8);
   const script = useDialogue((s) => s.script);
   const nodeId = useDialogue((s) => s.nodeId);
   const shown = useTypewriter((s) => s.shown);
@@ -17,6 +20,7 @@ export function DialogueBox() {
         <motion.div
           key="dialogue"
           className="absolute bottom-24 left-0 right-0 z-30 mx-auto w-[min(94vw,720px)]"
+          style={unzoom}
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}

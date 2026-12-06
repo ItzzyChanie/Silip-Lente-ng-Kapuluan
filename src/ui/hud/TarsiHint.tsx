@@ -13,6 +13,7 @@ import { useMissions } from '@/store/missionStore';
 import { usePhotoUI } from '@/store/photoStore';
 import { session } from '@/photo/session';
 import { TarsiIcon } from '../Tarsi';
+import { useHudUnzoom } from './TouchControls';
 
 type HintTier = 'basic' | 'advanced';
 type PurchaseRecord = { basic: number; advanced: number; latest: { tier: HintTier; index: number } | null };
@@ -42,6 +43,7 @@ function closeHintShop() {
 }
 
 export function TarsiHint() {
+  const unzoom = useHudUnzoom();
   const hint = useHud((s) => s.hint);
   const open = useHud((s) => s.overlay === 'hint');
   const levelId = useGame((s) => s.levelId);
@@ -141,7 +143,7 @@ export function TarsiHint() {
 
       <AnimatePresence>
         {open && (
-          <motion.div className="pointer-events-auto absolute inset-0 z-[55] flex cursor-auto items-center justify-center overflow-y-auto bg-ink/65 p-3 sm:p-6" style={{ cursor: 'auto' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="pointer-events-auto absolute inset-0 z-[55] flex cursor-auto items-center justify-center overflow-y-auto bg-ink/65 p-3 sm:p-6" style={{ cursor: 'auto', ...unzoom }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.section role="dialog" aria-modal="true" aria-labelledby="tarsi-hint-title" onWheel={(event) => event.stopPropagation()} className="card relative my-auto max-h-[calc(100dvh-1.5rem)] w-[min(96vw,760px)] cursor-auto overflow-y-auto p-5 pt-7 sm:p-7" style={{ cursor: 'auto' }} initial={{ y: 16, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, scale: 0.97 }}>
               <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
               <header className="flex items-start justify-between gap-3">

@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Gift, Info, Trophy, Unlock } from 'lucide-react';
 import { useHud, type ToastKind } from '@/store/hudStore';
+import { input } from '@/engine/input';
 
 const STYLE: Record<ToastKind, { bg: string; icon: React.ReactNode }> = {
   info: { bg: 'bg-white', icon: <Info className="h-6 w-6 text-jeep-blue" /> },
@@ -14,7 +15,7 @@ const STYLE: Record<ToastKind, { bg: string; icon: React.ReactNode }> = {
 export function Toasts() {
   const toasts = useHud((s) => s.toasts);
   return (
-    <div className="pointer-events-none absolute right-4 top-14 z-30 flex w-80 flex-col items-end gap-2">
+    <div className="pointer-events-none absolute right-4 top-14 z-30 flex w-80 flex-col items-end gap-2" style={input.touch ? { right: 120 } : undefined}>
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div

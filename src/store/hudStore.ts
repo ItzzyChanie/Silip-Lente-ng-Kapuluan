@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import type * as THREE from 'three';
+import { input } from '@/engine/input';
 
 export type ToastKind = 'info' | 'achievement' | 'unlock' | 'reward' | 'warning';
 
@@ -30,6 +31,8 @@ interface HudState {
   /** Highlighted wheel sector (-1 = none). */
   wheelSel: number;
   missionLog: boolean;
+  /** Mission tracker expanded (all objectives) or folded to the current one. Phones start folded. */
+  trackerOpen: boolean;
   /** Full-screen overlays that free the mouse without pausing: map, Gabay, and Tarsi's hint shop. */
   overlay: null | 'map' | 'guide' | 'hint';
   /** Big title banner when entering a place. */
@@ -44,6 +47,7 @@ export const useHud = create<HudState>()(() => ({
   emoteWheel: false,
   wheelSel: -1,
   missionLog: false,
+  trackerOpen: !input.touch,
   overlay: null,
   banner: null,
 }));

@@ -46,6 +46,7 @@ import { MapScreen } from '@/ui/hud/MapScreen';
 import { GuideBook, EntryBanner } from '@/ui/hud/GuideBook';
 import { LobbyPanels } from '@/ui/lobby/LobbyPanels';
 import { JeepneyRide } from '@/ui/lobby/JeepneyRide';
+import { RotatePhoneHint, TouchButtons, TouchLookLayer, useTouchHudZoom } from '@/ui/hud/TouchControls';
 import { getLevel, MENU_LEVEL } from '@/levels/registry';
 import { RideHud } from '@/ui/hud/RideHud';
 
@@ -102,8 +103,9 @@ function useGlobalWiring() {
 
 function Hud() {
   const hudScale = useSettings((s) => s.hudScale);
+  const zoom = useTouchHudZoom();
   return (
-    <div className="pointer-events-none absolute inset-0 origin-center" style={{ transform: hudScale !== 1 ? `scale(${hudScale})` : undefined }}>
+    <div className="pointer-events-none absolute inset-0 origin-center" style={{ transform: hudScale !== 1 ? `scale(${hudScale})` : undefined, zoom: zoom !== 1 ? zoom : undefined }}>
       <UnderwaterTint />
       <ObjectiveArrow />
       <Viewfinder />
@@ -160,7 +162,9 @@ export default function App() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#8fd3ff]">
       <GameCanvas level={shown.level} mode={shown.mode} />
+      {screen === 'game' && <TouchLookLayer />}
       {screen === 'game' && <Hud />}
+      {screen === 'game' && <TouchButtons />}
       <AnimatePresence mode="wait">
         {screen === 'title' && <TitleScreen key="title" />}
         {screen === 'menu' && <MainMenu key="menu" />}
@@ -178,6 +182,7 @@ export default function App() {
       {screen === 'game' && <RideHud />}
       {screen === 'game' && <LobbyPanels />}
       <JeepneyRide />
+      <RotatePhoneHint />
       <DevPanel />
       {(showFps || devPanel) && <FpsCounter />}
       {contextLost && (

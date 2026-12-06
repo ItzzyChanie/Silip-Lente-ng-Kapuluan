@@ -4,6 +4,8 @@ import { useInteract } from '@/engine/interact';
 import { useGame } from '@/store/gameStore';
 import { useSettings } from '@/store/settingsStore';
 import { codeLabel } from '@/engine/bindings';
+import { input } from '@/engine/input';
+import { Hand } from 'lucide-react';
 
 export function InteractPrompt() {
   const prompt = useInteract((s) => s.prompt);
@@ -19,7 +21,7 @@ export function InteractPrompt() {
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 10, opacity: 0 }}
         >
-          <span className="keycap">{codeLabel(key ?? 'KeyE')}</span>
+          {input.touch ? <Hand className="h-5 w-5 text-jeep-blue" /> : <span className="keycap">{codeLabel(key ?? 'KeyE')}</span>}
           {prompt}
         </motion.div>
       )}

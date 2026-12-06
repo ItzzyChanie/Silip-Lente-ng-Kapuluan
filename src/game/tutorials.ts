@@ -6,6 +6,7 @@ import { useHud } from '@/store/hudStore';
 import { activeSave, useSave } from '@/store/saveStore';
 import { useSettings } from '@/store/settingsStore';
 import { sfx } from '@/audio/sfx';
+import { input } from '@/engine/input';
 
 export const TUTORIALS = {
   move: { title: 'Lakad-lakad muna!', text: 'Gumalaw gamit ang WASD. Shift para tumakbo, Space para tumalon.', keys: ['W', 'A', 'S', 'D', 'Space'] },
@@ -21,6 +22,20 @@ export const TUTORIALS = {
 } as const;
 
 export type TutorialId = keyof typeof TUTORIALS;
+
+/** Phone/tablet wording for the on-screen controls. */
+const TOUCH_TUTORIALS: Partial<Record<TutorialId, { text: string; keys: string[] }>> = {
+  move: { text: 'I-drag ang joystick sa kaliwa para gumalaw (itulak nang todo para tumakbo). I-swipe ang kanan para lumingon.', keys: ['Joystick', 'Talon'] },
+  talk: { text: 'Lumapit sa tao at pindutin ang Hand button para makipag-usap.', keys: ['Hand'] },
+  view: { text: 'Sa ... menu, pindutin ang switch-camera button para lumipat sa first / third person.', keys: ['...'] },
+  camera: { text: 'Pindutin ang camera button para itaas ang kamera. Pindutin ulit para ibaba.', keys: ['Camera'] },
+  snap: { text: 'Pindutin ang pulang shutter button para kumuha ng litrato. Lahat ng nasa frame ay magiging bahagi ng litrato!', keys: ['Shutter'] },
+  hold: { text: 'I-tap ang litrato sa ibaba para hawakan ito.', keys: ['Tap'] },
+  place: { text: 'Itapat ang litrato sa mundo, tapos pindutin ang asul na button para maging totoo ito!', keys: ['Ilagay'] },
+  undo: { text: 'Pindutin ang undo button para ibalik ang huling inilagay mong litrato.', keys: ['Undo'] },
+  hint: { text: 'Na-stuck? Sa ... menu, pindutin ang bombilya para sa hint shop ni Tarsi. Nandoon din ang Gabay, at ang mapa sa gilid.', keys: ['...', 'Hint'] },
+  emote: { text: 'Sa ... menu, pindutin ang smiley, i-swipe para pumili, tapos pindutin ulit.', keys: ['...', 'Smiley'] },
+};
 
 const seenThisSession = new Set<string>();
 let hideTimer = 0;
@@ -39,7 +54,8 @@ export function tutorial(id: TutorialId) {
   seenThisSession.add(id);
   useSave.getState().update((s) => ({ tutorialsSeen: [...s.tutorialsSeen, id] }));
   const t = TUTORIALS[id];
-  useHud.setState({ tutorial: { id, title: t.title, text: t.text, keys: [...t.keys] } });
+  const tt = input.touch ? TOUCH_TUTORIALS[id] : undefined;
+  useHud.setState({ tutorial: { id, title: t.title, text: tt?.text ?? t.text, keys: [...(tt?.keys ?? t.keys)] } });
   sfx.select();
   window.clearTimeout(hideTimer);
   hideTimer = window.setTimeout(() => dismissTutorial(id), 7000);

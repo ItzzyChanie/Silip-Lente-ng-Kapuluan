@@ -3,7 +3,9 @@
  * counters, plus a timer for timed missions. Tab opens the full mission log.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Circle, Clock, Flag, Star, Trophy, X, Compass } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Circle, Clock, Flag, Star, Trophy, X, Compass } from 'lucide-react';
+import { input } from '@/engine/input';
+import { useHudUnzoom, useTouchHudZoom } from './TouchControls';
 import { useMissions, type MissionState } from '@/store/missionStore';
 import { useHud } from '@/store/hudStore';
 import { useGame } from '@/store/gameStore';
@@ -65,30 +67,62 @@ function WhereLine() {
 
 export function MissionTracker() {
   const missions = useMissions((s) => s.missions);
+  const open = useHud((s) => s.trackerOpen);
+  const zoom = useTouchHudZoom();
   const main = trackedMission() ?? missions.find((m) => m.kind === 'main');
   const timed = missions.find((m) => m.timeLeft !== undefined && !m.done && !m.failed);
   if (!main) return null;
+  // Phones: fold to the current objective, and when open never reach down to the joystick.
+  const touch = input.touch;
+  const folded = touch && !open;
+  const current = main.objectives.find((o) => !o.done);
+  const shown = folded ? { ...main, objectives: current ? [current] : [] } : main;
+  const maxHeight = touch ? (window.innerHeight * 0.6) / zoom : undefined;
+  const toggle = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    useHud.setState((s) => ({ trackerOpen: !s.trackerOpen }));
+  };
   return (
     <motion.div className="pointer-events-none absolute left-3 top-3 z-20 w-72" initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
-      <div className="rounded-2xl border-4 border-ink/80 bg-capiz/90 px-3 py-2 shadow-chunky">
+      <div
+        className={`rounded-2xl border-4 border-ink/80 bg-capiz/90 px-3 py-2 shadow-chunky ${touch && open ? 'pointer-events-auto overflow-y-auto overscroll-contain' : ''}`}
+        style={{ maxHeight, touchAction: touch && open ? 'pan-y' : undefined }}
+      >
         <p className="flex items-center gap-1.5 font-display font-extrabold leading-tight text-jeep-red">
-          <Flag className="h-4 w-4" /> {main.title}
-          {main.done && <CheckCircle2 className="h-4 w-4 text-rice" />}
+          <Flag className="h-4 w-4 shrink-0" /> <span className="flex-1">{main.title}</span>
+          {main.done && <CheckCircle2 className="h-4 w-4 shrink-0 text-rice" />}
+          {touch && (
+            <button
+              type="button"
+              aria-label={open ? 'I-minimize ang mga gawain' : 'Ipakita ang lahat ng gawain'}
+              className="pointer-events-auto -my-1 -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink/70 bg-white text-ink shadow-chunky"
+              style={{ touchAction: 'none' }}
+              onPointerDown={toggle}
+            >
+              {open ? <ChevronUp className="h-6 w-6" /> : <ChevronDown className="h-6 w-6" />}
+            </button>
+          )}
         </p>
-        <Objectives m={main} level={getLevel(useGame.getState().levelId)} compact />
+        <Objectives m={shown} level={getLevel(useGame.getState().levelId)} compact />
+        {folded && main.objectives.length > 1 && (
+          <p className="mt-0.5 text-[11px] font-bold text-ink/50">
+            {main.objectives.filter((o) => o.done).length}/{main.objectives.length} tapos na
+          </p>
+        )}
         <WhereLine />
         {timed && (
           <p className={`mt-1 flex items-center gap-1 font-display font-bold ${timed.timeLeft! < 15 ? 'animate-pulse text-jeep-red' : 'text-jeep-blue'}`}>
             <Clock className="h-4 w-4" /> {formatTime(Math.max(0, timed.timeLeft!))}
           </p>
         )}
-        <p className="mt-1 text-[10px] font-bold text-ink/50">Tab: mission log</p>
+        {!touch && <p className="mt-1 text-[10px] font-bold text-ink/50">Tab: mission log</p>}
       </div>
     </motion.div>
   );
 }
 
 export function MissionLog() {
+  const unzoom = useHudUnzoom();
   const open = useHud((s) => s.missionLog);
   const missions = useMissions((s) => s.missions);
   const levelId = useGame((s) => s.levelId);
@@ -96,7 +130,7 @@ export function MissionLog() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/30 p-3 sm:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/30 p-3 sm:p-5" style={unzoom} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div onWheel={(e) => e.stopPropagation()} className="card my-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,620px)] overflow-y-auto overscroll-contain p-5 pt-7" initial={{ scale: 0.92 }} animate={{ scale: 1 }}>
             <div className="jeep-stripe absolute inset-x-0 top-0 h-3 rounded-t-3xl" />
             <div className="flex items-center justify-between">

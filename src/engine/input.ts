@@ -7,6 +7,20 @@ import { DEFAULT_BINDINGS, type Action, type Bindings } from './bindings';
 
 type LockListener = (locked: boolean) => void;
 
+/**
+ * Touch mode: phones/tablets (coarse pointer) or `?touch` in the URL for
+ * testing on a PC. There is no pointer lock on touch screens, so "locked"
+ * becomes a virtual flag meaning "playing" — every system that checks
+ * input.locked keeps working — and the on-screen controls feed the actions.
+ */
+function detectTouch() {
+  if (typeof window === 'undefined') return false;
+  const q = new URLSearchParams(window.location.search);
+  if (q.has('touch')) return q.get('touch') !== '0';
+  return window.matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0;
+}
+export const TOUCH = detectTouch();
+
 class InputManager {
   private down = new Set<string>();
   private pressedCodes = new Set<string>();
@@ -23,6 +37,10 @@ class InputManager {
   locked = false;
   /** When false (menus/dialogue open) game actions read as idle. */
   enabled = true;
+  /** On-screen controls instead of keyboard/mouse + pointer lock. */
+  readonly touch = TOUCH;
+  /** Virtual joystick, x = strafe right, y = forward, each in [-1, 1]. */
+  touchAxes = { x: 0, y: 0 };
 
   attach(el: HTMLElement) {
     if (this.element === el) return;
@@ -38,6 +56,7 @@ class InputManager {
     window.addEventListener('contextmenu', this.onContextMenu);
     document.addEventListener('pointerlockchange', this.onLockChange);
     document.addEventListener('pointerlockerror', this.onLockError);
+    document.addEventListener('visibilitychange', this.onVisibility);
   }
 
   detach() {
@@ -52,6 +71,7 @@ class InputManager {
     window.removeEventListener('contextmenu', this.onContextMenu);
     document.removeEventListener('pointerlockchange', this.onLockChange);
     document.removeEventListener('pointerlockerror', this.onLockError);
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.element = null;
   }
 
@@ -76,7 +96,46 @@ class InputManager {
   moveAxes() {
     const x = (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0);
     const y = (this.isDown('forward') ? 1 : 0) - (this.isDown('back') ? 1 : 0);
+    if (x === 0 && y === 0 && this.touch && this.enabled) return { x: this.touchAxes.x, y: this.touchAxes.y };
     return { x, y };
+  }
+
+  // ---------- Touch controls ----------
+  /** Hold/release an action from an on-screen button (presses its first bound key). */
+  touchAction(a: Action, down: boolean) {
+    const code = this.bindings[a][0];
+    if (!code) return;
+    if (down) this.press(code);
+    else this.release(code);
+  }
+  /** One-shot tap of an action. */
+  tapAction(a: Action) {
+    this.touchAction(a, true);
+    window.setTimeout(() => this.touchAction(a, false), 60);
+  }
+  /** One-shot tap of a raw key code (e.g. Enter to advance dialogue). */
+  tapCode(code: string) {
+    this.press(code);
+    window.setTimeout(() => this.release(code), 60);
+  }
+  /** Camera swipe, in mouse-movement units. */
+  touchLook(dx: number, dy: number) {
+    if (!this.locked) return;
+    this.mouseDX += dx;
+    this.mouseDY += dy;
+  }
+  private setVirtualLock(v: boolean) {
+    if (this.locked === v) return;
+    if (!v) this.onBlur();
+    this.locked = v;
+    this.lockListeners.forEach((l) => l(v));
+  }
+  private enterFullscreen() {
+    const d = document.documentElement;
+    if (document.fullscreenElement || !d.requestFullscreen) return;
+    d.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+      .catch(() => {});
   }
 
   /** Test hook: simulate a key/mouse code being held or released. */
@@ -101,6 +160,11 @@ class InputManager {
 
   // ---------- Pointer lock ----------
   requestLock() {
+    if (this.touch) {
+      this.enterFullscreen();
+      this.setVirtualLock(true);
+      return;
+    }
     const el = this.element;
     if (!el || this.locked) return;
     // Browsers refuse re-locking ~1s after the user pressed Esc.
@@ -126,6 +190,7 @@ class InputManager {
   }
 
   exitLock() {
+    if (this.touch) this.setVirtualLock(false);
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
@@ -159,12 +224,13 @@ class InputManager {
   };
   private onKeyUp = (e: KeyboardEvent) => this.release(e.code);
   private onMouseDown = (e: MouseEvent) => {
-    if (!this.locked) return;
+    // Phones fire compatibility mouse events after every tap: ignore them.
+    if (!this.locked || this.touch) return;
     this.press(`Mouse${e.button}`);
   };
   private onMouseUp = (e: MouseEvent) => this.release(`Mouse${e.button}`);
   private onMouseMove = (e: MouseEvent) => {
-    if (!this.locked) return;
+    if (!this.locked || this.touch) return;
     // Clamp occasional browser spikes right after locking.
     const clamp = (v: number) => Math.max(-250, Math.min(250, v));
     this.mouseDX += clamp(e.movementX);
@@ -179,9 +245,14 @@ class InputManager {
   private onBlur = () => {
     this.down.forEach((c) => this.releasedCodes.add(c));
     this.down.clear();
+    this.touchAxes = { x: 0, y: 0 };
   };
   private onContextMenu = (e: MouseEvent) => {
-    if (this.locked || e.target === this.element) e.preventDefault();
+    if (this.locked || this.touch || e.target === this.element) e.preventDefault();
+  };
+  /** Touch: leaving the app (home button, call) pauses the game. */
+  private onVisibility = () => {
+    if (document.hidden && this.touch) this.exitLock();
   };
   private onLockChange = () => {
     const locked = document.pointerLockElement === this.element && !!this.element;

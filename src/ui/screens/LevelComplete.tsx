@@ -54,11 +54,14 @@ export function LevelComplete() {
   return (
     <Backdrop dim={0.5}>
       <Banderitas count={20} className="absolute inset-x-6 top-0" />
-      <MenuCard title={STR.complete.title} subtitle={level.name}>
+      <MenuCard title={STR.complete.title} subtitle={level.name} width="w-[min(94vw,520px)] short:w-[min(96vw,880px)]">
+        {/* Short (landscape phone) screens: results left, buttons right, so nothing hides below the fold. */}
+        <div className="short:grid short:grid-cols-[minmax(0,1fr)_280px] short:items-start short:gap-4">
+        <div>
         <div className="my-2 flex justify-center gap-3">
           {[0, 1, 2].map((i) => (
             <motion.div key={i} initial={{ scale: 0, rotate: -90 }} animate={{ scale: i < result.stars ? 1 : 0.8, rotate: 0 }} transition={{ delay: 0.5 + i * 0.3, type: 'spring', stiffness: 260, damping: 12 }}>
-              <Star className={`h-16 w-16 drop-shadow-[0_4px_0_#2a1f1a] ${i < result.stars ? 'text-jeep-yellow' : 'text-ink/20'}`} fill="currentColor" strokeWidth={1.5} />
+              <Star className={`h-16 w-16 short:h-11 short:w-11 drop-shadow-[0_4px_0_#2a1f1a] ${i < result.stars ? 'text-jeep-yellow' : 'text-ink/20'}`} fill="currentColor" strokeWidth={1.5} />
             </motion.div>
           ))}
         </div>
@@ -105,7 +108,8 @@ export function LevelComplete() {
           </motion.div>
         )}
         <p className="mt-1 text-center text-xs opacity-70">{STR.complete.starRules()}</p>
-        <div className="mt-4 flex flex-col gap-2">
+        </div>
+        <div className="mt-4 flex flex-col gap-2 short:sticky short:top-0 short:mt-2">
           {result.ending ? (
             <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint="Ang wakas ng kuwento..." onClick={() => useGame.getState().go('ending')} />
           ) : (
@@ -131,6 +135,7 @@ export function LevelComplete() {
               useGame.getState().setStarted(false);
             }}
           />
+        </div>
         </div>
       </MenuCard>
     </Backdrop>

@@ -3,6 +3,8 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Phones held sideways: short screens get compact layouts.
+      screens: { short: { raw: "(max-height: 520px)" } },
       fontFamily: {
         display: ['"Baloo 2"', 'system-ui', 'sans-serif'],
         body: ['Nunito', 'system-ui', 'sans-serif'],

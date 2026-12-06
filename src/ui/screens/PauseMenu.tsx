@@ -56,9 +56,9 @@ export function PauseMenu() {
           {!started ? (
             <MenuCard title={level.welcome?.title ?? level.name} subtitle={level.welcome?.subtitle ?? STR.gameSubtitle} width={level.welcome && useSettings.getState().tutorials ? 'w-[min(96vw,860px)]' : 'w-[min(94vw,480px)]'}>
               {level.welcome && useSettings.getState().tutorials && <WelcomeContent level={level} />}
-              <MenuButton variant="primary" icon={<MousePointerClick className="h-6 w-6" />} label={STR.clickToPlay} onClick={resume} className="justify-center text-2xl" />
+              <MenuButton variant="primary" icon={<MousePointerClick className="h-6 w-6" />} label={input.touch ? STR.tapToPlay : STR.clickToPlay} onClick={resume} className="justify-center text-2xl" />
               {lockError && <p className="mt-2 text-center text-sm font-bold text-jeep-red">{lockError}</p>}
-              {!(level.welcome && useSettings.getState().tutorials) && (
+              {!(level.welcome && useSettings.getState().tutorials) && !input.touch && (
               <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-left text-sm">
                 {STR.controlList.map(([k, label]) => (
                   <div key={k} className="flex items-center gap-2">

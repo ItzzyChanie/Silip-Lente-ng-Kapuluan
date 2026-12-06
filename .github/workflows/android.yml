@@ -65,13 +65,29 @@ jobs:
           # On failure, show Gradle's error summary as annotations on the run page.
           gradle() {
             (cd android && ./gradlew "$@" --no-daemon --stacktrace 2>&1) | tee "$RUNNER_TEMP/gradle.log" || {
-              { grep -m4 -E "error:|e: " "$RUNNER_TEMP/gradle.log"; grep -A6 -m1 "What went wrong" "$RUNNER_TEMP/gradle.log"; } | head -10 | while IFS= read -r l; do echo "::error::$l"; done
+              { grep -m3 -E "^.*\.(java|kt):[0-9]+: error:" "$RUNNER_TEMP/gradle.log"; grep -A12 -m1 "What went wrong" "$RUNNER_TEMP/gradle.log" | grep -vE "^\s*$|^\* Try" ; } | head -10 | while IFS= read -r l; do echo "::error::$l"; done
               exit 1
             }
           }
           if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/silip.keystore"
+            echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/silip.keystore"
             export SILIP_KEYSTORE_PATH="$RUNNER_TEMP/silip.keystore"
+            # Check the key secrets first, with a clear message (secret values are masked in logs).
+            if ! keytool -list -keystore "$SILIP_KEYSTORE_PATH" -storepass "$SILIP_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/ks.txt" 2>&1; then
+              echo "::error::Keystore check failed (SILIP_KEYSTORE_BASE64 or SILIP_KEYSTORE_PASSWORD): $(tr '\n' ' ' < "$RUNNER_TEMP/ks.txt" | head -c 300)"
+              exit 1
+            fi
+            ALIASES=$(grep -oE "^[^,]+, [^,]+, PrivateKeyEntry" "$RUNNER_TEMP/ks.txt" | cut -d, -f1 | tr '\n' ' ')
+            if ! keytool -list -keystore "$SILIP_KEYSTORE_PATH" -storepass "$SILIP_KEYSTORE_PASSWORD" -alias "$SILIP_KEY_ALIAS" > /dev/null 2>&1; then
+              echo "::error::SILIP_KEY_ALIAS doesn't match the key in the keystore. Aliases in the keystore: $ALIASES"
+              exit 1
+            fi
+            # keytool (JDK 21, PKCS12) gives the key the keystore's password.
+            if [ "$SILIP_KEY_PASSWORD" != "$SILIP_KEYSTORE_PASSWORD" ]; then
+              echo "::error::SILIP_KEY_PASSWORD is different from SILIP_KEYSTORE_PASSWORD; they must be the same password."
+              exit 1
+            fi
+            echo "Keystore OK (aliases: $ALIASES)"
             gradle assembleRelease
             cp android/app/build/outputs/apk/release/app-release.apk silip.apk
           else

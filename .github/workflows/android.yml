@@ -77,7 +77,8 @@ jobs:
               echo "::error::Keystore check failed (SILIP_KEYSTORE_BASE64 or SILIP_KEYSTORE_PASSWORD): $(tr '\n' ' ' < "$RUNNER_TEMP/ks.txt" | head -c 300)"
               exit 1
             fi
-            ALIASES=$(grep -oE "^[^,]+, [^,]+, PrivateKeyEntry" "$RUNNER_TEMP/ks.txt" | cut -d, -f1 | tr '\n' ' ')
+            # Entries look like "silip, Dec 6, 2026, PrivateKeyEntry," (the date has commas too).
+            ALIASES=$(grep "PrivateKeyEntry" "$RUNNER_TEMP/ks.txt" | cut -d, -f1 | tr '\n' ' ' || true)
             if ! keytool -list -keystore "$SILIP_KEYSTORE_PATH" -storepass "$SILIP_KEYSTORE_PASSWORD" -alias "$SILIP_KEY_ALIAS" > /dev/null 2>&1; then
               echo "::error::SILIP_KEY_ALIAS doesn't match the key in the keystore. Aliases in the keystore: $ALIASES"
               exit 1

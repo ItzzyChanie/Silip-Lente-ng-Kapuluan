@@ -15,9 +15,14 @@
     "test:worlds": "node scripts/world-test.mjs",
     "test:shop": "node scripts/shop-test.mjs",
     "test:lobby": "node scripts/lobby-test.mjs",
-    "test:swim": "node scripts/swim-test.mjs"
+    "test:swim": "node scripts/swim-test.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:icons": "node scripts/make-app-icons.mjs && capacitor-assets generate --android --splashBackgroundColor #33b4fd --splashBackgroundColorDark #33b4fd"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
     "@fontsource/baloo-2": "^5.3.0",
     "@fontsource/nunito": "^5.3.0",
     "@react-three/drei": "^9.122.0",
@@ -37,6 +42,8 @@
     "zustand": "^4.5.7"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@types/three": "^0.180.0",

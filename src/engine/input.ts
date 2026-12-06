@@ -4,6 +4,7 @@
  * each rendered frame via R3F's addAfterEffect (see GameCanvas).
  */
 import { DEFAULT_BINDINGS, type Action, type Bindings } from './bindings';
+import { NATIVE } from '@/platform';
 
 type LockListener = (locked: boolean) => void;
 
@@ -131,6 +132,8 @@ class InputManager {
     this.lockListeners.forEach((l) => l(v));
   }
   private enterFullscreen() {
+    // The Android app is already full screen and landscape (MainActivity).
+    if (NATIVE) return;
     const d = document.documentElement;
     if (document.fullscreenElement || !d.requestFullscreen) return;
     d.requestFullscreen({ navigationUI: 'hide' })

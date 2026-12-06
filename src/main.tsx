@@ -9,8 +9,11 @@ import "./index.css";
 import App from "./App";
 import { installDebugHooks } from "./engine/debugHooks";
 import { Analytics } from "@vercel/analytics/react";
+import { NATIVE } from "./platform";
+import { installNativeApp } from "./nativeApp";
 
 if (import.meta.env.DEV) installDebugHooks();
+installNativeApp();
 
 // Dev Model Viewer: ?viewer (inspect every model on a turntable).
 const viewer =
@@ -28,6 +31,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     ) : (
       <App />
     )}
-    <Analytics />
+    {/* Vercel Analytics only on the website, not inside the Android app. */}
+    {!NATIVE && <Analytics />}
   </React.StrictMode>,
 );

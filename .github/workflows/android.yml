@@ -1,0 +1,87 @@
+# Builds the Android app (APK) from the web game with Capacitor.
+# - Push a tag like v1.0.0 → signed APK attached to a GitHub Release as silip.apk
+#   (the title screen's Download button points at releases/latest/download/silip.apk).
+# - Push to the android-apk branch, or "Run workflow" → APK as a downloadable artifact.
+# Signing key: repository secrets SILIP_KEYSTORE_BASE64, SILIP_KEYSTORE_PASSWORD,
+# SILIP_KEY_ALIAS, SILIP_KEY_PASSWORD. Without them only a debug (test) APK is built.
+name: Android APK
+
+on:
+  push:
+    tags: ['v*']
+    branches: [android-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build the web game
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy it into the Android project
+        run: npx cap sync android
+
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"; else V="0.0.$GITHUB_RUN_NUMBER"; fi
+          echo "SILIP_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          echo "SILIP_VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "Version $V (code $GITHUB_RUN_NUMBER)"
+
+      - name: Build APK
+        env:
+          KS_B64: ${{ secrets.SILIP_KEYSTORE_BASE64 }}
+          SILIP_KEYSTORE_PASSWORD: ${{ secrets.SILIP_KEYSTORE_PASSWORD }}
+          SILIP_KEY_ALIAS: ${{ secrets.SILIP_KEY_ALIAS }}
+          SILIP_KEY_PASSWORD: ${{ secrets.SILIP_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/silip.keystore"
+            export SILIP_KEYSTORE_PATH="$RUNNER_TEMP/silip.keystore"
+            (cd android && ./gradlew assembleRelease --no-daemon)
+            cp android/app/build/outputs/apk/release/app-release.apk silip.apk
+          else
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "::error::Add the signing key secrets before releasing (a debug APK can't be updated later)."
+              exit 1
+            fi
+            echo "::warning::No signing key yet: building a debug APK for testing only."
+            (cd android && ./gradlew assembleDebug --no-daemon)
+            cp android/app/build/outputs/apk/debug/app-debug.apk silip.apk
+          fi
+          ls -lh silip.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: silip-apk
+          path: silip.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: silip.apk
+          make_latest: true
+          generate_release_notes: true

@@ -48,11 +48,11 @@ export function TitleScreen() {
           animate={{ rotate: [-4, 4, -4] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <img src={logoUrl} alt="SILIP logo" className="h-44 w-44 object-contain sm:h-56 sm:w-56" />
+          <img src={logoUrl} alt="SILIP logo" className="h-44 w-44 object-contain sm:h-56 sm:w-56 short:h-36 short:w-36" />
         </motion.div>
       </motion.div>
       <motion.p
-        className="absolute bottom-[12%] font-display text-2xl font-bold text-white drop-shadow-[0_3px_0_#2a1f1a]"
+        className="absolute bottom-[12%] font-display text-2xl font-bold text-white drop-shadow-[0_3px_0_#2a1f1a] short:bottom-[21%] short:text-xl"
         animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.05, 1] }}
         transition={{ duration: 1.8, repeat: Infinity }}
       >
@@ -73,7 +73,9 @@ export function TitleScreen() {
         <div data-apk className="absolute right-4 top-12 z-10 flex flex-col items-end gap-1 sm:right-6 sm:top-14">
           <a
             href={APK_URL}
-            download="silip.apk"
+            // New tab: the game tab stays on the title screen while the APK downloads.
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn flex items-center gap-2 bg-jeep-yellow text-base"
             onClick={() => {
               unlockAudio();

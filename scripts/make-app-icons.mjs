@@ -24,14 +24,10 @@ async function square(width, out) {
 
 // Legacy square icon: the character fills the width.
 await square(SIZE, 'assets/icon-only.png');
-// Adaptive icon: Android shows only the middle ~2/3 of the layer (circle / squircle), so the
-// square icon is shrunk into that window (a bit larger, so the body runs past the bottom edge).
-const inner = Math.round(SIZE * 0.72);
-const shrunk = await sharp('assets/icon-only.png').resize({ width: inner }).toBuffer();
-await sharp({ create: { width: SIZE, height: SIZE, channels: 4, background } })
-  .composite([{ input: shrunk, left: Math.round((SIZE - inner) / 2), top: Math.round((SIZE - inner) / 2) }])
-  .png()
-  .toFile('assets/icon-background.png');
+// Adaptive icon: capacitor-assets already insets the layer (16.7%) into the middle window that
+// launchers show (circle / squircle), so this image is that window as-is: the character fills
+// its width and his chest stands on the bottom edge. (Shrinking it again made him small and floating.)
+await square(SIZE, 'assets/icon-background.png');
 await sharp({ create: { width: SIZE, height: SIZE, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toFile('assets/icon-foreground.png');
 // Splash: blue with the logo in the middle.
 const splashLogo = await sharp(LOGO).resize({ width: 900 }).toBuffer();

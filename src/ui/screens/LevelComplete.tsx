@@ -1,6 +1,6 @@
 /** Level Complete: stars pop in, time & photos used, rewards count up. */
 import { animate, motion } from 'framer-motion';
-import { BookOpen, Camera, Coins, RotateCcw, Sparkles, Star, Timer, ArrowRight } from 'lucide-react';
+import { BookOpen, Bus, Camera, Coins, RotateCcw, Sparkles, Star, Timer, ArrowRight } from 'lucide-react';
 import { pageFor } from '@/game/story';
 import { useEffect, useState } from 'react';
 import { formatTime } from '@/engine/levelClock';
@@ -9,8 +9,21 @@ import { restartLevel } from '@/photo/actions';
 import { getLevel } from '@/levels/registry';
 import { sfx } from '@/audio/sfx';
 import { Backdrop, Banderitas, MenuButton, MenuCard } from '../kit';
-import { backToPlaza } from './PauseMenu';
+import { backToPlaza, rideToWorld } from './PauseMenu';
 import { STR } from '@/i18n/strings';
+import { WORLDS } from '@/game/worlds';
+import { levelRecord, useSave } from '@/store/saveStore';
+import { worldUnlocked } from '../lobby/LobbyPanels';
+
+/** The campaign world after `levelId`, if it is built and now unlocked. */
+function nextWorld(levelId: string) {
+  const i = WORLDS.findIndex((w) => w.levelId === levelId);
+  const next = i >= 0 ? WORLDS[i + 1] : undefined;
+  if (!next?.levelId) return undefined;
+  const s = useSave.getState();
+  const save = s.active !== null ? s.slots[s.active] : null;
+  return worldUnlocked(next, (id) => !!save && levelRecord(save, id).completed) ? next : undefined;
+}
 
 function CountUp({ to, prefix = '' }: { to: number; prefix?: string }) {
   const [v, setV] = useState(0);
@@ -36,6 +49,7 @@ export function LevelComplete() {
   if (!result) return null;
   const page = result.storyPage ? pageFor(result.storyPage) : undefined;
   const level = getLevel(result.levelId);
+  const next = nextWorld(result.levelId);
 
   return (
     <Backdrop dim={0.5}>
@@ -95,7 +109,18 @@ export function LevelComplete() {
           {result.ending ? (
             <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint="Ang wakas ng kuwento..." onClick={() => useGame.getState().go('ending')} />
           ) : (
-            <MenuButton variant="primary" icon={<ArrowRight className="h-6 w-6" />} label={STR.complete.continue} hint={STR.lobby.backToPlaza} onClick={backToPlaza} />
+            <>
+              {next?.levelId && (
+                <MenuButton
+                  variant="primary"
+                  icon={<ArrowRight className="h-6 w-6" />}
+                  label={STR.complete.nextWorld}
+                  hint={STR.complete.nextWorldHint(next.number, next.name)}
+                  onClick={() => rideToWorld(next.levelId!)}
+                />
+              )}
+              <MenuButton variant={next ? undefined : 'primary'} icon={<Bus className="h-6 w-6" />} label={STR.complete.toLobby} hint={STR.lobby.backToPlaza} onClick={backToPlaza} />
+            </>
           )}
           <MenuButton
             icon={<RotateCcw className="h-6 w-6" />}

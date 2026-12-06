@@ -150,6 +150,9 @@ export const STR = {
     challenges: 'Kuha Challenges',
     now: 'NGAYON',
     continue: 'Continue',
+    toLobby: 'Return to Lobby',
+    nextWorld: 'Enter Next World',
+    nextWorldHint: (n: number, name: string) => `World ${n} · ${name}`,
     retry: 'Retry',
   },
   lobby: {

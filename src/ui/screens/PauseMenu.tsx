@@ -114,6 +114,14 @@ export function backToPlaza() {
   g.startLevel('lobby');
 }
 
+/** Leave the current level and ride the jeepney straight to another world. */
+export function rideToWorld(levelId: string) {
+  useSave.getState().update((s) => ({ playTime: s.playTime + Math.round(levelClock.time % 30) }));
+  input.exitLock();
+  // The result card stays up underneath the ride overlay; startLevel clears it.
+  useLobby.getState().startRide(levelId);
+}
+
 export function quitToMenu() {
   useSave.getState().update((s) => ({ playTime: s.playTime + Math.round(levelClock.time % 30) }));
   input.exitLock();

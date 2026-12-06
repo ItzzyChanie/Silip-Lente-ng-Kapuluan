@@ -71,12 +71,14 @@ export function TitleScreen() {
       </button>
       {SHOW_APK && (
         <div data-apk className="absolute right-4 top-12 z-10 flex flex-col items-end gap-1 sm:right-6 sm:top-14">
+          {/* Announcement, so PC players also learn there's a phone version. */}
+          <span className="rounded-full border-2 border-ink/80 bg-jeep-red px-3 py-0.5 font-display text-sm font-extrabold text-white shadow-chunky">{STR.apkAvailable}</span>
           <a
             href={APK_URL}
             // New tab: the game tab stays on the title screen while the APK downloads.
             target="_blank"
             rel="noopener noreferrer"
-            className="btn flex items-center gap-2 bg-jeep-yellow text-base"
+            className="btn flex items-center gap-2 bg-jeep-yellow text-base short:text-sm"
             onClick={() => {
               unlockAudio();
               sfx.select();
@@ -84,7 +86,8 @@ export function TitleScreen() {
           >
             <Download className="h-5 w-5" /> {STR.apkDownload}
           </a>
-          <span className="rounded-full bg-ink/60 px-2 py-0.5 text-[11px] font-bold text-white">{STR.apkNote}</span>
+          {/* Short (phone) screens: wrap onto two narrow lines so it stays clear of the logo. */}
+          <span className="rounded-full bg-ink/60 px-2 py-0.5 text-[11px] font-bold text-white short:max-w-[14rem] short:rounded-xl short:text-right">{STR.apkNote}</span>
         </div>
       )}
       <p className="absolute bottom-3 text-xs text-white/80 drop-shadow">{STR.titleFooter}</p>

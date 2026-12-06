@@ -3,3 +3,7 @@ dist
 *.log
 .vite
 test-shots
+
+# Android signing keys: never commit
+*.jks
+*.keystore

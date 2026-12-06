@@ -6,11 +6,20 @@ import { unlockAudio, sfx } from '@/audio/sfx';
 import { Banderitas } from '../kit';
 import { STR } from '@/i18n/strings';
 import logoUrl from '@/logo/silip-logo.png';
+import { Download } from 'lucide-react';
+import { NATIVE } from '@/platform';
+import { input } from '@/engine/input';
+
+/** Newest APK from the GitHub Releases built by .github/workflows/android.yml. */
+const APK_URL = 'https://github.com/ItzzyChanie/Silip-Lente-ng-Kapuluan/releases/latest/download/silip.apk';
+/** iPhones/iPads can't install APKs (iPadOS reports itself as a Mac with touch). */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const SHOW_APK = !NATIVE && !IOS;
 
 export function TitleScreen() {
   useEffect(() => {
     const go = (e?: Event) => {
-      if (e && (e.target as HTMLElement | null)?.closest?.('[data-howto]')) return;
+      if (e && (e.target as HTMLElement | null)?.closest?.('[data-howto], [data-apk]')) return;
       unlockAudio();
       sfx.shutter();
       useGame.getState().go('menu');
@@ -47,7 +56,7 @@ export function TitleScreen() {
         animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.05, 1] }}
         transition={{ duration: 1.8, repeat: Infinity }}
       >
-        {STR.pressAnyKey}
+        {input.touch ? STR.tapToStart : STR.pressAnyKey}
       </motion.p>
       <button
         data-howto
@@ -60,6 +69,22 @@ export function TitleScreen() {
       >
         📖 Paano Maglaro? (How to Play)
       </button>
+      {SHOW_APK && (
+        <div data-apk className="absolute right-4 top-12 z-10 flex flex-col items-end gap-1 sm:right-6 sm:top-14">
+          <a
+            href={APK_URL}
+            download="silip.apk"
+            className="btn flex items-center gap-2 bg-jeep-yellow text-base"
+            onClick={() => {
+              unlockAudio();
+              sfx.select();
+            }}
+          >
+            <Download className="h-5 w-5" /> {STR.apkDownload}
+          </a>
+          <span className="rounded-full bg-ink/60 px-2 py-0.5 text-[11px] font-bold text-white">{STR.apkNote}</span>
+        </div>
+      )}
       <p className="absolute bottom-3 text-xs text-white/80 drop-shadow">{STR.titleFooter}</p>
     </motion.div>
   );
